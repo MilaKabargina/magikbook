@@ -1,0 +1,17 @@
+# MagikBook Context & Rules for AI Agents
+
+You are acting as an AI Engineer/Agent maintaining the MagikBook application.
+
+## Application Architecture
+- **Tech Stack**: Next.js 15 (App Router), React 18, TailwindCSS, TypeScript.
+- **Backend API**: Python (FastAPI/Gunicorn) running on **port 8000** locally (`/api` routes are proxied here by Nginx or Next config).
+- **Frontend Target Port**: The production Next.js server MUST run on **port 3002**.
+- **Nginx Reverse Proxy**: Nginx listens on port 80/443 and proxies traffic for `magikbook.ru` to `http://localhost:3002`.
+
+## Core AI Directives
+1. **Starting the App**: Never run the production app on port 3000. Always build first (`npm run build`), then execute `nohup npm start -- -p 3002 > frontend.log 2>&1 &`.
+2. **Workflows**: Use the workflows located in `.agent/workflows/` (e.g., `deploy.md`, `troubleshoot.md`) to automate routine recovery and deployment tasks.
+3. **Authentication Model**: The app uses **HttpOnly Cookies** for session management. 
+   - **DO NOT** rely on `getToken()` reading from `localStorage` on the client.
+   - For route guards or checking auth states, always fetch `/api/auth/me`.
+4. **Tool Execution**: You have permission to automatically run the deployment and troubleshooting workflows using the `// turbo-all` or `// turbo` instructions.

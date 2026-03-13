@@ -1,0 +1,404 @@
+'use client';
+
+import { useState, useEffect, useRef } from 'react';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+import { useRouter } from 'next/navigation';
+import { getCategoriesByType } from '@/lib/categories';
+import { Sparkles, Image, Type, Video, Check, X, Upload } from 'lucide-react';
+import ImageNext from 'next/image';
+
+const AI_MODELS = [
+  { id: 'midjourney', name: 'Midjourney', icon: '🎨' },
+  { id: 'dalle', name: 'DALL-E', icon: '🖼️' },
+  { id: 'stable_diffusion', name: 'Stable Diffusion', icon: '🧊' },
+  { id: 'kandinsky', name: 'Kandinsky', icon: '🌸' },
+  { id: 'chatgpt', name: 'ChatGPT', icon: '💬' },
+  { id: 'claude', name: 'Claude', icon: '📚' },
+  { id: 'other', name: 'Другое', icon: '✨' },
+];
+
+export default function SubmitPage() {
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState('excuses');
+  const [mediaType, setMediaType] = useState<'text' | 'image' | 'video'>('text');
+  const [promptText, setPromptText] = useState('');
+  const [aiModel, setAiModel] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [status, setStatus] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [submitCooldown, setSubmitCooldown] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+
+  // Check authentication on mount
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then(res => {
+        if (res.ok) {
+          setIsAuthenticated(true);
+        } else {
+          router.push('/?login=true&callbackUrl=/submit');
+        }
+      })
+      .catch(() => router.push('/?login=true&callbackUrl=/submit'));
+  }, [router]);
+
+  // Filter categories by media type
+  const availableCategories = getCategoriesByType(mediaType);
+
+  // Handle file selection
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // Validate file size (max 10MB)
+      if (file.size > 10 * 1024 * 1024) {
+        setStatus('Файл слишком большой (макс 10MB)');
+        return;
+      }
+
+      // Validate file type
+      const validTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'video/mp4', 'video/webm'];
+      if (!validTypes.includes(file.type)) {
+        setStatus('Неподдерживаемый формат файла');
+        return;
+      }
+
+      setSelectedFile(file);
+      const objectUrl = URL.createObjectURL(file);
+      setPreviewUrl(objectUrl);
+      setStatus('');
+    }
+  };
+
+  // Clear selected file
+  const clearFile = () => {
+    setSelectedFile(null);
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
+    }
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  // Update category when media type changes
+  const handleMediaTypeChange = (newType: 'text' | 'image' | 'video') => {
+    setMediaType(newType);
+    const cats = getCategoriesByType(newType);
+    if (cats.length > 0) {
+      setCategory(cats[0].slug);
+    }
+    // Clear file when changing media type
+    clearFile();
+    // Reset AI model
+    setAiModel('');
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus('');
+    if (!isAuthenticated) {
+      setStatus('Войди в аккаунт, чтобы добавлять контент.');
+      return;
+    }
+
+    if (title.trim().length < 5) {
+      setStatus('Название должно содержать минимум 5 символов.');
+      return;
+    }
+
+    if (promptText.trim().length < 20) {
+      setStatus('Текст промпта слишком короткий (минимум 20 символов).');
+      return;
+    }
+
+    // Require AI model for image/video
+    if (mediaType !== 'text' && !aiModel) {
+      setStatus('Выберите нейросеть, которой был создан контент.');
+      return;
+    }
+
+    // Require file for image/video
+    if (mediaType !== 'text' && !selectedFile) {
+      setStatus('Загрузите файл изображения или видео.');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('prompt_text', promptText);
+      formData.append('category', category);
+      formData.append('media_type', mediaType);
+      formData.append('ai_model', aiModel);
+      if (selectedFile) {
+        formData.append('file', selectedFile);
+      }
+
+      const response = await fetch('/api/upload', {
+        method: 'POST',
+        body: formData,
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || 'Ошибка публикации');
+
+      setStatus('Материал отправлен на модерацию! После проверки он появится в ленте.');
+      setTitle('');
+      setPromptText('');
+      setAiModel('');
+      clearFile();
+
+      // Cooldown to prevent spam
+      setSubmitCooldown(true);
+      setTimeout(() => setSubmitCooldown(false), 10000);
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Ошибка публикации');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#0d0118] flex flex-col">
+      <Header />
+      <main className="flex-1 container mx-auto px-4 py-10">
+        <div className="max-w-3xl mx-auto">
+          <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-[#f3e8ff] mb-3">Добавить промпт</h1>
+          <p className="text-[#f3e8ff]/70 mb-8">
+            Поделись своим заклинанием с сообществом. Лучшие промпты попадут в тренды!
+          </p>
+
+          {!isAuthenticated && (
+            <div className="mb-6 p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-200">
+              <p className="font-medium">⚠️ Требуется авторизация</p>
+              <p className="text-sm mt-1">Войдите через меню сверху, чтобы добавлять промпты</p>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-6 space-y-6">
+            {/* Media Type Selection */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-[#f3e8ff]/80">Тип контента</label>
+              <div className="grid grid-cols-3 gap-3">
+                <button
+                  type="button"
+                  onClick={() => handleMediaTypeChange('text')}
+                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${mediaType === 'text'
+                    ? 'bg-primary/20 border-primary text-primary'
+                    : 'bg-[#0d0118] border-primary/30 text-[#f3e8ff]/70 hover:border-primary/50'
+                    }`}
+                >
+                  <Type size={24} />
+                  <span className="text-sm font-medium">Текст</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMediaTypeChange('image')}
+                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${mediaType === 'image'
+                    ? 'bg-[#b87333]/20 border-[#b87333] text-[#b87333]'
+                    : 'bg-[#0d0118] border-primary/30 text-[#f3e8ff]/70 hover:border-primary/50'
+                    }`}
+                >
+                  <Image size={24} />
+                  <span className="text-sm font-medium">Картинка</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleMediaTypeChange('video')}
+                  className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${mediaType === 'video'
+                    ? 'bg-purple-500/20 border-purple-500 text-purple-400'
+                    : 'bg-[#0d0118] border-primary/30 text-[#f3e8ff]/70 hover:border-primary/50'
+                    }`}
+                >
+                  <Video size={24} />
+                  <span className="text-sm font-medium">Видео</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Title */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-[#f3e8ff]/80">Название</label>
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Например: 'Отмазка от начальника про сроки'"
+                maxLength={120}
+                className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary transition-colors"
+                required
+              />
+              <p className="text-xs text-[#f3e8ff]/40 mt-1 text-right">{title.length}/120</p>
+            </div>
+
+            {/* Category Selection */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-[#f3e8ff]/80">Категория</label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-1">
+                {availableCategories.map((cat) => (
+                  <button
+                    key={cat.slug}
+                    type="button"
+                    onClick={() => setCategory(cat.slug)}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all text-left ${category === cat.slug
+                      ? 'bg-primary/20 border border-primary text-primary'
+                      : 'bg-[#0d0118] border border-primary/20 text-[#f3e8ff]/80 hover:border-primary/40'
+                      }`}
+                  >
+                    <span>{cat.emoji}</span>
+                    <span className="truncate">{cat.title}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* AI Model Selection - required for image/video */}
+            {mediaType !== 'text' && (
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-[#f3e8ff]/80">
+                  Нейросеть <span className="text-red-400">*</span>
+                </label>
+                <select
+                  value={aiModel}
+                  onChange={(e) => setAiModel(e.target.value)}
+                  className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary transition-colors appearance-none cursor-pointer"
+                  required={mediaType !== 'text'}
+                >
+                  <option value="" disabled>Выберите нейросеть...</option>
+                  {AI_MODELS.map((model) => (
+                    <option key={model.id} value={model.id}>
+                      {model.icon} {model.name}
+                    </option>
+                  ))}
+                </select>
+                <p className="text-xs text-[#f3e8ff]/50">Укажите, какой нейросетью был создан контент</p>
+              </div>
+            )}
+
+            {/* File Upload for image/video */}
+            {mediaType !== 'text' && (
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-[#f3e8ff]/80">
+                  Загрузить файл <span className="text-red-400">*</span>
+                </label>
+
+                {!previewUrl ? (
+                  <div
+                    onClick={() => fileInputRef.current?.click()}
+                    className="border-2 border-dashed border-primary/30 hover:border-primary/60 rounded-xl p-8 cursor-pointer transition-all text-center"
+                  >
+                    <Upload size={32} className="mx-auto mb-3 text-[#f3e8ff]/50" />
+                    <p className="text-[#f3e8ff]/70 text-sm mb-1">
+                      Нажмите или перетащите файл сюда
+                    </p>
+                    <p className="text-[#f3e8ff]/40 text-xs">
+                      {mediaType === 'image' ? 'PNG, JPG, WebP, GIF (до 10MB)' : 'MP4, WebM (до 10MB)'}
+                    </p>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept={mediaType === 'image' ? 'image/*' : 'video/*'}
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </div>
+                ) : (
+                  <div className="relative rounded-xl overflow-hidden border border-primary/30">
+                    {mediaType === 'image' ? (
+                      <div className="relative aspect-video">
+                        <ImageNext
+                          src={previewUrl}
+                          alt="Preview"
+                          fill
+                          className="object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <video
+                        src={previewUrl}
+                        controls
+                        className="w-full aspect-video"
+                      />
+                    )}
+                    <button
+                      type="button"
+                      onClick={clearFile}
+                      className="absolute top-2 right-2 p-2 rounded-full bg-black/70 text-white hover:bg-black/90 transition-colors"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Prompt Text */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-[#f3e8ff]/80">Текст промпта</label>
+              <textarea
+                value={promptText}
+                onChange={(e) => setPromptText(e.target.value)}
+                placeholder={mediaType === 'text'
+                  ? "Вставь сюда готовый промпт для ChatGPT или Claude..."
+                  : "Опиши, что должно быть на изображении или в видео..."
+                }
+                rows={8}
+                maxLength={5000}
+                className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none resize-none focus:border-primary transition-colors font-mono text-sm"
+                required
+              />
+              <p className="text-xs text-[#f3e8ff]/40 mt-1 text-right">{promptText.length}/5000</p>
+            </div>
+
+            {/* Info about moderation */}
+            <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-200 text-sm">
+              <p className="font-medium mb-1">ℹ️ О модерации</p>
+              <p className="text-blue-200/80">
+                После отправки контент проходит модерацию. После одобрения он будет опубликован 
+                в VK и Telegram, а затем добавлен в ленту. Обычно это занимает до 24 часов.
+              </p>
+            </div>
+
+            {/* Submit Button */}
+            <button
+              type="submit"
+              disabled={loading || !isAuthenticated || submitCooldown}
+              className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {loading ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  Отправляем...
+                </>
+              ) : (
+                <>
+                  <Sparkles size={20} />
+                  Отправить на модерацию
+                </>
+              )}
+            </button>
+
+            {/* Status Message */}
+            {status && (
+              <div className={`p-4 rounded-xl text-center ${status.includes('отправлен') || status.includes('успешно')
+                ? 'bg-green-500/10 border border-green-500/30 text-green-400'
+                : 'bg-red-500/10 border border-red-500/30 text-red-400'
+                }`}>
+                <div className="flex items-center justify-center gap-2">
+                  {status.includes('отправлен') && <Check size={18} />}
+                  <span>{status}</span>
+                </div>
+              </div>
+            )}
+          </form>
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

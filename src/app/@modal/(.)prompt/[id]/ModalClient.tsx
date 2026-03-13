@@ -1,0 +1,187 @@
+'use client';
+
+import { motion } from 'framer-motion';
+import { useState } from 'react';
+import { Copy, Shuffle, Sparkles } from 'lucide-react';
+import { getCategoryBySlug } from '@/lib/categories';
+import Link from 'next/link';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { getSessionToken } from '@/lib/session';
+import { getToken } from '@/lib/auth';
+
+export default function ModalClient({ item }: { item: any }) {
+    const router = useRouter();
+    const [copied, setCopied] = useState(false);
+    const [saved, setSaved] = useState(false);
+    const [varValues, setVarValues] = useState<Record<string, string>>({});
+
+    const category = getCategoryBySlug(item.category);
+
+    // Variable extraction
+    const variables = Array.from(new Set([
+        ...(item.variables || []),
+        ...((item.promptText || item.prompt_text || '').match(/\{([^}]+)\}/g) || []).map((m: string) => m.slice(1, -1))
+    ]));
+
+    const rawText = item.promptText || item.prompt_text || '';
+    const processedText = rawText.replace(/\{([^}]+)\}/g, (match: string, v: string) => {
+        return varValues[v] || match;
+    });
+
+    const handleCopy = async () => {
+        await navigator.clipboard.writeText(processedText);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+        try {
+            await fetch(`/api/prompts/${item.id}/copy-count`, {
+                method: 'POST',
+                headers: { 'X-Session-Token': getSessionToken() },
+            });
+        } catch { /* non-critical */ }
+    };
+
+    const closeModal = () => {
+        router.back();
+    };
+
+    return (
+        <div
+            className="fixed inset-0 z-[100] flex items-end md:items-center justify-center bg-black/70 backdrop-blur-sm"
+            onClick={closeModal}
+        >
+            <motion.div
+                initial={{ opacity: 0, y: 100 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 100 }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full md:max-w-3xl md:mx-4 max-h-[90vh] overflow-y-auto rounded-t-3xl md:rounded-2xl bg-[#0d0118] border-t-2 md:border-2 border-primary/50 glow-purple flex flex-col"
+            >
+                <button
+                    onClick={closeModal}
+                    className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/80 transition-colors md:hidden"
+                >
+                    ✕
+                </button>
+
+                {/* Image */}
+                {item.previewUrl || item.preview_url ? (
+                    <div className="relative aspect-video overflow-hidden md:rounded-t-2xl shrink-0">
+                        <Image
+                            src={item.previewUrl || item.preview_url}
+                            alt={item.title}
+                            fill
+                            className="object-cover"
+                            sizes="(max-width: 768px) 100vw, 800px"
+                        />
+                    </div>
+                ) : null}
+
+                {/* Content */}
+                <div className="p-6 overflow-y-auto">
+                    {/* Category badges */}
+                    <div className="flex flex-wrap gap-2 mb-4">
+                        {category && (
+                            <span className="px-3 py-1 rounded-full bg-[#b87333]/20 text-sm text-[#b87333] border border-[#b87333]/30">
+                                {category.emoji} {category.title}
+                            </span>
+                        )}
+                    </div>
+
+                    <h2 className="text-2xl font-cinzel font-bold text-[#f3e8ff] mb-4">{item.title}</h2>
+
+                    <div className="flex items-center gap-2 mb-3">
+                        <Sparkles size={18} className="text-primary" />
+                        <span className="font-bold text-[#f3e8ff]">Промпт:</span>
+                    </div>
+
+                    {/* Prompt text */}
+                    <div className="relative mb-6">
+                        <pre className="p-4 rounded-xl bg-[#1a0533] border-l-4 border-primary text-[#f3e8ff]/90 font-mono text-sm leading-relaxed whitespace-pre-wrap overflow-x-auto">
+                            {processedText}
+                        </pre>
+                    </div>
+
+                    {/* Variables Input UI */}
+                    {variables.length > 0 && (
+                        <div className="mb-6 p-4 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30 space-y-3">
+                            <p className="text-sm text-[#b87333] font-bold">Настрой переменные:</p>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                {variables.map((v) => (
+                                    <div key={v} className="flex flex-col gap-1">
+                                        <label className="text-xs text-[#b87333]/80 font-mono uppercase">{v}</label>
+                                        <input
+                                            type="text"
+                                            placeholder={`{${v}}`}
+                                            value={varValues[v] || ''}
+                                            onChange={(e) => setVarValues(prev => ({ ...prev, [v]: e.target.value }))}
+                                            className="w-full bg-[#0d0118] border border-[#b87333]/40 rounded-lg px-3 py-2 text-sm text-[#f3e8ff] focus:border-[#b87333] outline-none"
+                                        />
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Actions */}
+                    <div className="flex flex-wrap gap-3 mb-4 mt-auto">
+                        <button
+                            onClick={handleCopy}
+                            className={`flex-1 md:flex-none py-3 px-6 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 ${copied
+                                ? 'bg-green-500/20 text-green-400 border border-green-500/30'
+                                : 'bg-primary/20 text-primary border border-primary/30 hover:bg-primary/30'
+                                }`}
+                        >
+                            <Copy size={16} />
+                            <span>{copied ? 'Скопировано!' : 'Скопировать'}</span>
+                        </button>
+
+                        <Link
+                            href={`/my-prompt?remix=${item.id}`}
+                            onClick={closeModal}
+                            className="flex-1 md:flex-none py-3 px-6 rounded-lg bg-white/10 hover:bg-white/20 text-[#f3e8ff] font-bold text-sm transition-all flex items-center justify-center gap-2 border border-border/50"
+                        >
+                            <Shuffle size={16} />
+                            <span>Использовать как ремикс</span>
+                        </Link>
+
+                        <button
+                            onClick={async (e) => {
+                                e.preventDefault();
+                                if (saved) return;
+                                setSaved(true);
+                                try {
+                                    const token = getToken();
+                                    await fetch('/api/grimoire', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                                            'X-Session-Token': getSessionToken(),
+                                        },
+                                        body: JSON.stringify({ prompt_id: item.id }),
+                                    });
+                                } catch { setSaved(false); }
+                            }}
+                            className={`flex-1 md:flex-none py-3 px-6 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 border ${saved
+                                ? 'bg-green-500/20 text-green-400 border-green-500/30'
+                                : 'bg-[#3b1f6b] hover:bg-[#4b2f7b] text-[#f3e8ff] border-primary/30'
+                                }`}
+                        >
+                            <span>{saved ? '✓' : '⭐'}</span>
+                            <span>{saved ? 'Сохранено!' : 'В Гримуар'}</span>
+                        </button>
+                    </div>
+
+                    <Link
+                        href={`/prompt/${item.id}`}
+                        onClick={closeModal}
+                        className="block text-center text-sm text-primary hover:text-primary/80 transition-colors"
+                    >
+                        Открыть на отдельной странице →
+                    </Link>
+                </div>
+            </motion.div>
+        </div>
+    );
+}
