@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import { getImageUrl } from '@/lib/images';
 import { Heart } from 'lucide-react';
 
 interface BattlePrompt {
@@ -124,7 +125,7 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                             {/* Image */}
                             <div className="relative aspect-square">
                                 <Image
-                                    src={prompt.preview_url || '/magik-book-bg.png'}
+                                    src={getImageUrl(prompt.preview_url)}
                                     alt={prompt.title}
                                     fill
                                     className="object-cover transition-transform duration-500 group-hover:scale-105"

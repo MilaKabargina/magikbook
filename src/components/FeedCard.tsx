@@ -7,6 +7,7 @@ import { Heart, Copy, Sparkles, Video as VideoIcon } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
 import { getSessionToken } from '@/lib/session';
 import { getToken } from '@/lib/auth';
+import { getImageUrl } from '@/lib/images';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -55,7 +56,7 @@ export function FeedCard({ item }: FeedCardProps) {
           {/* Image */}
           <div className="relative aspect-[4/5] overflow-hidden">
             <Image
-              src={item.previewUrl}
+              src={getImageUrl(item.previewUrl)}
               alt={item.title}
               fill
               sizes="(max-width: 768px) 100vw, 33vw"

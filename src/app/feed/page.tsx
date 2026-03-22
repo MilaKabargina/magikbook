@@ -7,6 +7,7 @@ import { Footer } from '@/components/Footer';
 import { FeedCard } from '@/components/FeedCard';
 import { BannerSlot } from '@/components/BannerSlot';
 import { imageOnlyCategories, popularImageSlugs } from '@/lib/categories';
+import { getImageUrl } from '@/lib/images';
 import { FeedItem } from '@/types';
 import Link from 'next/link';
 import { BookDashed, Sparkles, X, ChevronDown } from 'lucide-react';
@@ -55,7 +56,7 @@ export default function FeedPage() {
         id: p.id,
         title: p.title,
         mediaType: p.media_type,
-        previewUrl: p.preview_url,
+        previewUrl: getImageUrl(p.preview_url),
         categories: [p.category],
         promptText: p.prompt_text,
         targetModels: p.targetModels || [],

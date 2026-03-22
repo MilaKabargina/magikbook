@@ -6,6 +6,7 @@ import { headers } from 'next/headers';
 import { Metadata } from 'next';
 import Image from 'next/image';
 import { PromptActions } from './PromptActions';
+import { getImageUrl } from '@/lib/images';
 
 async function fetchPrompt(id: string) {
   const localPort = process.env.PORT || 3002;
@@ -91,7 +92,7 @@ export default async function PromptPage({
           {previewUrl && (
             <div className="relative w-full aspect-video rounded-xl overflow-hidden mb-4 max-h-[420px]">
               <Image
-                src={previewUrl}
+                src={getImageUrl(previewUrl)}
                 alt={title}
                 fill
                 className="object-cover"

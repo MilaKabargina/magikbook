@@ -7,6 +7,7 @@ import { BattleArena } from '@/components/BattleArena';
 import { DailyPromptMagic } from '@/components/DailyPromptMagic';
 import { HorizontalImageFeed } from '@/components/HorizontalImageFeed';
 import { popularTextSlugs, getCategoryBySlug, textOnlyCategories, popularImageSlugs } from '@/lib/categories';
+import { getImageUrl } from '@/lib/images';
 import { ArrowRight, MessageSquare, Image as ImageIcon } from 'lucide-react';
 import Link from 'next/link';
 
@@ -49,7 +50,8 @@ export default async function HomePage() {
     targetModels: ['ChatGPT'],
     tone: 'magic',
     likes: p.likes_count,
-    copies: p.copies_count || 0,
+    copies: p.copies || 0,
+    remixes: p.remixes || 0,
     isTrending: p.is_trending ?? true,
     isNew: false
   });
@@ -58,13 +60,13 @@ export default async function HomePage() {
     id: p.id,
     title: p.title,
     mediaType: p.media_type,
-    previewUrl: p.preview_url || '/magik-book-bg.png',
+    previewUrl: getImageUrl(p.preview_url),
     categories: [p.category],
     promptText: p.prompt_text,
     targetModels: ['Midjourney'],
     likes: p.likes_count,
-    copies: p.copies_count || 0,
-    remixes: p.remixes_count || 0,
+    copies: p.copies || 0,
+    remixes: p.remixes || 0,
     createdAt: p.created_at || new Date().toISOString(),
     isTrending: p.is_trending ?? true,
     isNew: false

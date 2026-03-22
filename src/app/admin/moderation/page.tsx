@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Check, X, Eye, Sparkles, AlertTriangle, RefreshCw } from 'lucide-react';
+import { getImageUrl } from '@/lib/images';
 import Image from 'next/image';
 
 interface ModerationItem {
@@ -204,14 +205,14 @@ export default function ModerationPage() {
                   <div className="relative aspect-video bg-[#0d0118]">
                     {item.media_type === 'image' ? (
                       <Image
-                        src={item.preview_url}
+                        src={getImageUrl(item.preview_url)}
                         alt={item.title}
                         fill
                         className="object-cover"
                       />
                     ) : (
                       <video
-                        src={item.preview_url}
+                        src={getImageUrl(item.preview_url)}
                         className="w-full h-full object-cover"
                         controls
                       />

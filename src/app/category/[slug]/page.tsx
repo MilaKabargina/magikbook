@@ -5,6 +5,7 @@ import { Footer } from '@/components/Footer';
 import { FeedCard } from '@/components/FeedCard';
 import { TextPromptCard } from '@/components/TextPromptCard';
 import { getCategoryBySlug } from '@/lib/categories';
+import { getImageUrl } from '@/lib/images';
 import { headers } from 'next/headers';
 import type { Metadata } from 'next';
 
@@ -73,7 +74,7 @@ export default async function CategoryPage({
       id: p.id,
       title: p.title,
       mediaType: p.media_type,
-      previewUrl: p.preview_url,
+      previewUrl: getImageUrl(p.preview_url),
       categories: [p.category],
       promptText: p.prompt_text,
       targetModels: p.targetModels || [],

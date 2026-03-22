@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Copy, Shuffle, Sparkles } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
+import { getImageUrl } from '@/lib/images';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -68,7 +69,7 @@ export default function ModalClient({ item }: { item: any }) {
                 {item.previewUrl || item.preview_url ? (
                     <div className="relative aspect-video overflow-hidden md:rounded-t-2xl shrink-0">
                         <Image
-                            src={item.previewUrl || item.preview_url}
+                            src={getImageUrl(item.previewUrl || item.preview_url)}
                             alt={item.title}
                             fill
                             className="object-cover"
