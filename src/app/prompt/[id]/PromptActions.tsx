@@ -2,9 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Copy, BookOpen } from 'lucide-react';
-import { getToken } from '@/lib/auth';
-import { getSessionToken } from '@/lib/session';
+import { Copy, BookOpen, Heart } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 
@@ -13,12 +11,24 @@ interface PromptActionsProps {
     promptText: string;
     promptTitle?: string;
     targetModels?: string[];
+    initialLiked?: boolean;
+    likesCount?: number;
 }
 
-export function PromptActions({ promptId, promptText, promptTitle, targetModels }: PromptActionsProps) {
+export function PromptActions({
+    promptId,
+    promptText,
+    promptTitle,
+    targetModels,
+    initialLiked = false,
+    likesCount = 0,
+}: PromptActionsProps) {
     const [copied, setCopied] = useState(false);
     const [saved, setSaved] = useState(false);
     const [saveError, setSaveError] = useState('');
+    const [liked, setLiked] = useState(initialLiked);
+    const [likes, setLikes] = useState(likesCount);
+    const [likeLoading, setLikeLoading] = useState(false);
     const [varValues, setVarValues] = useState<Record<string, string>>({});
     const router = useRouter();
     const pathname = usePathname();
@@ -49,7 +59,6 @@ export function PromptActions({ promptId, promptText, promptTitle, targetModels 
             toast.success('Скопировано!');
             setTimeout(() => setCopied(false), 2000);
         } catch (e) {
-            // Modern fallback for iOS Safari and other contexts
             const type = 'text/plain';
             const blob = new Blob([processedText], { type });
             const data = [new ClipboardItem({ [type]: blob })];
@@ -62,23 +71,67 @@ export function PromptActions({ promptId, promptText, promptTitle, targetModels 
             });
         }
 
-        // Increment copy tracker
         try {
-            fetch(`/api/prompts/${promptId}/copy-count`, { method: 'POST' });
+            fetch(`/api/prompts/${promptId}/copy-count`, {
+                method: 'POST',
+                credentials: 'include',
+            });
         } catch (err) { }
+    };
+
+    const handleLike = async () => {
+        if (likeLoading) return;
+
+        // Optimistic UI
+        const newLiked = !liked;
+        const newLikes = newLiked ? likes + 1 : Math.max(0, likes - 1);
+        setLiked(newLiked);
+        setLikes(newLikes);
+        setLikeLoading(true);
+
+        try {
+            const res = await fetch(`/api/prompts/${promptId}/like`, {
+                method: 'POST',
+                credentials: 'include',
+            });
+
+            if (res.status === 401) {
+                // Revert UI
+                setLiked(!newLiked);
+                setLikes(likes);
+                router.push(`/?login=true&callbackUrl=${encodeURIComponent(pathname)}`);
+                return;
+            }
+
+            if (!res.ok) {
+                // Revert UI on error
+                setLiked(!newLiked);
+                setLikes(likes);
+                toast.error('Не удалось поставить лайк');
+            } else {
+                const data = await res.json();
+                setLikes(data.likes_count);
+                toast.success(newLiked ? 'Добавлено в избранное!' : 'Удалено из избранного');
+            }
+        } catch {
+            // Revert UI on error
+            setLiked(!newLiked);
+            setLikes(likes);
+            toast.error('Ошибка сети');
+        } finally {
+            setLikeLoading(false);
+        }
     };
 
     const handleSaveToGrimoire = async () => {
         if (saved) return;
-        const token = getToken();
         setSaveError('');
         try {
             const res = await fetch('/api/grimoire', {
                 method: 'POST',
+                credentials: 'include',
                 headers: {
                     'Content-Type': 'application/json',
-                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                    'X-Session-Token': getSessionToken(),
                 },
                 body: JSON.stringify({ prompt_id: promptId }),
             });
@@ -146,6 +199,17 @@ export function PromptActions({ promptId, promptText, promptTitle, targetModels 
                 >
                     <Copy size={16} />
                     {copied ? 'Скопировано!' : 'Скопировать'}
+                </button>
+                <button
+                    onClick={handleLike}
+                    disabled={likeLoading}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all ${liked
+                        ? 'bg-red-500/20 text-red-400 border border-red-500/30'
+                        : 'bg-[#3b1f6b] hover:bg-[#4b2f7b] text-[#f3e8ff] border border-primary/30'
+                        }`}
+                >
+                    <Heart size={16} fill={liked ? 'currentColor' : 'none'} />
+                    {likes}
                 </button>
                 <Link href={`/my-prompt?remix=${promptId}`} className="px-4 py-2 rounded-lg bg-primary text-white font-bold flex items-center gap-2">
                     Сделать ремикс
