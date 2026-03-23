@@ -79,7 +79,7 @@ function HeaderContent(props: any) {
   useEffect(() => {
     // We try to fetch the user. The browser will send the HttpOnly cookie automatically.
     // If it fails (401), the user is not logged in.
-    fetch('/api/auth/me')
+    fetch('/api/auth/me', { credentials: 'include' })
       .then(r => {
         if (!r.ok) throw new Error('Not logged in');
         return r.json();
@@ -102,6 +102,14 @@ function HeaderContent(props: any) {
       });
   }, []);
 
+  // Reset modal state when opening
+  const handleOpenAuthModal = useCallback(() => {
+    setShowAuthModal(true);
+    setShowTelegramButton(true);
+    setLoading(false);
+    setError('');
+  }, [setShowAuthModal, setShowTelegramButton, setLoading, setError]);
+
   // Handle Telegram Login
   const handleTelegramAuth = useCallback(async (tgUser: TelegramUser) => {
     setLoading(true);
@@ -110,7 +118,8 @@ function HeaderContent(props: any) {
       const authUser = await telegramLogin(tgUser);
       setUser(authUser);
       setShowAuthModal(false);
-      setShowTelegramButton(false);
+      // Don't hide telegram button permanently - reset for next time
+      setShowTelegramButton(true);
       const callback = searchParams.get('callbackUrl');
       if (callback) {
         router.push(callback);
@@ -120,7 +129,20 @@ function HeaderContent(props: any) {
     } finally {
       setLoading(false);
     }
-  }, [router, searchParams, setShowAuthModal, setShowTelegramButton, setUser]);
+  }, [router, searchParams, setShowAuthModal, setUser]);
+
+  // Reset all modal state when closing
+  const handleCloseAuthModal = useCallback(() => {
+    setShowAuthModal(false);
+    setShowTelegramButton(true);
+    setLoading(false);
+    setError('');
+    setEmail('');
+    setPassword('');
+    setUsername('');
+    setReferralCode('');
+    setIsRegisterMode(false);
+  }, [setShowAuthModal, setShowTelegramButton, setLoading, setError, setEmail, setPassword, setUsername, setReferralCode, setIsRegisterMode]);
 
   const handleAuth = async () => {
     setError('');
@@ -130,11 +152,7 @@ function HeaderContent(props: any) {
         ? await register(email, password, username || email.split('@')[0], referralCode || undefined)
         : await login(email, password);
       setUser(authUser);
-      setShowAuthModal(false);
-      setEmail('');
-      setPassword('');
-      setUsername('');
-      setReferralCode('');
+      handleCloseAuthModal();
 
       const callback = searchParams.get('callbackUrl');
       if (callback) {
@@ -176,7 +194,7 @@ function HeaderContent(props: any) {
               </div>
             ) : (
               <button
-                onClick={() => setShowAuthModal(true)}
+                onClick={handleOpenAuthModal}
                 className="text-sm text-[#f3e8ff]/70 hover:text-[#f3e8ff] transition-colors hidden md:block"
               >
                 Войти / Кабинет
@@ -257,7 +275,7 @@ function HeaderContent(props: any) {
                   ) : (
                     <button
                       onClick={() => {
-                        setShowAuthModal(true);
+                        handleOpenAuthModal();
                         setMobileMenuOpen(false);
                       }}
                       className="mx-4 mb-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary text-white font-bold text-base transition-all shadow-lg shadow-primary/20"
@@ -331,7 +349,7 @@ function HeaderContent(props: any) {
       {showAuthModal && (
         <div
           className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 backdrop-blur-sm"
-          onClick={() => setShowAuthModal(false)}
+          onClick={handleCloseAuthModal}
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
@@ -340,7 +358,7 @@ function HeaderContent(props: any) {
             className="relative w-full max-w-md mx-4 p-8 rounded-2xl bg-gradient-to-br from-[#1a0533] to-[#2d0a52] border-2 border-primary/50 glow-purple"
           >
             <button
-              onClick={() => setShowAuthModal(false)}
+              onClick={handleCloseAuthModal}
               className="absolute top-4 right-4 text-[#f3e8ff]/50 hover:text-[#f3e8ff]"
             >
               <X size={24} />
@@ -428,7 +446,7 @@ function HeaderContent(props: any) {
                     try {
                       const authUser = await googleLogin();
                       setUser(authUser);
-                      setShowAuthModal(false);
+                      handleCloseAuthModal();
                       const callback = searchParams.get('callbackUrl');
                       if (callback) router.push(callback);
                     } catch (e) {
@@ -457,7 +475,7 @@ function HeaderContent(props: any) {
                     try {
                       const authUser = await vkLogin();
                       setUser(authUser);
-                      setShowAuthModal(false);
+                      handleCloseAuthModal();
                       const callback = searchParams.get('callbackUrl');
                       if (callback) router.push(callback);
                     } catch (e) {

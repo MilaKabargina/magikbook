@@ -83,7 +83,7 @@ export async function telegramLogin(telegramData: {
 }
 
 async function fetchUserAfterOAuth(): Promise<{ access_token: string } & AuthUser> {
-  const res = await fetch('/api/auth/me');
+  const res = await fetch('/api/auth/me', { credentials: 'include' });
   if (!res.ok) throw new Error('Failed to get user data after OAuth');
   const data = await res.json();
   return {

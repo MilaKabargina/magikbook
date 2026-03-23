@@ -35,18 +35,21 @@ export default function SubmitPage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
-  // Check authentication on mount
+  // Soft auth check - middleware already handles protection
+  // This just updates UI state without redirect loops
   useEffect(() => {
     fetch('/api/auth/me', { credentials: 'include' })
       .then(res => {
         if (res.ok) {
           setIsAuthenticated(true);
-        } else {
-          router.push('/?login=true&callbackUrl=/submit');
         }
+        // If not ok, middleware will handle redirect; don't create loop here
       })
-      .catch(() => router.push('/?login=true&callbackUrl=/submit'));
-  }, [router]);
+      .catch(() => {
+        // Network error - don't redirect, let user see error state
+        setStatus('Ошибка проверки авторизации. Обновите страницу.');
+      });
+  }, []);
 
   // Filter categories by media type
   const availableCategories = getCategoriesByType(mediaType);
@@ -148,7 +151,7 @@ export default function SubmitPage() {
         formData.append('result_image_url', resultImageUrl.trim());
       }
 
-      const response = await fetch('/api/prompts/upload', {
+      const response = await fetch('/api/upload', {
         method: 'POST',
         body: formData,
       });

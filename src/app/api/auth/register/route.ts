@@ -12,8 +12,15 @@ export async function POST(req: Request) {
 
     const data = await response.json().catch(() => ({}));
     const res = NextResponse.json(data, { status: response.status });
-    const setCookie = response.headers.get('set-cookie');
-    if (setCookie) res.headers.set('set-cookie', setCookie);
+
+    // Forward all Set-Cookie headers from backend
+    const setCookies = response.headers.getSetCookie();
+    if (setCookies && setCookies.length > 0) {
+      setCookies.forEach((cookie) => {
+        res.headers.append('set-cookie', cookie);
+      });
+    }
+
     return res;
   } catch (error) {
     return NextResponse.json(

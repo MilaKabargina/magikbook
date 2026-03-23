@@ -4,7 +4,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const backendUrl = process.env.BACKEND_URL || 'http://localhost:8000';
-    
+
     const response = await fetch(`${backendUrl}/api/auth/telegram`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -13,8 +13,15 @@ export async function POST(req: Request) {
 
     const data = await response.json();
     const res = NextResponse.json(data, { status: response.status });
-    const setCookie = response.headers.get('set-cookie');
-    if (setCookie) res.headers.set('set-cookie', setCookie);
+
+    // Forward all Set-Cookie headers from backend
+    const setCookies = response.headers.getSetCookie();
+    if (setCookies && setCookies.length > 0) {
+      setCookies.forEach((cookie) => {
+        res.headers.append('set-cookie', cookie);
+      });
+    }
+
     return res;
   } catch (error) {
     console.error('Error in telegram auth:', error);

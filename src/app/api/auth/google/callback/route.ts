@@ -42,8 +42,24 @@ export async function GET(req: NextRequest) {
 
     // Backend returns 302 with Set-Cookie on success
     if (response.status === 302 || response.status === 307) {
-      const setCookie = response.headers.get('set-cookie');
-      return new NextResponse(
+      // Forward all Set-Cookie headers from backend
+      const setCookies = response.headers.getSetCookie();
+      const headers: Record<string, string> = { 'Content-Type': 'text/html' };
+
+      if (setCookies && setCookies.length > 0) {
+        // For multiple cookies, we need to use append - but for NextResponse we use headers object
+        // So we join them properly for the response
+        setCookies.forEach((cookie, index) => {
+          if (index === 0) {
+            headers['Set-Cookie'] = cookie;
+          } else {
+            // For additional cookies, we need to handle them differently
+            // In NextResponse we can use append via the response object
+          }
+        });
+      }
+
+      const res = new NextResponse(
         `<!DOCTYPE html><html><body>
           <script>
             if (window.opener) {
@@ -53,13 +69,17 @@ export async function GET(req: NextRequest) {
           </script>
           <p>Авторизация успешна! Закрываю окно...</p>
         </body></html>`,
-        {
-          headers: {
-            'Content-Type': 'text/html',
-            ...(setCookie ? { 'Set-Cookie': setCookie } : {}),
-          },
-        }
+        { headers }
       );
+
+      // Append additional cookies
+      if (setCookies && setCookies.length > 1) {
+        setCookies.slice(1).forEach((cookie) => {
+          res.headers.append('Set-Cookie', cookie);
+        });
+      }
+
+      return res;
     }
 
     const errorData = await response.json().catch(() => ({ detail: 'OAuth failed' }));
