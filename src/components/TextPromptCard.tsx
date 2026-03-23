@@ -8,6 +8,7 @@ import { getCategoryBySlug } from '@/lib/categories';
 import { getSessionToken } from '@/lib/session';
 import { getToken } from '@/lib/auth';
 import { toast } from 'sonner';
+import Image from 'next/image';
 
 interface TextPromptCardProps {
   prompt: TextPrompt;
@@ -194,10 +195,12 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                 </p>
                 {prompt.result_image_url && (
                   <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-3">
-                    <img
+                    <Image
                       src={prompt.result_image_url}
                       alt="Пример результата"
-                      className="w-full h-full object-cover"
+                      fill
+                      className="object-cover"
+                      sizes="(max-width: 768px) 100vw, 600px"
                     />
                   </div>
                 )}
