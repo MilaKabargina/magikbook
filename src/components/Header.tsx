@@ -6,32 +6,7 @@ import { useEffect, useState, useCallback, Suspense } from 'react';
 import { BookOpen, LogOut, Menu, X } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { getToken, getUserFromToken, login, logout, register, telegramLogin, googleLogin, vkLogin, type AuthUser } from '@/lib/auth';
-
-// Telegram User type from widget
-type TelegramUser = {
-  id: number;
-  first_name: string;
-  last_name?: string;
-  username?: string;
-  photo_url?: string;
-  auth_date: number;
-  hash: string;
-};
-
-declare global {
-  interface Window {
-    TelegramLoginWidget?: {
-      init: (options: {
-        bot_id: string;
-        request_access?: boolean;
-        lang?: string;
-        onAuth: (user: TelegramUser) => void;
-        onError?: (error: any) => void;
-      }) => void;
-    };
-    onTelegramAuth?: (user: TelegramUser) => void;
-  }
-}
+import { TelegramLoginWidget, type TelegramUser } from '@/components/TelegramLoginWidget';
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -145,40 +120,7 @@ function HeaderContent(props: any) {
     } finally {
       setLoading(false);
     }
-  }, []);
-
-  // Load Telegram Widget Script
-  useEffect(() => {
-    if (!showAuthModal || !showTelegramButton) return;
-
-    // Check if script already loaded
-    if (document.getElementById('telegram-widget-script')) {
-      window.onTelegramAuth = handleTelegramAuth;
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.id = 'telegram-widget-script';
-    script.src = 'https://telegram.org/js/telegram-widget.js?22';
-    script.async = true;
-    script.setAttribute('data-telegram-login', 'magikbook_bot');
-    script.setAttribute('data-size', 'large');
-    script.setAttribute('data-onauth', 'onTelegramAuth(user)');
-    script.setAttribute('data-request-access', 'write');
-    script.setAttribute('data-lang', 'ru');
-
-    window.onTelegramAuth = handleTelegramAuth;
-
-    const container = document.getElementById('telegram-login-container');
-    if (container) {
-      container.innerHTML = '';
-      container.appendChild(script);
-    }
-
-    return () => {
-      window.onTelegramAuth = undefined;
-    };
-  }, [showAuthModal, showTelegramButton, handleTelegramAuth]);
+  }, [router, searchParams, setShowAuthModal, setShowTelegramButton, setUser]);
 
   const handleAuth = async () => {
     setError('');
@@ -464,13 +406,16 @@ function HeaderContent(props: any) {
                 </div>
               </div>
 
-              {/* Telegram Login Container */}
+              {/* Telegram Login Widget */}
               {showTelegramButton && (
-                <div id="telegram-login-container" className="flex justify-center">
-                  <div className="text-sm text-[#f3e8ff]/70 text-center py-2">
-                    Загрузка Telegram...
-                  </div>
-                </div>
+                <TelegramLoginWidget
+                  botName="magikbook_bot"
+                  onAuth={handleTelegramAuth}
+                  buttonSize="large"
+                  lang="ru"
+                  requestAccess="write"
+                  uniqueId="header-auth"
+                />
               )}
 
               {/* Social Login Buttons */}

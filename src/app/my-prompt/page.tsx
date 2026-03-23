@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Sparkles, Copy, Loader2, X, Star, Check } from 'lucide-react';
 import { getToken, setToken } from '@/lib/auth';
 import { getSessionToken } from '@/lib/session';
+import { TelegramLoginWidget, type TelegramUser } from '@/components/TelegramLoginWidget';
 
 import { getCategoryBySlug } from '@/lib/categories';
 
@@ -164,7 +165,7 @@ export default function MyPromptPage() {
   };
 
   // Paywall handlers
-  const handleTelegramAuth = async (tgUser: any) => {
+  const handleTelegramAuth = useCallback(async (tgUser: TelegramUser) => {
     try {
       const res = await fetch('/api/auth/telegram', {
         method: 'POST',
@@ -183,36 +184,7 @@ export default function MyPromptPage() {
     } catch {
       setPaywallMessage('❌ Сетевая ошибка при входе');
     }
-  };
-
-  useEffect(() => {
-    if (!showPaywall || user) return;
-
-    if (document.getElementById('telegram-widget-script-paywall')) {
-      window.onTelegramAuth = handleTelegramAuth;
-      return;
-    }
-
-    const script = document.createElement('script');
-    script.id = 'telegram-widget-script-paywall';
-    script.src = 'https://telegram.org/js/telegram-widget.js?22';
-    script.async = true;
-    script.setAttribute('data-telegram-login', 'magikbook_bot');
-    script.setAttribute('data-size', 'large');
-    script.setAttribute('data-request-access', 'write');
-    script.setAttribute('data-lang', 'ru');
-    window.onTelegramAuth = handleTelegramAuth;
-
-    const container = document.getElementById('telegram-login-container-paywall');
-    if (container) {
-      container.innerHTML = '';
-      container.appendChild(script);
-    }
-
-    return () => {
-      window.onTelegramAuth = undefined;
-    };
-  }, [showPaywall, user]);
+  }, []);
 
 
   const handleBuyWithStars = async () => {
@@ -471,8 +443,15 @@ export default function MyPromptPage() {
                         <p className="text-xs text-muted-foreground">Войди через Telegram (+10)</p>
                       </div>
                     </div>
-                    <div id="telegram-login-container-paywall" className="flex shrink-0">
-                      <div className="text-sm text-primary">Загрузка виджета...</div>
+                    <div className="flex shrink-0">
+                      <TelegramLoginWidget
+                        botName="magikbook_bot"
+                        onAuth={handleTelegramAuth}
+                        buttonSize="large"
+                        lang="ru"
+                        requestAccess="write"
+                        uniqueId="my-prompt-paywall"
+                      />
                     </div>
                   </div>
                 )}

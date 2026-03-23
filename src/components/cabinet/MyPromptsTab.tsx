@@ -90,9 +90,10 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
 
         // Update stats if callback provided
         if (onStatsUpdate && data.prompts) {
-          const approved = data.prompts.filter((p: MyUpload) => p.status === 'approved').length;
-          const pending = data.prompts.filter((p: MyUpload) => p.status === 'pending').length;
-          const rejected = data.prompts.filter((p: MyUpload) => p.status === 'rejected').length;
+          const approved = data.prompts.filter((p: MyUpload) => p.moderation_status === 'approved').length;
+          const pending = data.prompts.filter((p: MyUpload) => p.moderation_status === 'pending').length;
+          const rejected = data.prompts.filter((p: MyUpload) => p.moderation_status === 'rejected').length;
+          const published = data.prompts.filter((p: MyUpload) => p.moderation_status === 'published').length;
           const totalLikes = data.prompts.reduce((sum: number, p: MyUpload) => sum + (p.likes_count || 0), 0);
           const totalCopies = data.prompts.reduce((sum: number, p: MyUpload) => sum + (p.copies || 0), 0);
 
@@ -117,14 +118,14 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
 
   const filteredPrompts = filter === 'all'
     ? prompts
-    : prompts.filter(p => p.status === filter);
+    : prompts.filter(p => p.moderation_status === filter);
 
   const filterButtons = [
     { key: 'all', label: 'Все', count: prompts.length },
-    { key: 'pending', label: 'На модерации', count: prompts.filter(p => p.status === 'pending').length },
-    { key: 'approved', label: 'Одобрены', count: prompts.filter(p => p.status === 'approved').length },
-    { key: 'published', label: 'Опубликованы', count: prompts.filter(p => p.status === 'published').length },
-    { key: 'rejected', label: 'Отклонены', count: prompts.filter(p => p.status === 'rejected').length },
+    { key: 'pending', label: 'На модерации', count: prompts.filter(p => p.moderation_status === 'pending').length },
+    { key: 'approved', label: 'Одобрены', count: prompts.filter(p => p.moderation_status === 'approved').length },
+    { key: 'published', label: 'Опубликованы', count: prompts.filter(p => p.moderation_status === 'published').length },
+    { key: 'rejected', label: 'Отклонены', count: prompts.filter(p => p.moderation_status === 'rejected').length },
   ];
 
   if (loading) {
@@ -195,7 +196,7 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
       {/* Prompts Grid */}
       <div className="grid md:grid-cols-2 gap-4">
         {filteredPrompts.map((prompt, index) => {
-          const status = statusConfig[prompt.status];
+          const status = statusConfig[prompt.moderation_status];
           const StatusIcon = status.icon;
           const category = prompt.category ? getCategoryBySlug(prompt.category) : null;
 

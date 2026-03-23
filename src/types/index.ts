@@ -172,13 +172,14 @@ export interface CabinetOverview {
 export interface MyUpload {
   id: string;
   title: string;
-  status: 'pending' | 'approved' | 'rejected';
+  moderation_status: 'pending' | 'approved' | 'rejected' | 'published';
   created_at: string;
   likes_count: number;
   copies: number;
   preview_url?: string;
   category?: string;
   media_type?: string;
+  ai_model?: string;
 }
 
 export interface GrimoireItem extends Prompt {

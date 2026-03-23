@@ -37,7 +37,7 @@ export default function SubmitPage() {
 
   // Check authentication on mount
   useEffect(() => {
-    fetch('/api/auth/me')
+    fetch('/api/auth/me', { credentials: 'include' })
       .then(res => {
         if (res.ok) {
           setIsAuthenticated(true);
