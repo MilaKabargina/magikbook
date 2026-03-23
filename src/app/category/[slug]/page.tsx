@@ -38,8 +38,7 @@ export default async function CategoryPage({
   const category = getCategoryBySlug(slug);
   if (!category) notFound();
 
-  const localPort = process.env.PORT || 3002;
-  const baseUrl = `http://127.0.0.1:${localPort}`;
+  const baseUrl = process.env.BACKEND_URL || 'http://magikbook-api:8000';
 
   let items: any[] = [];
   try {

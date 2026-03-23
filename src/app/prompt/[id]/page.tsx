@@ -9,12 +9,7 @@ import { PromptActions } from './PromptActions';
 import { getImageUrl } from '@/lib/images';
 
 async function fetchPrompt(id: string) {
-  // Используем INTERNAL_API_URL для SSR запросов (server-to-server)
-  // Fallback на NEXT_PUBLIC_API_URL, затем на локальный адрес
-  const apiBase =
-    process.env.INTERNAL_API_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    `http://127.0.0.1:${process.env.PORT || 3000}`;
+  const apiBase = process.env.BACKEND_URL || 'http://magikbook-api:8000';
 
   try {
     const res = await fetch(`${apiBase}/api/prompts/${id}`, {
@@ -25,13 +20,7 @@ async function fetchPrompt(id: string) {
       return await res.json();
     }
   } catch (err) {
-    console.error('Failed to fetch prompt via API, trying internal route:', err);
-    // Fallback: попробовать через internal Next.js route
-    try {
-      const fallbackBase = `http://127.0.0.1:${process.env.PORT || 3000}`;
-      const res2 = await fetch(`${fallbackBase}/api/prompts/${id}`, { cache: 'no-store' });
-      if (res2.ok) return await res2.json();
-    } catch {}
+    console.error('Failed to fetch prompt via API:', err);
   }
   return null;
 }

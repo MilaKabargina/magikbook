@@ -13,7 +13,7 @@ import Link from 'next/link';
 
 // Data fetching helper (Server side)
 async function getHomepageData() {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  const baseUrl = process.env.BACKEND_URL || 'http://magikbook-api:8000';
   try {
     const res = await fetch(`${baseUrl}/api/prompts/homepage`, {
       next: { revalidate: 60 } // Revalidate every minute
@@ -27,7 +27,7 @@ async function getHomepageData() {
 }
 
 async function getBattlePair() {
-  const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+  const baseUrl = process.env.BACKEND_URL || 'http://magikbook-api:8000';
   try {
     const res = await fetch(`${baseUrl}/api/battle/pair`, { cache: 'no-store' });
     if (!res.ok) return [];
