@@ -44,6 +44,13 @@ const statusConfig = {
     bgColor: 'bg-red-400/10',
     borderColor: 'border-red-400/30',
   },
+  published: {
+    label: 'Опубликован',
+    icon: CheckCircle,
+    color: 'text-purple-400',
+    bgColor: 'bg-purple-400/10',
+    borderColor: 'border-purple-400/30',
+  },
 };
 
 function formatDate(dateString: string): string {
@@ -67,12 +74,14 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
   const [prompts, setPrompts] = useState<MyUpload[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected'>('all');
+  const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected' | 'published'>('all');
 
   useEffect(() => {
     const fetchPrompts = async () => {
       try {
-        const res = await fetch('/api/prompts/my-uploads');
+        const res = await fetch('/api/prompts/my-uploads', {
+          credentials: 'include',
+        });
         if (!res.ok) {
           throw new Error('Не удалось загрузить промпты');
         }
@@ -114,6 +123,7 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
     { key: 'all', label: 'Все', count: prompts.length },
     { key: 'pending', label: 'На модерации', count: prompts.filter(p => p.status === 'pending').length },
     { key: 'approved', label: 'Одобрены', count: prompts.filter(p => p.status === 'approved').length },
+    { key: 'published', label: 'Опубликованы', count: prompts.filter(p => p.status === 'published').length },
     { key: 'rejected', label: 'Отклонены', count: prompts.filter(p => p.status === 'rejected').length },
   ];
 

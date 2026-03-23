@@ -40,6 +40,7 @@ export function SavedTab({ onStatsUpdate }: SavedTabProps) {
     const fetchGrimoire = async () => {
       try {
         const response = await fetch('/api/grimoire', {
+          credentials: 'include',
           headers: {
             'X-Session-Token': getSessionToken(),
           },
@@ -73,6 +74,7 @@ export function SavedTab({ onStatsUpdate }: SavedTabProps) {
     try {
       const res = await fetch(`/api/grimoire/${promptId}`, {
         method: 'DELETE',
+        credentials: 'include',
         headers: {
           'X-Session-Token': getSessionToken(),
         },
