@@ -12,7 +12,10 @@ export async function POST(req: Request) {
     });
 
     const data = await response.json();
-    return NextResponse.json(data, { status: response.status });
+    const res = NextResponse.json(data, { status: response.status });
+    const setCookie = response.headers.get('set-cookie');
+    if (setCookie) res.headers.set('set-cookie', setCookie);
+    return res;
   } catch (error) {
     console.error('Error in telegram auth:', error);
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });

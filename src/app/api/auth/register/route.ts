@@ -11,10 +11,10 @@ export async function POST(req: Request) {
     });
 
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      return NextResponse.json(data, { status: response.status });
-    }
-    return NextResponse.json(data);
+    const res = NextResponse.json(data, { status: response.status });
+    const setCookie = response.headers.get('set-cookie');
+    if (setCookie) res.headers.set('set-cookie', setCookie);
+    return res;
   } catch (error) {
     return NextResponse.json(
       { detail: `Internal Server Error: ${String(error)}` },

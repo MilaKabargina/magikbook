@@ -1,125 +1,71 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+function errorPage(message: string): NextResponse {
+  return new NextResponse(
+    `<!DOCTYPE html><html><body>
+      <script>
+        if (window.opener) {
+          window.opener.postMessage({ type: 'oauth_error', error: ${JSON.stringify(message)} }, '*');
+        }
+        window.close();
+      </script>
+      <p>Ошибка авторизации. Закрываю окно...</p>
+    </body></html>`,
+    { headers: { 'Content-Type': 'text/html' } }
+  );
+}
+
 /**
  * GET /api/auth/google/callback
- * Handles Google OAuth callback
+ * Receives Google OAuth code, proxies to backend, forwards access_token cookie,
+ * then posts oauth_success to the opener popup window.
  */
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
     const code = searchParams.get('code');
+    const state = searchParams.get('state');
     const error = searchParams.get('error');
-    
-    if (error) {
-      // Send error message back to parent window and close popup
-      return new NextResponse(
-        `<!DOCTYPE html>
-        <html>
-        <body>
-          <script>
-            if (window.opener) {
-              window.opener.postMessage({ type: 'oauth_error', error: '${error}' }, '*');
-            }
-            window.close();
-          </script>
-          <p>Авторизация не удалась. Закрываю окно...</p>
-        </body>
-        </html>`,
-        { headers: { 'Content-Type': 'text/html' } }
-      );
-    }
 
-    if (!code) {
-      return new NextResponse(
-        `<!DOCTYPE html>
-        <html>
-        <body>
-          <script>
-            if (window.opener) {
-              window.opener.postMessage({ type: 'oauth_error', error: 'No authorization code' }, '*');
-            }
-            window.close();
-          </script>
-          <p>Ошибка авторизации. Закрываю окно...</p>
-        </body>
-        </html>`,
-        { headers: { 'Content-Type': 'text/html' } }
-      );
-    }
+    if (error) return errorPage(error);
+    if (!code || !state) return errorPage('Missing code or state');
 
-    // Exchange code for tokens via backend
     const backendUrl = process.env.BACKEND_URL || 'http://localhost:8000';
-    const response = await fetch(`${backendUrl}/api/auth/google/callback?code=${code}`, {
-      headers: {
-        'Cookie': req.headers.get('cookie') || '',
-      },
-    });
 
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({ detail: 'OAuth failed' }));
-      return new NextResponse(
-        `<!DOCTYPE html>
-        <html>
-        <body>
-          <script>
-            if (window.opener) {
-              window.opener.postMessage({ type: 'oauth_error', error: '${errorData.detail || 'OAuth failed'}' }, '*');
-            }
-            window.close();
-          </script>
-          <p>Ошибка авторизации. Закрываю окно...</p>
-        </body>
-        </html>`,
-        { headers: { 'Content-Type': 'text/html' } }
-      );
-    }
-
-    const data = await response.json();
-
-    // Success - send message to parent window and close popup
-    return new NextResponse(
-      `<!DOCTYPE html>
-      <html>
-      <body>
-        <script>
-          if (window.opener) {
-            window.opener.postMessage({ 
-              type: 'oauth_success', 
-              access_token: '${data.access_token}',
-              user_id: '${data.user_id}',
-              email: '${data.email}',
-              username: '${data.username}'
-            }, '*');
-          }
-          window.close();
-        </script>
-        <p>Авторизация успешна! Закрываю окно...</p>
-      </body>
-      </html>`,
-      { 
-        headers: { 
-          'Content-Type': 'text/html',
-          'Set-Cookie': response.headers.get('set-cookie') || ''
-        } 
+    const response = await fetch(
+      `${backendUrl}/api/auth/google/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
+      {
+        headers: { Cookie: req.headers.get('cookie') || '' },
+        redirect: 'manual',
       }
     );
 
+    // Backend returns 302 with Set-Cookie on success
+    if (response.status === 302 || response.status === 307) {
+      const setCookie = response.headers.get('set-cookie');
+      return new NextResponse(
+        `<!DOCTYPE html><html><body>
+          <script>
+            if (window.opener) {
+              window.opener.postMessage({ type: 'oauth_success' }, '*');
+            }
+            window.close();
+          </script>
+          <p>Авторизация успешна! Закрываю окно...</p>
+        </body></html>`,
+        {
+          headers: {
+            'Content-Type': 'text/html',
+            ...(setCookie ? { 'Set-Cookie': setCookie } : {}),
+          },
+        }
+      );
+    }
+
+    const errorData = await response.json().catch(() => ({ detail: 'OAuth failed' }));
+    return errorPage(errorData.detail || `Auth error ${response.status}`);
   } catch (err) {
     console.error('Google OAuth callback error:', err);
-    return new NextResponse(
-      `<!DOCTYPE html>
-      <html>
-      <body>
-        <script>
-          if (window.opener) {
-            window.opener.postMessage({ type: 'oauth_error', error: 'Internal server error' }, '*');
-          }
-          window.close();
-        </script>
-        <p>Внутренняя ошибка. Закрываю окно...</p>
-      </body>
-      </html>`,
-      { headers: { 'Content-Type': 'text/html' } }
-    );
+    return errorPage('Internal server error');
   }
 }

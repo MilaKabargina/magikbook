@@ -82,38 +82,51 @@ export async function telegramLogin(telegramData: {
   return data;
 }
 
-export async function googleLogin(): Promise<{ access_token: string } & AuthUser> {
-  // Open Google OAuth popup
+async function fetchUserAfterOAuth(): Promise<{ access_token: string } & AuthUser> {
+  const res = await fetch('/api/auth/me');
+  if (!res.ok) throw new Error('Failed to get user data after OAuth');
+  const data = await res.json();
+  return {
+    access_token: '',
+    user_id: data.id,
+    email: data.email || '',
+    username: data.username,
+    tokens: data.tokens,
+    referral_code: data.referral_code,
+  };
+}
+
+function openOAuthPopup(url: string, title: string): Promise<{ access_token: string } & AuthUser> {
   const width = 500;
   const height = 600;
   const left = window.screenX + (window.outerWidth - width) / 2;
   const top = window.screenY + (window.outerHeight - height) / 2;
-  
-  const popup = window.open(
-    '/api/auth/google',
-    'Google Login',
-    `width=${width},height=${height},left=${left},top=${top},popup=1`
-  );
+
+  const popup = window.open(url, title, `width=${width},height=${height},left=${left},top=${top},popup=1`);
 
   return new Promise((resolve, reject) => {
-    const handleMessage = (event: MessageEvent) => {
+    const handleMessage = async (event: MessageEvent) => {
       if (event.origin !== window.location.origin) return;
-      
+
       if (event.data?.type === 'oauth_success') {
         window.removeEventListener('message', handleMessage);
         popup?.close();
-        setToken(event.data.access_token);
-        resolve(event.data);
+        // Cookie is already set by the callback — fetch user data from /api/auth/me
+        try {
+          const user = await fetchUserAfterOAuth();
+          resolve(user);
+        } catch (e) {
+          reject(e);
+        }
       } else if (event.data?.type === 'oauth_error') {
         window.removeEventListener('message', handleMessage);
         popup?.close();
-        reject(new Error(event.data.error || 'Google login failed'));
+        reject(new Error(event.data.error || 'OAuth login failed'));
       }
     };
 
     window.addEventListener('message', handleMessage);
-    
-    // Timeout after 5 minutes
+
     setTimeout(() => {
       window.removeEventListener('message', handleMessage);
       popup?.close();
@@ -122,44 +135,12 @@ export async function googleLogin(): Promise<{ access_token: string } & AuthUser
   });
 }
 
+export async function googleLogin(): Promise<{ access_token: string } & AuthUser> {
+  return openOAuthPopup('/api/auth/google', 'Google Login');
+}
+
 export async function vkLogin(): Promise<{ access_token: string } & AuthUser> {
-  // Open VK ID OAuth popup
-  const width = 500;
-  const height = 600;
-  const left = window.screenX + (window.outerWidth - width) / 2;
-  const top = window.screenY + (window.outerHeight - height) / 2;
-  
-  const popup = window.open(
-    '/api/auth/vk',
-    'VK Login',
-    `width=${width},height=${height},left=${left},top=${top},popup=1`
-  );
-
-  return new Promise((resolve, reject) => {
-    const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
-      
-      if (event.data?.type === 'oauth_success') {
-        window.removeEventListener('message', handleMessage);
-        popup?.close();
-        setToken(event.data.access_token);
-        resolve(event.data);
-      } else if (event.data?.type === 'oauth_error') {
-        window.removeEventListener('message', handleMessage);
-        popup?.close();
-        reject(new Error(event.data.error || 'VK login failed'));
-      }
-    };
-
-    window.addEventListener('message', handleMessage);
-    
-    // Timeout after 5 minutes
-    setTimeout(() => {
-      window.removeEventListener('message', handleMessage);
-      popup?.close();
-      reject(new Error('Login timeout'));
-    }, 300000);
-  });
+  return openOAuthPopup('/api/auth/vk', 'VK Login');
 }
 
 export function removeToken(): void {
