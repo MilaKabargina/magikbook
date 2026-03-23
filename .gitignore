@@ -6,6 +6,7 @@
 # Next.js
 .next/
 out/
+next-env.d.ts
 
 # Node
 node_modules/
@@ -15,6 +16,14 @@ __pycache__/
 *.pyc
 venv/
 .cache/
+
+# TypeScript build info
+tsconfig.tsbuildinfo
+
+# Lock files
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
 
 # Logs
 *.log
