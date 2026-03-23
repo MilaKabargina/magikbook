@@ -146,6 +146,45 @@ export interface UserMe {
   is_admin?: boolean;
 }
 
+export interface CabinetStats {
+  saved_count: number;
+  submitted_count: number;
+  approved_count: number;
+  pending_count: number;
+  rejected_count: number;
+  total_likes: number;
+  total_copies: number;
+}
+
+export interface CabinetTopPrompt {
+  id: string;
+  title: string;
+  likes_count: number;
+  copies: number;
+}
+
+export interface CabinetOverview {
+  user: UserMe & { avatar_url?: string; can_claim_bonus: boolean };
+  stats: CabinetStats;
+  top_prompt: CabinetTopPrompt | null;
+}
+
+export interface MyUpload {
+  id: string;
+  title: string;
+  status: 'pending' | 'approved' | 'rejected';
+  created_at: string;
+  likes_count: number;
+  copies: number;
+  preview_url?: string;
+  category?: string;
+  media_type?: string;
+}
+
+export interface GrimoireItem extends Prompt {
+  // Extended grimoire item if needed
+}
+
 export interface DailyBonusResponse {
   status: string;
   message: string;
