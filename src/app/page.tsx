@@ -110,7 +110,13 @@ export default async function HomePage() {
             <HeroActions />
 
             {/* Stats */}
-            <div className="mt-8 flex items-center justify-center gap-6 text-sm text-muted-foreground">
+            <div className="mt-8 flex items-center justify-center gap-6 text-sm text-muted-foreground flex-wrap">
+              {siteStats.total_count > 0 && (
+                <span className="flex items-center gap-2">
+                  <span className="text-primary font-bold">{siteStats.total_count.toLocaleString('ru-RU')}+</span>
+                  <span>всего промптов</span>
+                </span>
+              )}
               <span className="flex items-center gap-2">
                 <MessageSquare size={16} className="text-primary" />
                 <span>{siteStats.text_count > 0 ? siteStats.text_count.toLocaleString('ru-RU') : '2 500+'} текстовых</span>

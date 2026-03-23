@@ -14,9 +14,13 @@ interface TextPromptCardProps {
 }
 
 export function TextPromptCard({ prompt }: TextPromptCardProps) {
+  // Адаптер: нормализуем поля независимо от того, откуда пришли данные
+  const promptText = prompt.promptText ?? prompt.prompt_text ?? '';
+  const initialLikes = prompt.likes ?? prompt.likes_count ?? 0;
+
   const [copied, setCopied] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  const [likes, setLikes] = useState(prompt.likes);
+  const [likes, setLikes] = useState(initialLikes);
   const [liked, setLiked] = useState(false);
   const [varValues, setVarValues] = useState<Record<string, string>>({});
 
@@ -25,10 +29,10 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
   // Extract variables locally in case prompt.variables is empty
   const variables = Array.from(new Set([
     ...(prompt.variables || []),
-    ...(prompt.promptText.match(/\{([^}]+)\}/g) || []).map(m => m.slice(1, -1))
+    ...(promptText.match(/\{([^}]+)\}/g) || []).map(m => m.slice(1, -1))
   ]));
 
-  const processedText = prompt.promptText.replace(/\{([^}]+)\}/g, (match, v) => {
+  const processedText = promptText.replace(/\{([^}]+)\}/g, (match, v) => {
     return varValues[v] || match;
   });
 
@@ -111,7 +115,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
 
         {/* Preview of prompt */}
         <p className="text-sm text-[#f3e8ff]/70 line-clamp-2 mb-4">
-          {prompt.promptText.substring(0, 100)}...
+          {promptText.substring(0, 100)}...
         </p>
 
         {/* Bottom bar */}
@@ -129,7 +133,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
 
           <div className="flex items-center gap-1 text-xs text-[#f3e8ff]/50">
             <MessageSquare size={12} />
-            <span>{prompt.targetModels.join(', ')}</span>
+            <span>{(prompt.targetModels || []).join(', ')}</span>
           </div>
         </div>
 
@@ -180,6 +184,28 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                 {highlightVariables(processedText)}
               </pre>
             </div>
+
+            {/* Результат применения промпта */}
+            {(prompt.result_example || prompt.result_image_url) && (
+              <div className="mb-6 p-4 rounded-xl bg-green-500/10 border border-green-500/30">
+                <p className="text-sm font-bold text-green-400 mb-3 flex items-center gap-2">
+                  <span>✨</span>
+                  Пример результата:
+                </p>
+                {prompt.result_image_url && (
+                  <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-3">
+                    <img
+                      src={prompt.result_image_url}
+                      alt="Пример результата"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                )}
+                {prompt.result_example && (
+                  <p className="text-sm text-green-200/80 whitespace-pre-wrap">{prompt.result_example}</p>
+                )}
+              </div>
+            )}
 
             {/* Variable Inputs */}
             {variables.length > 0 && (
@@ -237,7 +263,57 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                 <span>⭐</span>
                 <span>Сохранить в книгу</span>
               </button>
+
+              <button
+                onClick={async (e) => {
+                  e.stopPropagation();
+                  const shareUrl = `${window.location.origin}/prompt/${prompt.id}`;
+                  const shareData = {
+                    title: prompt.title,
+                    text: `✨ ${prompt.title} — готовый промпт для ${(prompt.targetModels || []).join(', ')}`,
+                    url: shareUrl,
+                  };
+                  try {
+                    if (navigator.share && navigator.canShare(shareData)) {
+                      await navigator.share(shareData);
+                    } else {
+                      await navigator.clipboard.writeText(shareUrl);
+                      toast.success('Ссылка скопирована!');
+                    }
+                  } catch (err) {
+                    // пользователь отменил — не показываем ошибку
+                  }
+                }}
+                className="py-3 px-4 rounded-lg bg-[#1a3a2a] hover:bg-[#2a4a3a] text-green-400 font-bold text-sm flex items-center justify-center gap-2 transition-all border border-green-500/30"
+              >
+                <span>🔗</span>
+                <span>Поделиться</span>
+              </button>
             </div>
+
+            {/* Партнёрские ссылки */}
+            {prompt.affiliate_links && Object.keys(prompt.affiliate_links).length > 0 && (
+              <div className="mt-4 p-3 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30">
+                <p className="text-xs text-[#b87333]/80 mb-2 font-bold uppercase tracking-wide">
+                  Попробуй в нейросети:
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(prompt.affiliate_links).map(([name, url]) => (
+                    <a
+                      key={name}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="px-3 py-1.5 rounded-lg bg-[#b87333]/20 text-[#b87333] text-xs font-bold hover:bg-[#b87333]/30 transition-colors flex items-center gap-1"
+                    >
+                      <span>→</span>
+                      <span className="capitalize">{name}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Stats */}
             <div className="mt-6 pt-4 border-t border-border/30 flex items-center justify-between text-sm text-[#f3e8ff]/50">
@@ -253,7 +329,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
               </div>
               <div className="flex items-center gap-2">
                 <span>Для:</span>
-                {prompt.targetModels.map((model) => (
+                {(prompt.targetModels || []).map((model) => (
                   <span key={model} className="px-2 py-0.5 rounded bg-primary/20 text-primary text-xs">
                     {model}
                   </span>

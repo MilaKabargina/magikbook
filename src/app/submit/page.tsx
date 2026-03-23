@@ -30,6 +30,8 @@ export default function SubmitPage() {
   const [loading, setLoading] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [submitCooldown, setSubmitCooldown] = useState(false);
+  const [resultExample, setResultExample] = useState('');
+  const [resultImageUrl, setResultImageUrl] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
 
@@ -139,6 +141,12 @@ export default function SubmitPage() {
       if (selectedFile) {
         formData.append('file', selectedFile);
       }
+      if (resultExample.trim()) {
+        formData.append('result_example', resultExample.trim());
+      }
+      if (resultImageUrl.trim()) {
+        formData.append('result_image_url', resultImageUrl.trim());
+      }
 
       const response = await fetch('/api/upload', {
         method: 'POST',
@@ -152,6 +160,8 @@ export default function SubmitPage() {
       setTitle('');
       setPromptText('');
       setAiModel('');
+      setResultExample('');
+      setResultImageUrl('');
       clearFile();
 
       // Cooldown to prevent spam
@@ -267,7 +277,7 @@ export default function SubmitPage() {
                   value={aiModel}
                   onChange={(e) => setAiModel(e.target.value)}
                   className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary transition-colors appearance-none cursor-pointer"
-                  required={mediaType !== 'text'}
+                  required
                 >
                   <option value="" disabled>Выберите нейросеть...</option>
                   {AI_MODELS.map((model) => (
@@ -354,6 +364,47 @@ export default function SubmitPage() {
               />
               <p className="text-xs text-[#f3e8ff]/40 mt-1 text-right">{promptText.length}/5000</p>
             </div>
+
+            {/* Пример результата (опционально) */}
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-[#f3e8ff]/80">
+                Пример результата
+                <span className="ml-2 text-xs text-[#f3e8ff]/40">(необязательно, но увеличивает шансы попасть в тренды)</span>
+              </label>
+              <textarea
+                value={resultExample}
+                onChange={(e) => setResultExample(e.target.value)}
+                placeholder={
+                  mediaType === 'text'
+                    ? 'Вставь сюда готовый ответ нейросети на этот промпт...'
+                    : 'Опиши, что получилось на картинке...'
+                }
+                rows={4}
+                maxLength={2000}
+                className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none resize-none focus:border-primary transition-colors text-sm"
+              />
+              <p className="text-xs text-[#f3e8ff]/40 text-right">{resultExample.length}/2000</p>
+            </div>
+
+            {/* URL изображения результата (для текстовых промптов) */}
+            {mediaType === 'text' && (
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-[#f3e8ff]/80">
+                  Ссылка на скриншот результата
+                  <span className="ml-2 text-xs text-[#f3e8ff]/40">(необязательно)</span>
+                </label>
+                <input
+                  value={resultImageUrl}
+                  onChange={(e) => setResultImageUrl(e.target.value)}
+                  placeholder="https://... (ссылка на скриншот ответа нейросети)"
+                  type="url"
+                  className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary transition-colors"
+                />
+                <p className="text-xs text-[#f3e8ff]/50">
+                  Промпты с примером результата в 3 раза чаще попадают в тренды ✨
+                </p>
+              </div>
+            )}
 
             {/* Info about moderation */}
             <div className="p-4 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-200 text-sm">

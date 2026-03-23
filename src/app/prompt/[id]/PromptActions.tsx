@@ -11,9 +11,11 @@ import { toast } from 'sonner';
 interface PromptActionsProps {
     promptId: string;
     promptText: string;
+    promptTitle?: string;
+    targetModels?: string[];
 }
 
-export function PromptActions({ promptId, promptText }: PromptActionsProps) {
+export function PromptActions({ promptId, promptText, promptTitle, targetModels }: PromptActionsProps) {
     const [copied, setCopied] = useState(false);
     const [saved, setSaved] = useState(false);
     const [saveError, setSaveError] = useState('');
@@ -96,6 +98,23 @@ export function PromptActions({ promptId, promptText }: PromptActionsProps) {
         }
     };
 
+    const handleShare = async () => {
+        const shareUrl = `${window.location.origin}/prompt/${promptId}`;
+        const shareData = {
+            title: promptTitle || 'MagikBook промпт',
+            text: `✨ Готовый промпт ${targetModels?.length ? `для ${targetModels.join(', ')}` : ''}`,
+            url: shareUrl,
+        };
+        try {
+            if (navigator.share && navigator.canShare(shareData)) {
+                await navigator.share(shareData);
+            } else {
+                await navigator.clipboard.writeText(shareUrl);
+                toast.success('Ссылка скопирована!');
+            }
+        } catch {}
+    };
+
     return (
         <div className="mt-5 space-y-4">
             {variables.length > 0 && (
@@ -140,6 +159,13 @@ export function PromptActions({ promptId, promptText }: PromptActionsProps) {
                 >
                     <BookOpen size={16} />
                     {saved ? '✓ Сохранено!' : 'В Гримуар'}
+                </button>
+                <button
+                    onClick={handleShare}
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg border border-green-500/30 text-green-400 text-sm hover:bg-green-500/10 transition-all"
+                >
+                    <span>🔗</span>
+                    <span>Поделиться</span>
                 </button>
             </div>
             {saveError && (

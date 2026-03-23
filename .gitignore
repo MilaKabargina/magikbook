@@ -1,12 +1,31 @@
+# Env
+.env
+.env.local
+.env.production
+
+# Next.js
+.next/
+out/
+
+# Node
 node_modules/
+
+# Python
 __pycache__/
 *.pyc
-.env
-*.log
 venv/
 .cache/
+
+# Logs
+*.log
+
+# Data & uploads
 data/backups/
 uploads/
 *.backup
 bun.backup
+
+# OS
+.DS_Store
+Thumbs.db
 

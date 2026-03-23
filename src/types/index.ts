@@ -1,11 +1,13 @@
 export type PromptType = 'text' | 'image' | 'video';
+export type ModelType = 'midjourney' | 'sdxl' | 'dalle' | 'chatgpt' | 'claude' | 'gemini';
+export type StyleType = 'formal' | 'sarcastic' | 'magic' | 'friendly';
 
 export interface Category {
   slug: string;
   emoji: string;
   title: string;
   description?: string;
-  type: PromptType; // 'text' for ChatGPT prompts, 'image'/'video' for Midjourney/DALL-E
+  type: PromptType;
   isB2B?: boolean;
 }
 
@@ -14,15 +16,18 @@ export interface CategoryGroup {
   categories: Category[];
 }
 
-// Base Prompt interface matching backend schema
+/**
+ * Единственный интерфейс промпта — поля как отдаёт бэкенд.
+ * Используется для всех типов промптов (текст, изображение, видео).
+ */
 export interface Prompt {
   id: string;
   title: string;
   prompt_text: string;
   preview_url?: string;
-  media_type: 'text' | 'image' | 'video';
+  media_type: PromptType;
   category: string;
-  variables?: string[]; // placeholders like {имя}, {ситуация}
+  variables?: string[];
   targetModels?: string[];
   tone?: string;
   copies: number;
@@ -33,48 +38,36 @@ export interface Prompt {
   likes_count: number;
   elo_rating?: number;
   author_id?: string;
+  // Новые поля для виральности и монетизации
+  result_example?: string;
+  result_image_url?: string;
+  affiliate_links?: Record<string, string>;
 }
 
-// Text-based prompts (for ChatGPT, Claude, etc.)
-export interface TextPrompt {
-  id: string;
-  title: string;
-  category: string;
-  prompt_text: string;
-  variables?: string[];
-  targetModels?: string[];
-  tone?: string;
-  likes_count: number;
-  copies: number;
-  isTrending: boolean;
-  isNew: boolean;
+/**
+ * TextPrompt — алиас для обратной совместимости с TextPromptCard.
+ * Добавляем вычисляемые поля promptText (camelCase) и likes как readonly.
+ */
+export interface TextPrompt extends Prompt {
+  /** Алиас для prompt_text — для совместимости с существующим кодом */
+  readonly promptText: string;
+  /** Алиас для likes_count — для совместимости с существующим кодом */
+  readonly likes: number;
 }
 
-// Image-based prompts (for Midjourney, DALL-E, etc.)
-export interface FeedItem {
-  id: string;
-  title: string;
+/**
+ * FeedItem — медиа промпты для ленты (изображения и видео).
+ * Наследует от Prompt с ограничением media_type.
+ */
+export interface FeedItem extends Prompt {
   media_type: 'image' | 'video';
-  preview_url?: string;
-  category: string;
-  prompt_text: string;
-  targetModels?: string[];
-  likes_count: number;
-  copies: number;
-  remixes: number;
-  createdAt?: string;
-  isTrending: boolean;
-  isNew: boolean;
 }
 
-export type ModelType = 'midjourney' | 'sdxl' | 'dalle' | 'chatgpt' | 'claude' | 'gemini';
-export type StyleType = 'formal' | 'sarcastic' | 'magic' | 'friendly';
-
-// Generate request matching backend schema
+// Запрос генерации промпта
 export interface GenerateRequest {
   category: string;
-  model: string;  // Backend accepts any string
-  style: string;  // Backend accepts any string
+  model: string;
+  style: string;
   input: string;
 }
 
@@ -83,14 +76,21 @@ export interface GenerateResponse {
   creditsLeft: number;
 }
 
-// Homepage data from backend
+// Статистика сайта
+export interface SiteStats {
+  text_count: number;
+  image_count: number;
+  total_count: number;
+}
+
+// Данные главной страницы — добавляем stats
 export interface HomepageData {
   trending_text: Prompt[];
   trending_media: Prompt[];
   daily_prompt: Prompt | null;
+  stats: SiteStats;
 }
 
-// Feed response from backend
 export interface FeedResponse {
   prompts: Prompt[];
   total_count: number;
@@ -99,7 +99,6 @@ export interface FeedResponse {
   has_more: boolean;
 }
 
-// Battle pair response
 export interface BattlePair {
   prompts: Array<{
     id: string;
@@ -111,22 +110,22 @@ export interface BattlePair {
   }>;
 }
 
-// Battle vote request
 export interface BattleVoteRequest {
   winner_id: string;
   loser_id: string;
 }
 
-// Publish prompt request matching backend
+// Расширяем PublishPromptRequest — добавляем новые поля
 export interface PublishPromptRequest {
   title: string;
   prompt_text: string;
   category: string;
-  media_type?: 'text' | 'image' | 'video';
+  media_type?: PromptType;
   preview_url?: string;
+  result_example?: string;
+  result_image_url?: string;
 }
 
-// Grimoire (saved prompts) response
 export interface GrimoireResponse {
   prompts: Array<{
     id: string;
@@ -138,16 +137,15 @@ export interface GrimoireResponse {
   }>;
 }
 
-// User from /api/auth/me
 export interface UserMe {
   id: string;
   email: string;
   username: string;
   tokens: number;
   referral_code?: string;
+  is_admin?: boolean;
 }
 
-// Daily bonus response
 export interface DailyBonusResponse {
   status: string;
   message: string;
@@ -155,11 +153,20 @@ export interface DailyBonusResponse {
   bonus: number;
 }
 
-// Sponsor channel info
 export interface SponsorChannelInfo {
   channel_username: string;
   channel_url: string;
   invite_url: string;
   reward_mana: number;
   description: string;
+}
+
+// OG мета от бэкенда
+export interface OgMeta {
+  title: string;
+  description: string;
+  image?: string;
+  category: string;
+  media_type: string;
+  prompt_id: string;
 }
