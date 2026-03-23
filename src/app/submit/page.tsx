@@ -148,7 +148,7 @@ export default function SubmitPage() {
         formData.append('result_image_url', resultImageUrl.trim());
       }
 
-      const response = await fetch('/api/upload', {
+      const response = await fetch('/api/prompts/upload', {
         method: 'POST',
         body: formData,
       });
