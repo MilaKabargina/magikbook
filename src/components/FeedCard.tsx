@@ -83,6 +83,12 @@ export function FeedCard({ item }: FeedCardProps) {
       if (!res.ok) {
         throw new Error('Failed to like');
       }
+
+      // Server returns updated likes_count
+      const data = await res.json();
+      if (data.likes_count !== undefined) {
+        setLikes(data.likes_count);
+      }
     } catch (error) {
       console.error('Failed to like prompt:', error);
       setLiked(false);
