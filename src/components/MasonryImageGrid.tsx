@@ -50,7 +50,16 @@ function getCategoryGradient(slug: string): string {
   return colors[slug] || 'from-purple-500 via-pink-500 to-rose-500';
 }
 
-function MasonryCard({ item, heightClass }: { item: MasonryItem; heightClass: string }) {
+// Random aspect ratios for Pinterest-style masonry (more consistent to avoid gaps)
+const aspectRatios = [
+  'aspect-[3/4]',   // Portrait - 0.75
+  'aspect-[4/5]',   // Portrait - 0.8 (most common)
+  'aspect-[2/3]',   // Portrait - 0.67
+  'aspect-square',  // 1.0
+  'aspect-[5/6]',   // Portrait - 0.83
+];
+
+function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: string }) {
   const [likes, setLikes] = useState(item.likes_count);
   const [liked, setLiked] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
@@ -95,11 +104,12 @@ function MasonryCard({ item, heightClass }: { item: MasonryItem; heightClass: st
         transition={{ duration: 0.4 }}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`group relative rounded-2xl overflow-hidden cursor-pointer ${heightClass}`}
+        className={`group relative rounded-xl overflow-hidden cursor-pointer mb-3 ${aspectClass}`}
+        style={{ breakInside: 'avoid' }}
       >
         {/* Animated border on hover */}
         <motion.div
-          className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-300`}
+          className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-300 z-10 pointer-events-none`}
         />
 
         {/* Image */}
@@ -114,8 +124,8 @@ function MasonryCard({ item, heightClass }: { item: MasonryItem; heightClass: st
 
         {/* Category badge */}
         {category && (
-          <div className="absolute top-3 left-3 z-10">
-            <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-sm text-xs text-white border border-white/20">
+          <div className="absolute top-2 left-2 z-20">
+            <span className="px-2 py-1 rounded-full bg-black/60 backdrop-blur-sm text-xs text-white border border-white/20">
               {category.emoji}
             </span>
           </div>
@@ -123,7 +133,7 @@ function MasonryCard({ item, heightClass }: { item: MasonryItem; heightClass: st
 
         {/* Video badge */}
         {item.media_type === 'video' && (
-          <div className="absolute top-3 right-3 z-10 px-2 py-1 rounded-full bg-purple-600/80 backdrop-blur-sm">
+          <div className="absolute top-2 right-2 z-20 px-2 py-1 rounded-full bg-purple-600/80 backdrop-blur-sm">
             <VideoIcon size={12} className="text-white" />
           </div>
         )}
@@ -133,9 +143,9 @@ function MasonryCard({ item, heightClass }: { item: MasonryItem; heightClass: st
           initial={false}
           animate={{ opacity: isHovered ? 1 : 0 }}
           transition={{ duration: 0.2 }}
-          className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent flex flex-col justify-end p-4"
+          className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent flex flex-col justify-end p-3 z-20"
         >
-          <h3 className="text-white font-bold text-sm line-clamp-2 drop-shadow-lg mb-3">
+          <h3 className="text-white font-semibold text-xs line-clamp-2 drop-shadow-lg mb-2">
             {item.title}
           </h3>
 
@@ -143,21 +153,20 @@ function MasonryCard({ item, heightClass }: { item: MasonryItem; heightClass: st
           <div className="flex items-center justify-between">
             <button
               onClick={handleLike}
-              className={`flex items-center gap-1.5 transition-colors ${
+              className={`flex items-center gap-1 transition-colors ${
                 liked ? 'text-pink-500' : 'text-white/80 hover:text-pink-400'
               }`}
             >
               <Heart
-                size={16}
+                size={14}
                 fill={liked ? '#ec4899' : 'none'}
                 strokeWidth={liked ? 0 : 2}
-                className={liked ? 'drop-shadow-[0_0_6px_rgba(236,72,153,0.6)]' : ''}
               />
               <span className="text-xs font-medium">{likes}</span>
             </button>
 
             <span className="flex items-center gap-1 text-white/60 text-xs">
-              <Copy size={14} />
+              <Copy size={12} />
               <span>{item.copies}</span>
             </span>
           </div>
@@ -167,31 +176,33 @@ function MasonryCard({ item, heightClass }: { item: MasonryItem; heightClass: st
   );
 }
 
+// Fisher-Yates shuffle algorithm
+function shuffleArray<T>(array: T[]): T[] {
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
+}
+
 export function MasonryImageGrid({ items }: MasonryImageGridProps) {
   if (!items || items.length === 0) return null;
 
-  // Shuffle items
-  const shuffled = [...items].sort(() => Math.random() - 0.5);
-
-  // Define height variations for masonry effect
-  const heightClasses = [
-    'aspect-[3/4]',   // Tall
-    'aspect-square',  // Square
-    'aspect-[4/5]',   // Medium tall
-    'aspect-[3/4]',   // Tall
-    'aspect-[4/3]',   // Wide
-    'aspect-square',  // Square
-  ];
+  // Truly shuffle items
+  const shuffled = shuffleArray(items);
 
   return (
-    <div className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3 md:gap-4 space-y-3 md:space-y-4">
+    <div 
+      className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3"
+      style={{ columnFill: 'balance' }}
+    >
       {shuffled.map((item, index) => (
-        <div key={item.id} className="break-inside-avoid">
-          <MasonryCard
-            item={item}
-            heightClass={heightClasses[index % heightClasses.length]}
-          />
-        </div>
+        <MasonryCard
+          key={item.id}
+          item={item}
+          aspectClass={aspectRatios[index % aspectRatios.length]}
+        />
       ))}
     </div>
   );
