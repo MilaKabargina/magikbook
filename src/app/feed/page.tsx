@@ -10,10 +10,29 @@ import { imageOnlyCategories, popularImageSlugs } from '@/lib/categories';
 import { getImageUrl } from '@/lib/images';
 import { FeedItem } from '@/types';
 import Link from 'next/link';
-import { BookDashed, Sparkles, X, ChevronDown } from 'lucide-react';
+import { BookDashed, Sparkles, X, ChevronDown, Flame, Clock, Star } from 'lucide-react';
 
 type FilterTab = 'trending' | 'new' | 'best';
 type MediaFilter = 'all' | 'image' | 'video';
+
+// Colorful tab configs
+const tabConfig = {
+  trending: {
+    icon: Flame,
+    gradient: 'from-orange-500 via-red-500 to-pink-500',
+    label: 'В тренде',
+  },
+  new: {
+    icon: Clock,
+    gradient: 'from-cyan-400 via-blue-500 to-purple-600',
+    label: 'Новые',
+  },
+  best: {
+    icon: Star,
+    gradient: 'from-amber-400 via-orange-500 to-yellow-500',
+    label: 'Лучшие',
+  },
+};
 
 export default function FeedPage() {
   const [activeTab, setActiveTab] = useState<FilterTab>('trending');
@@ -98,83 +117,92 @@ export default function FeedPage() {
 
 
   return (
-    <div className="min-h-screen bg-[#0d0118]">
+    <div className="min-h-screen bg-[#0a0115]">
       <Header />
 
       <main className="container mx-auto px-4 py-8 md:py-12">
-        {/* Title */}
+        {/* Title with gradient */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8"
+          className="text-center mb-10"
         >
-          <h1 className="text-4xl md:text-5xl font-cinzel font-bold text-[#f3e8ff] mb-2">
+          <h1 className="text-4xl md:text-6xl font-cinzel font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent mb-3">
             Лента заклинаний
           </h1>
-          <p className="text-lg text-muted-foreground font-crimson">
-            {totalCount} промптов готовы вдохновить тебя
+          <p className="text-lg text-[#f3e8ff]/60 font-crimson">
+            {totalCount.toLocaleString('ru-RU')} промптов готовы вдохновить тебя
           </p>
         </motion.div>
 
-        {/* Filter bar */}
-        <div className="sticky top-16 md:top-18 z-40 -mx-4 px-4 py-4 bg-[#0d0118]/95 backdrop-blur-xl border-b border-border/30 mb-8">
-          {/* Main tabs */}
-          <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-2">
-            <button
-              onClick={() => setActiveTab('trending')}
-              className={`px-6 py-2 rounded-lg font-bold text-sm transition-all whitespace-nowrap ${activeTab === 'trending'
-                ? 'bg-primary text-white'
-                : 'bg-[#1a0533] text-[#f3e8ff]/70 hover:text-[#f3e8ff]'
-                }`}
-            >
-              🔥 В тренде
-            </button>
-            <button
-              onClick={() => setActiveTab('new')}
-              className={`px-6 py-2 rounded-lg font-bold text-sm transition-all whitespace-nowrap ${activeTab === 'new'
-                ? 'bg-primary text-white'
-                : 'bg-[#1a0533] text-[#f3e8ff]/70 hover:text-[#f3e8ff]'
-                }`}
-            >
-              🆕 Новые
-            </button>
-            <button
-              onClick={() => setActiveTab('best')}
-              className={`px-6 py-2 rounded-lg font-bold text-sm transition-all whitespace-nowrap ${activeTab === 'best'
-                ? 'bg-primary text-white'
-                : 'bg-[#1a0533] text-[#f3e8ff]/70 hover:text-[#f3e8ff]'
-                }`}
-            >
-              ⭐ Лучшие
-            </button>
+        {/* Filter bar with glass effect */}
+        <div className="sticky top-16 md:top-20 z-40 -mx-4 px-4 py-5 bg-[#0a0115]/80 backdrop-blur-xl border-y border-white/5 mb-10">
+          {/* Main tabs with colorful gradients */}
+          <div className="flex items-center gap-3 mb-5 overflow-x-auto pb-2">
+            {(Object.keys(tabConfig) as FilterTab[]).map((tab) => {
+              const config = tabConfig[tab];
+              const Icon = config.icon;
+              const isActive = activeTab === tab;
+
+              return (
+                <motion.button
+                  key={tab}
+                  onClick={() => setActiveTab(tab)}
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  className={`relative px-6 py-2.5 rounded-xl font-bold text-sm transition-all whitespace-nowrap overflow-hidden ${
+                    isActive
+                      ? 'text-white shadow-lg shadow-pink-500/20'
+                      : 'bg-[#1a0533]/80 text-[#f3e8ff]/60 hover:text-white border border-white/10'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="activeTab"
+                      className={`absolute inset-0 bg-gradient-to-r ${config.gradient}`}
+                    />
+                  )}
+                  <span className="relative flex items-center gap-2">
+                    <Icon size={16} className={isActive ? 'text-white' : ''} />
+                    {config.label}
+                  </span>
+                </motion.button>
+              );
+            })}
           </div>
 
-          {/* Category chips */}
-          <div className="flex items-center gap-2 mb-3 overflow-x-auto pb-2">
-            <button
+          {/* Category chips with glass effect */}
+          <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-2">
+            <motion.button
               onClick={() => setSelectedCategory(null)}
-              className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${!selectedCategory
-                ? 'bg-[#b87333] text-white'
-                : 'bg-[#1a0533] border border-primary/30 text-[#f3e8ff]/70 hover:text-[#f3e8ff]'
-                }`}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${
+                !selectedCategory
+                  ? 'bg-gradient-to-r from-[#b87333] to-[#d4944a] text-white shadow-lg'
+                  : 'bg-[#1a0533]/80 border border-white/10 text-[#f3e8ff]/70 hover:text-white hover:border-white/20'
+              }`}
             >
               Все
-            </button>
+            </motion.button>
             {popularCategories.map((cat) => (
-              <button
+              <motion.button
                 key={cat.slug}
                 onClick={() => setSelectedCategory(cat.slug)}
-                className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${selectedCategory === cat.slug
-                  ? 'bg-[#b87333] text-white'
-                  : 'bg-[#1a0533] border border-primary/30 text-[#f3e8ff]/70 hover:text-[#f3e8ff]'
-                  }`}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${
+                  selectedCategory === cat.slug
+                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/20'
+                    : 'bg-[#1a0533]/80 border border-white/10 text-[#f3e8ff]/70 hover:text-white hover:border-white/20'
+                }`}
               >
                 {cat.emoji} {cat.title}
-              </button>
+              </motion.button>
             ))}
             <Link
               href="/categories"
-              className="px-4 py-1.5 rounded-full text-sm bg-[#1a0533] border border-primary/30 text-primary hover:bg-primary/10 transition-all whitespace-nowrap"
+              className="px-4 py-1.5 rounded-full text-sm bg-[#1a0533]/80 border border-primary/30 text-primary hover:bg-primary/10 transition-all whitespace-nowrap"
             >
               + Все категории
             </Link>
@@ -182,42 +210,32 @@ export default function FeedPage() {
 
           {/* Media type filters */}
           <div className="flex items-center gap-2">
-            <button
-              onClick={() => setMediaFilter('all')}
-              className={`px-4 py-1.5 rounded-full text-sm transition-all ${mediaFilter === 'all'
-                ? 'bg-primary/20 text-primary border border-primary/30'
-                : 'bg-[#1a0533] text-[#f3e8ff]/70 hover:text-[#f3e8ff]'
+            {(['all', 'image', 'video'] as MediaFilter[]).map((type) => (
+              <motion.button
+                key={type}
+                onClick={() => setMediaFilter(type)}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className={`px-4 py-1.5 rounded-full text-sm transition-all ${
+                  mediaFilter === type
+                    ? 'bg-gradient-to-r from-primary/20 to-purple-500/20 text-white border border-primary/40 shadow-lg shadow-primary/10'
+                    : 'bg-[#1a0533]/80 text-[#f3e8ff]/50 hover:text-white border border-white/5'
                 }`}
-            >
-              Все
-            </button>
-            <button
-              onClick={() => setMediaFilter('image')}
-              className={`px-4 py-1.5 rounded-full text-sm transition-all ${mediaFilter === 'image'
-                ? 'bg-primary/20 text-primary border border-primary/30'
-                : 'bg-[#1a0533] text-[#f3e8ff]/70 hover:text-[#f3e8ff]'
-                }`}
-            >
-              🖼 Фото
-            </button>
-            <button
-              onClick={() => setMediaFilter('video')}
-              className={`px-4 py-1.5 rounded-full text-sm transition-all ${mediaFilter === 'video'
-                ? 'bg-primary/20 text-primary border border-primary/30'
-                : 'bg-[#1a0533] text-[#f3e8ff]/70 hover:text-[#f3e8ff]'
-                }`}
-            >
-              🎬 Видео
-            </button>
+              >
+                {type === 'all' && '🎨 Все'}
+                {type === 'image' && '🖼 Фото'}
+                {type === 'video' && '🎬 Видео'}
+              </motion.button>
+            ))}
           </div>
         </div>
 
         {/* Loading skeleton */}
         {loading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <div className="columns-1 md:columns-2 lg:columns-3 gap-4 md:gap-6 space-y-4 md:space-y-6">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="rounded-2xl bg-[#1a0533]/50 overflow-hidden animate-pulse">
-                <div className="aspect-[4/5] bg-[#2d0a52]/40" />
+              <div key={i} className="break-inside-avoid rounded-2xl bg-[#1a0533]/50 overflow-hidden animate-pulse">
+                <div className="aspect-[4/5] bg-gradient-to-br from-[#2d0a52]/40 to-[#1a0533]/40" />
                 <div className="p-3 space-y-2">
                   <div className="h-4 bg-[#2d0a52]/40 rounded w-3/4" />
                   <div className="h-3 bg-[#2d0a52]/30 rounded w-1/2" />
@@ -229,13 +247,13 @@ export default function FeedPage() {
 
         {/* Error state */}
         {!loading && error && (
-          <div className="text-center py-20 bg-[#1a0533]/40 rounded-2xl border border-red-500/20 max-w-xl mx-auto my-8">
-            <div className="text-4xl mb-4 animate-bounce">🌩️</div>
+          <div className="text-center py-20 bg-gradient-to-br from-red-900/20 to-red-800/10 rounded-3xl border border-red-500/20 max-w-xl mx-auto my-8">
+            <div className="text-5xl mb-4 animate-bounce">🌩️</div>
             <h3 className="text-2xl font-cinzel text-red-400 mb-2">Магия дала сбой</h3>
             <p className="text-lg text-[#f3e8ff]/70 mb-6">{error}</p>
             <button
               onClick={() => fetchFeed(1, true)}
-              className="px-8 py-3 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 font-bold border border-red-500/30 transition-all"
+              className="px-8 py-3 rounded-xl bg-gradient-to-r from-red-500/30 to-red-600/30 hover:from-red-500/40 hover:to-red-600/40 text-red-300 font-bold border border-red-500/30 transition-all shadow-lg shadow-red-500/10"
             >
               Попробовать снова
             </button>
@@ -250,7 +268,7 @@ export default function FeedPage() {
                 <FeedCard item={item} />
                 {/* Banner after 12th item */}
                 {index === 11 && (
-                  <div className="my-6">
+                  <div className="my-6 break-inside-avoid">
                     <BannerSlot id="banner-feed-mid" />
                   </div>
                 )}
@@ -264,21 +282,23 @@ export default function FeedPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-center mt-10 flex justify-center"
+            className="text-center mt-12 flex justify-center"
           >
             {loadingMore ? (
               <div className="flex items-center gap-3 text-primary font-bold py-6">
-                <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                <div className="w-6 h-6 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
                 <span>Загружаем магию...</span>
               </div>
             ) : (
-              <button
+              <motion.button
                 onClick={handleLoadMore}
-                className="px-8 py-3 rounded-xl bg-[#1a0533] hover:bg-[#2d0a52] border border-primary/40 text-[#f3e8ff] font-bold transition-all flex items-center gap-2"
+                whileHover={{ scale: 1.05, y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                className="px-8 py-3 rounded-xl bg-gradient-to-r from-[#1a0533] to-[#2d0a52] hover:from-[#2d0a52] hover:to-[#3d1a62] border border-primary/40 text-[#f3e8ff] font-bold transition-all flex items-center gap-2 shadow-lg shadow-purple-500/10"
               >
-                <ChevronDown size={18} />
+                <ChevronDown size={18} className="animate-bounce" />
                 Загрузить еще...
-              </button>
+              </motion.button>
             )}
           </motion.div>
         )}
@@ -287,31 +307,39 @@ export default function FeedPage() {
         {!loading && !error && feedItems.length === 0 && (
           <div className="flex flex-col items-center justify-center py-24 px-4 text-center">
             <div className="relative mb-8">
-              <div className="absolute inset-0 bg-primary/20 blur-[50px] rounded-full" />
-              <div className="relative w-32 h-32 bg-[#1a0533] border border-primary/30 rounded-full flex items-center justify-center shadow-2xl shadow-primary/20">
+              <div className="absolute inset-0 bg-gradient-to-r from-purple-500/30 to-pink-500/30 blur-[60px] rounded-full" />
+              <div className="relative w-32 h-32 bg-gradient-to-br from-[#1a0533] to-[#2d0a52] border border-primary/30 rounded-full flex items-center justify-center shadow-2xl shadow-purple-500/20">
                 <BookDashed size={48} className="text-primary/70" />
-                <Sparkles size={24} className="text-[#b87333] absolute -top-2 -right-2 animate-pulse" />
+                <motion.div
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                  className="absolute -top-2 -right-2"
+                >
+                  <Sparkles size={24} className="text-[#b87333]" />
+                </motion.div>
               </div>
             </div>
 
             <h3 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4">Лента пуста</h3>
             <p className="text-lg text-[#f3e8ff]/70 mb-8 max-w-md">
-              Мы не нашли заклинаний по вашим критериям. Попробуйте изменить фильтры или станьте первым, кто добавит магию!
+              Мы не нашли заклинаний по вашим критериям. Попробуйте изменить фильтры или станьте первым!
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4">
-              <button
+              <motion.button
                 onClick={() => {
                   setActiveTab('trending');
                   setMediaFilter('all');
                   setSelectedCategory(null);
                 }}
-                className="px-6 py-3 rounded-lg border border-primary/40 bg-[#1a0533] hover:bg-[#2d0a52] text-[#f3e8ff] font-bold flex items-center justify-center gap-2 transition-all"
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="px-6 py-3 rounded-xl border border-primary/40 bg-[#1a0533] hover:bg-[#2d0a52] text-[#f3e8ff] font-bold flex items-center justify-center gap-2 transition-all"
               >
                 <X size={18} />
                 Сбросить фильтры
-              </button>
-              <Link href="/submit" className="px-6 py-3 rounded-lg bg-primary hover:bg-primary/90 text-white font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/20 transition-all">
+              </motion.button>
+              <Link href="/submit" className="px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-purple-600 hover:from-primary/90 hover:to-purple-600/90 text-white font-bold flex items-center justify-center gap-2 shadow-lg shadow-primary/30 transition-all">
                 <Sparkles size={18} />
                 Создать заклинание
               </Link>

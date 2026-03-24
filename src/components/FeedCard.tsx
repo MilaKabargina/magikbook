@@ -1,7 +1,7 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
 import type { FeedItem } from '@/types';
 import { Heart, Copy, Sparkles, Video as VideoIcon } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
@@ -15,25 +15,74 @@ interface FeedCardProps {
   item: FeedItem;
 }
 
+// Generate a deterministic color based on category
+function getCategoryColor(slug: string): string {
+  const colors: Record<string, string> = {
+    'art': 'from-pink-500 via-purple-500 to-indigo-500',
+    'photo': 'from-cyan-400 via-blue-500 to-purple-600',
+    'portrait': 'from-rose-400 via-pink-500 to-purple-600',
+    'landscape': 'from-emerald-400 via-teal-500 to-cyan-600',
+    'fantasy': 'from-violet-500 via-purple-600 to-fuchsia-500',
+    'sci-fi': 'from-cyan-500 via-blue-600 to-indigo-700',
+    'cyberpunk': 'from-fuchsia-500 via-pink-600 to-rose-700',
+    'anime': 'from-pink-400 via-rose-500 to-red-500',
+    'concept': 'from-amber-400 via-orange-500 to-red-500',
+    'character': 'from-indigo-400 via-purple-500 to-pink-500',
+  };
+  return colors[slug] || 'from-purple-500 via-pink-500 to-rose-500';
+}
+
 export function FeedCard({ item }: FeedCardProps) {
   const [likes, setLikes] = useState(item.likes);
   const [liked, setLiked] = useState(false);
+  const [showParticles, setShowParticles] = useState(false);
+
+  // Check if already liked on mount
+  useEffect(() => {
+    const checkLikeStatus = async () => {
+      try {
+        const res = await fetch(`/api/prompts/${item.id}/like`, {
+          method: 'GET',
+          credentials: 'include',
+          headers: {
+            'X-Session-Token': getSessionToken(),
+          },
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setLiked(data.liked);
+        }
+      } catch (error) {
+        // Silently fail - not critical
+      }
+    };
+    checkLikeStatus();
+  }, [item.id]);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     if (liked) return;
+
+    // Show animation
+    setShowParticles(true);
+    setTimeout(() => setShowParticles(false), 1000);
+
     setLiked(true);
     setLikes((prev) => prev + 1);
+
     try {
-      const token = getToken();
-      await fetch(`/api/prompts/${item.id}/like`, {
+      const res = await fetch(`/api/prompts/${item.id}/like`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
           'X-Session-Token': getSessionToken(),
         },
       });
+
+      if (!res.ok) {
+        throw new Error('Failed to like');
+      }
     } catch (error) {
       console.error('Failed to like prompt:', error);
       setLiked(false);
@@ -42,84 +91,178 @@ export function FeedCard({ item }: FeedCardProps) {
   };
 
   const categoryTags = item.categories.slice(0, 3).map((slug) => getCategoryBySlug(slug));
+  const mainCategory = categoryTags[0];
+  const gradientClass = mainCategory ? getCategoryColor(mainCategory.slug) : 'from-purple-500 via-pink-500 to-rose-500';
 
   return (
     <>
       {/* Card - fully clickable */}
       <Link href={`/prompt/${item.id}`}>
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="group relative rounded-2xl overflow-hidden cursor-pointer bg-[#1a0533]/50 block"
+          initial={{ opacity: 0, y: 30, scale: 0.95 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: true, margin: "-50px" }}
+          transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+          whileHover={{ y: -8, scale: 1.02 }}
+          className="group relative rounded-2xl overflow-hidden cursor-pointer bg-[#1a0533]/50 block shadow-2xl shadow-black/30"
         >
+          {/* Animated border gradient */}
+          <div className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-20 transition-opacity duration-500`} />
+
           {/* Image */}
-          <div className="relative aspect-[4/5] overflow-hidden">
+          <div className="relative overflow-hidden">
             <Image
               src={getImageUrl(item.previewUrl)}
               alt={item.title}
-              fill
-              sizes="(max-width: 768px) 100vw, 33vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-110"
+              width={400}
+              height={600}
+              className="w-full h-auto object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-110"
+              unoptimized
             />
+
+            {/* Colorful gradient overlay at bottom */}
+            <div className={`absolute inset-0 bg-gradient-to-t ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-500 mix-blend-overlay`} />
 
             {/* Video badge */}
             {item.mediaType === 'video' && (
-              <div className="absolute top-3 right-3 px-2 py-1 rounded-lg bg-black/70 backdrop-blur-sm flex items-center gap-1">
+              <motion.div
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 backdrop-blur-sm flex items-center gap-1.5 shadow-lg shadow-purple-500/30"
+              >
                 <VideoIcon size={14} className="text-white" />
                 <span className="text-xs text-white font-bold">VIDEO</span>
-              </div>
+              </motion.div>
             )}
 
-            {/* "Раскрыть промпт" button - top left corner */}
+            {/* Sparkle button */}
             <div className="absolute top-3 left-3 z-10">
-              <div className="py-2 px-3 rounded-lg bg-primary hover:bg-primary/90 text-white font-bold text-xs transition-all flex items-center gap-1.5 shadow-lg">
-                <Sparkles size={14} />
-                <span>Раскрыть промпт</span>
-              </div>
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className={`py-2 px-3 rounded-full bg-gradient-to-r ${gradientClass} text-white font-bold text-xs shadow-lg flex items-center gap-1.5`}
+              >
+                <Sparkles size={14} className="animate-pulse" />
+                <span>Раскрыть</span>
+              </motion.div>
             </div>
 
-            {/* Hover overlay - simplified */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-4">
-              <h3 className="text-white font-bold text-lg mb-2">{item.title}</h3>
+            {/* Hover overlay */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-4">
+              <motion.h3
+                initial={{ y: 20, opacity: 0 }}
+                whileInView={{ y: 0, opacity: 1 }}
+                className="text-white font-bold text-lg mb-3 line-clamp-2 drop-shadow-lg"
+              >
+                {item.title}
+              </motion.h3>
 
               {/* Category pills */}
               <div className="flex flex-wrap gap-2 mb-3">
-                {categoryTags.map((cat) =>
+                {categoryTags.map((cat, idx) =>
                   cat ? (
-                    <span
+                    <motion.span
                       key={cat.slug}
-                      className="px-2 py-1 rounded-full bg-[#b87333]/30 backdrop-blur-sm text-xs text-white border border-[#b87333]/50"
+                      initial={{ scale: 0, x: -20 }}
+                      whileInView={{ scale: 1, x: 0 }}
+                      transition={{ delay: idx * 0.1 }}
+                      className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs text-white border border-white/30 shadow-sm"
                     >
                       {cat.emoji} {cat.title}
-                    </span>
+                    </motion.span>
                   ) : null
                 )}
               </div>
             </div>
           </div>
 
-          {/* Bottom bar - minimal, with just likes */}
+          {/* Bottom bar with animated like counter */}
           <div
-            className="flex items-center justify-between px-3 py-2 bg-[#0d0118]/80 backdrop-blur-sm"
+            className="relative flex items-center justify-between px-4 py-3 bg-[#0d0118]/90 backdrop-blur-md border-t border-white/5"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center gap-4 text-sm text-[#f3e8ff]/70">
-              <button
+            <div className="flex items-center gap-5 text-sm">
+              {/* Animated Like Button */}
+              <motion.button
                 onClick={handleLike}
-                className="flex items-center gap-1 hover:text-primary transition-colors"
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.9 }}
+                className={`flex items-center gap-1.5 transition-colors ${
+                  liked
+                    ? 'text-pink-500'
+                    : 'text-[#f3e8ff]/70 hover:text-pink-400'
+                }`}
               >
-                <Heart size={14} fill={liked ? 'currentColor' : 'none'} />
-                {likes}
-              </button>
-              <span className="flex items-center gap-1">
-                <Copy size={14} />
-                {item.copies}
+                <div className="relative">
+                  <motion.div
+                    animate={liked ? { scale: [1, 1.3, 1] } : {}}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <Heart
+                      size={18}
+                      fill={liked ? '#ec4899' : 'none'}
+                      strokeWidth={liked ? 0 : 2}
+                      className={liked ? 'drop-shadow-[0_0_8px_rgba(236,72,153,0.8)]' : ''}
+                    />
+                  </motion.div>
+
+                  {/* Heart particles animation */}
+                  <AnimatePresence>
+                    {showParticles && (
+                      <>
+                        {[...Array(6)].map((_, i) => (
+                          <motion.div
+                            key={i}
+                            initial={{ scale: 0, x: 0, y: 0, opacity: 1 }}
+                            animate={{
+                              scale: [0, 1, 0],
+                              x: Math.cos((i * Math.PI) / 3) * 30,
+                              y: Math.sin((i * Math.PI) / 3) * 30 - 20,
+                              opacity: [1, 1, 0],
+                            }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.8, ease: 'easeOut' }}
+                            className="absolute top-1/2 left-1/2 w-2 h-2"
+                          >
+                            <Heart
+                              size={8}
+                              fill="#ec4899"
+                              className="text-pink-500"
+                            />
+                          </motion.div>
+                        ))}
+                      </>
+                    )}
+                  </AnimatePresence>
+                </div>
+
+                {/* Animated counter */}
+                <motion.span
+                  key={likes}
+                  initial={{ y: -20, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  className="font-bold tabular-nums"
+                >
+                  {likes}
+                </motion.span>
+              </motion.button>
+
+              {/* Copy counter */}
+              <span className="flex items-center gap-1.5 text-[#f3e8ff]/50">
+                <Copy size={16} />
+                <span className="tabular-nums">{item.copies}</span>
               </span>
             </div>
 
+            {/* Remix badge */}
             {item.remixes > 0 && (
-              <span className="text-xs text-[#b87333]">🔀 {item.remixes} ремикса</span>
+              <motion.span
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                className="text-xs px-2 py-1 rounded-full bg-gradient-to-r from-purple-600/30 to-pink-600/30 text-pink-300 border border-pink-500/30"
+              >
+                🔀 {item.remixes}
+              </motion.span>
             )}
           </div>
         </motion.div>
