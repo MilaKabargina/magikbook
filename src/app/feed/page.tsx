@@ -87,10 +87,13 @@ export default function FeedPage() {
         isNew: p.isNew || false
       }));
 
+      // Shuffle items for random order
+      const shuffledItems = mappedItems.sort(() => Math.random() - 0.5);
+
       if (isNewFilter) {
-        setFeedItems(mappedItems);
+        setFeedItems(shuffledItems);
       } else {
-        setFeedItems(prev => [...prev, ...mappedItems]);
+        setFeedItems(prev => [...prev, ...shuffledItems]);
       }
 
       setHasMore(data.has_more);
@@ -230,16 +233,12 @@ export default function FeedPage() {
           </div>
         </div>
 
-        {/* Loading skeleton */}
+        {/* Loading skeleton - 4-5 column grid */}
         {loading && (
-          <div className="columns-1 md:columns-2 lg:columns-3 gap-4 md:gap-6 space-y-4 md:space-y-6">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="break-inside-avoid rounded-2xl bg-[#1a0533]/50 overflow-hidden animate-pulse">
-                <div className="aspect-[4/5] bg-gradient-to-br from-[#2d0a52]/40 to-[#1a0533]/40" />
-                <div className="p-3 space-y-2">
-                  <div className="h-4 bg-[#2d0a52]/40 rounded w-3/4" />
-                  <div className="h-3 bg-[#2d0a52]/30 rounded w-1/2" />
-                </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="rounded-xl bg-[#1a0533]/50 overflow-hidden animate-pulse">
+                <div className="aspect-square bg-gradient-to-br from-[#2d0a52]/40 to-[#1a0533]/40" />
               </div>
             ))}
           </div>
@@ -260,15 +259,15 @@ export default function FeedPage() {
           </div>
         )}
 
-        {/* Masonry grid */}
+        {/* Wide grid - 2-5 columns, uniform square cards */}
         {!loading && !error && feedItems.length > 0 && (
-          <div className="columns-1 md:columns-2 lg:columns-3 gap-4 md:gap-6 space-y-4 md:space-y-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
             {feedItems.map((item, index) => (
-              <div key={item.id} className="break-inside-avoid">
-                <FeedCard item={item} />
-                {/* Banner after 12th item */}
-                {index === 11 && (
-                  <div className="my-6 break-inside-avoid">
+              <div key={item.id}>
+                <FeedCard item={item} compact />
+                {/* Banner after 15th item */}
+                {index === 14 && (
+                  <div className="col-span-full my-4">
                     <BannerSlot id="banner-feed-mid" />
                   </div>
                 )}
