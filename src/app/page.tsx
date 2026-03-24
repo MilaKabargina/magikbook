@@ -38,9 +38,25 @@ async function getBattlePair() {
   }
 }
 
+async function getMoreImagesForGrid(limit: number = 25) {
+  const baseUrl = process.env.BACKEND_URL || 'http://magikbook-api:8000';
+  try {
+    const res = await fetch(
+      `${baseUrl}/api/prompts/feed?filter=trending&media_type=image&page_size=${limit}`,
+      { next: { revalidate: 60 } }
+    );
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data.prompts || [];
+  } catch {
+    return [];
+  }
+}
+
 export default async function HomePage() {
   const data = await getHomepageData();
   const battlePair = await getBattlePair();
+  const moreImages = await getMoreImagesForGrid(30); // Get 30 images for masonry grid
 
   const mapToText = (p: any) => ({
     id: p.id,
@@ -67,7 +83,12 @@ export default async function HomePage() {
   });
 
   const trendingTextPrompts = (data?.trending_text || []).map(mapToText);
-  const trendingImages = (data?.trending_media || []).map(mapToMedia);
+  
+  // Combine trending images with more images from feed, removing duplicates
+  const existingIds = new Set((data?.trending_media || []).map((p: any) => p.id));
+  const uniqueMoreImages = moreImages.filter((p: any) => !existingIds.has(p.id));
+  const allImages = [...(data?.trending_media || []), ...uniqueMoreImages].map(mapToMedia);
+  
   const dailyPrompt = data?.daily_prompt ? mapToText(data.daily_prompt) : null;
   const siteStats = data?.stats || { text_count: 0, image_count: 0 };
 
@@ -163,7 +184,7 @@ export default async function HomePage() {
             })}
           </div>
 
-          <MasonryImageGrid items={trendingImages} />
+          <MasonryImageGrid items={allImages} />
         </div>
       </section>
 

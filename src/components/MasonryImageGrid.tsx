@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { getImageUrl } from '@/lib/images';
 import { getCategoryBySlug } from '@/lib/categories';
 import { Heart, Copy, Video as VideoIcon } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { getSessionToken } from '@/lib/session';
 
 interface MasonryItem {
@@ -50,10 +50,10 @@ function getCategoryGradient(slug: string): string {
   return colors[slug] || 'from-purple-500 via-pink-500 to-rose-500';
 }
 
-// Random aspect ratios for Pinterest-style masonry (more consistent to avoid gaps)
+// Random aspect ratios for Pinterest-style masonry
 const aspectRatios = [
   'aspect-[3/4]',   // Portrait - 0.75
-  'aspect-[4/5]',   // Portrait - 0.8 (most common)
+  'aspect-[4/5]',   // Portrait - 0.8
   'aspect-[2/3]',   // Portrait - 0.67
   'aspect-square',  // 1.0
   'aspect-[5/6]',   // Portrait - 0.83
@@ -187,17 +187,26 @@ function shuffleArray<T>(array: T[]): T[] {
 }
 
 export function MasonryImageGrid({ items }: MasonryImageGridProps) {
-  if (!items || items.length === 0) return null;
+  const [mounted, setMounted] = useState(false);
 
-  // Truly shuffle items
-  const shuffled = shuffleArray(items);
+  // Shuffle only on client-side after mount to avoid hydration mismatch
+  const shuffledItems = useMemo(() => {
+    if (!mounted) return items;
+    return shuffleArray(items);
+  }, [items, mounted]);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!items || items.length === 0) return null;
 
   return (
     <div 
       className="columns-2 md:columns-3 lg:columns-4 xl:columns-5 gap-3"
       style={{ columnFill: 'balance' }}
     >
-      {shuffled.map((item, index) => (
+      {shuffledItems.map((item, index) => (
         <MasonryCard
           key={item.id}
           item={item}
