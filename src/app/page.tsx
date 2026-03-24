@@ -5,7 +5,7 @@ import { BannerSlot } from '@/components/BannerSlot';
 import { HeroActions } from '@/components/HeroActions';
 import { BattleArena } from '@/components/BattleArena';
 import { DailyPromptMagic } from '@/components/DailyPromptMagic';
-import { HorizontalImageFeed } from '@/components/HorizontalImageFeed';
+import { MasonryImageGrid } from '@/components/MasonryImageGrid';
 import { popularTextSlugs, getCategoryBySlug, textOnlyCategories, popularImageSlugs } from '@/lib/categories';
 import { getImageUrl } from '@/lib/images';
 import { ArrowRight, MessageSquare, Image as ImageIcon } from 'lucide-react';
@@ -59,17 +59,11 @@ export default async function HomePage() {
   const mapToMedia = (p: any) => ({
     id: p.id,
     title: p.title,
-    mediaType: p.media_type,
-    previewUrl: getImageUrl(p.preview_url),
-    categories: [p.category],
-    promptText: p.prompt_text,
-    targetModels: ['Midjourney'],
-    likes: p.likes_count,
+    preview_url: p.preview_url,
+    category: p.category,
+    media_type: p.media_type,
+    likes_count: p.likes_count || 0,
     copies: p.copies || 0,
-    remixes: p.remixes || 0,
-    createdAt: p.created_at || new Date().toISOString(),
-    isTrending: p.is_trending ?? true,
-    isNew: false
   });
 
   const trendingTextPrompts = (data?.trending_text || []).map(mapToText);
@@ -144,7 +138,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* IMAGE FEED - HORIZONTAL SCROLL */}
+      {/* IMAGE FEED - MASONRY GRID */}
       <section className="py-12 md:py-16 bg-[#0d0118]">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-6">
@@ -169,7 +163,7 @@ export default async function HomePage() {
             })}
           </div>
 
-          <HorizontalImageFeed items={trendingImages} />
+          <MasonryImageGrid items={trendingImages} />
         </div>
       </section>
 
