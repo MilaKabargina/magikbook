@@ -58,9 +58,9 @@ export default function SubmitPage() {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // Validate file size (max 10MB)
-      if (file.size > 10 * 1024 * 1024) {
-        setStatus('Файл слишком большой (макс 10MB)');
+      // Validate file size (aligned with API, max 50MB)
+      if (file.size > 50 * 1024 * 1024) {
+        setStatus('Файл слишком большой (макс 50MB)');
         return;
       }
 
@@ -153,6 +153,7 @@ export default function SubmitPage() {
 
       const response = await fetch('/api/upload', {
         method: 'POST',
+        credentials: 'include',
         body: formData,
       });
 

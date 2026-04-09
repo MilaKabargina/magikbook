@@ -4,7 +4,7 @@ import type { NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
     const { pathname, searchParams } = request.nextUrl;
 
-    const protectedRoutes = ['/submit', '/cabinet', '/grimoire', '/my-prompt'];
+    const protectedRoutes = ['/submit', '/cabinet', '/grimoire', '/my-prompt', '/admin'];
 
     // Check if current path matches any protected route
     const isProtected = protectedRoutes.some(route => pathname.startsWith(route));
@@ -33,5 +33,6 @@ export const config = {
         '/cabinet/:path*',
         '/grimoire/:path*',
         '/my-prompt/:path*',
+        '/admin/:path*',
     ],
 };

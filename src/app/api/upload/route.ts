@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const userData = await authRes.json();
+    await authRes.json();
 
     // Parse form data
     const formData = await req.formData();
@@ -31,6 +31,8 @@ export async function POST(req: NextRequest) {
     const mediaType = formData.get('media_type') as 'text' | 'image' | 'video';
     const aiModel = formData.get('ai_model') as string;
     const file = formData.get('file') as File | null;
+    const resultExample = formData.get('result_example') as string | null;
+    const resultImageUrl = formData.get('result_image_url') as string | null;
 
     // Validation
     if (!title || title.trim().length < 5) {
@@ -69,10 +71,11 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Validate file size (10MB max)
-      if (file.size > 10 * 1024 * 1024) {
+      // Validate file size (aligned with API max_file_size, 50MB)
+      const maxBytes = 50 * 1024 * 1024;
+      if (file.size > maxBytes) {
         return NextResponse.json(
-          { detail: 'Файл слишком большой (максимум 10MB)' },
+          { detail: 'Файл слишком большой (максимум 50MB)' },
           { status: 400 }
         );
       }
@@ -94,8 +97,12 @@ export async function POST(req: NextRequest) {
     backendFormData.append('category', category);
     backendFormData.append('media_type', mediaType);
     backendFormData.append('ai_model', aiModel || '');
-    backendFormData.append('user_id', userData.id);
-    backendFormData.append('moderation_status', 'pending');
+    if (resultExample?.trim()) {
+      backendFormData.append('result_example', resultExample.trim());
+    }
+    if (resultImageUrl?.trim()) {
+      backendFormData.append('result_image_url', resultImageUrl.trim());
+    }
 
     if (file) {
       backendFormData.append('file', file);
@@ -121,12 +128,14 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await backendRes.json();
+    const result = (await backendRes.json()) as {
+      prompt?: { id?: string };
+    };
 
     return NextResponse.json({
       success: true,
       message: 'Контент отправлен на модерацию',
-      id: result.id,
+      id: result.prompt?.id,
     });
 
   } catch (error) {
