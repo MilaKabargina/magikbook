@@ -9,12 +9,15 @@ import { getSessionToken } from '@/lib/session';
 import { getToken } from '@/lib/auth';
 import { toast } from 'sonner';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { SyntxModal } from '@/components/SyntxModal';
 
 interface TextPromptCardProps {
   prompt: TextPrompt;
 }
 
 export function TextPromptCard({ prompt }: TextPromptCardProps) {
+  const router = useRouter();
   // Адаптер: нормализуем поля независимо от того, откуда пришли данные
   const promptText = prompt.promptText ?? prompt.prompt_text ?? '';
   const initialLikes = prompt.likes ?? prompt.likes_count ?? 0;
@@ -24,6 +27,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
   const [likes, setLikes] = useState(initialLikes);
   const [liked, setLiked] = useState(false);
   const [varValues, setVarValues] = useState<Record<string, string>>({});
+  const [showSyntxModal, setShowSyntxModal] = useState(false);
 
   const category = getCategoryBySlug(prompt.category);
 
@@ -268,6 +272,40 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
               </button>
 
               <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowSyntxModal(true);
+                }}
+                className="flex items-center gap-2 py-3 px-6 rounded-lg font-bold text-xs transition-all
+                  bg-gradient-to-r from-[#b87333]/20 to-primary/20
+                  border border-[#b87333]/40 hover:border-[#b87333]/70
+                  text-[#b87333] hover:text-[#b87333]/90 hover:scale-[1.02]"
+              >
+                <span>✨</span>
+                <span>СОЗДАТЬ СВОЮ</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={async (e) => {
+                  e.stopPropagation();
+                  const text = processedText.trim() || prompt.title;
+                  try {
+                    await navigator.clipboard.writeText(text);
+                  } catch {
+                    /* ignore */
+                  }
+                  router.push(`/generate?prompt=${encodeURIComponent(text)}`);
+                }}
+                className="py-3 px-4 sm:px-6 rounded-lg border border-primary/30 hover:border-primary/60 text-[#f3e8ff] font-bold text-sm flex items-center justify-center gap-2 transition-all hover:bg-primary/10"
+                title="Создать с ИИ"
+              >
+                <Sparkles size={18} className="text-primary shrink-0" />
+                <span className="hidden sm:inline">Создать</span>
+              </button>
+
+              <button
                 onClick={async (e) => {
                   e.stopPropagation();
                   const shareUrl = `${window.location.origin}/prompt/${prompt.id}`;
@@ -342,6 +380,12 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
           </motion.div>
         </div>
       )}
+
+      <SyntxModal
+        isOpen={showSyntxModal}
+        onClose={() => setShowSyntxModal(false)}
+        promptText={processedText}
+      />
     </>
   );
 }

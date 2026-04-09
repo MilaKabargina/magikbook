@@ -1,14 +1,17 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { FeedItem } from '@/types';
-import { Heart, Copy, Video as VideoIcon } from 'lucide-react';
+import { Heart, Copy, Video as VideoIcon, Maximize2, Sparkles } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
 import { getSessionToken } from '@/lib/session';
 import { getImageUrl } from '@/lib/images';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { SyntxModal } from '@/components/SyntxModal';
+import { Lightbox } from '@/components/Lightbox';
 
 interface FeedCardProps {
   item: FeedItem;
@@ -33,9 +36,16 @@ function getCategoryColor(slug: string): string {
 }
 
 export function FeedCard({ item, compact = false }: FeedCardProps) {
-  const [likes, setLikes] = useState(item.likes);
+  const router = useRouter();
+  const [likes, setLikes] = useState(item.likes_count);
   const [liked, setLiked] = useState(false);
   const [showParticles, setShowParticles] = useState(false);
+  const [showSyntxModal, setShowSyntxModal] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  const previewSrc = useMemo(() => getImageUrl(item.preview_url), [item.preview_url]);
+  const categorySlugs = item.categories?.length ? item.categories : [item.category];
+  const promptForGenerate = item.prompt_text?.trim() || item.title;
 
   // Check if already liked on mount
   useEffect(() => {
@@ -96,13 +106,28 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
     }
   };
 
-  const categoryTags = item.categories.slice(0, compact ? 1 : 3).map((slug) => getCategoryBySlug(slug));
+  const categoryTags = categorySlugs
+    .slice(0, compact ? 1 : 3)
+    .map((slug) => getCategoryBySlug(slug))
+    .filter(Boolean);
+
+  const goCreateWithAi = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(promptForGenerate);
+    } catch {
+      /* ignore */
+    }
+    router.push(`/generate?prompt=${encodeURIComponent(promptForGenerate)}`);
+  };
   const mainCategory = categoryTags[0];
   const gradientClass = mainCategory ? getCategoryColor(mainCategory.slug) : 'from-purple-500 via-pink-500 to-rose-500';
 
   if (compact) {
     // Compact version for grid layout
     return (
+      <>
       <Link href={`/prompt/${item.id}`}>
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
@@ -118,13 +143,26 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
           {/* Square Image */}
           <div className="relative aspect-square overflow-hidden">
             <Image
-              src={getImageUrl(item.previewUrl)}
+              src={previewSrc}
               alt={item.title}
               fill
               sizes="(max-width: 768px) 50vw, 25vw"
               className="object-cover transition-transform duration-500 group-hover:scale-110"
               unoptimized
             />
+
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setLightboxOpen(true);
+              }}
+              className="absolute top-2 right-2 z-20 p-1.5 rounded-lg bg-black/55 text-white border border-white/20 hover:bg-black/75"
+              title="Открыть полностью"
+            >
+              <Maximize2 size={14} />
+            </button>
 
             {/* Category badge - top left */}
             {mainCategory && (
@@ -136,7 +174,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
             )}
 
             {/* Video badge */}
-            {item.mediaType === 'video' && (
+            {item.media_type === 'video' && (
               <div className="absolute top-2 right-2 z-10 px-2 py-1 rounded-full bg-purple-600/80 backdrop-blur-sm flex items-center gap-1">
                 <VideoIcon size={10} className="text-white" />
               </div>
@@ -152,7 +190,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
 
           {/* Bottom bar - compact */}
           <div
-            className="relative flex items-center justify-between px-2 py-1.5 bg-[#0d0118] border-t border-white/5"
+            className="relative flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 bg-[#0d0118] border-t border-white/5"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Like Button */}
@@ -198,167 +236,224 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
               <span className="text-xs font-medium tabular-nums">{likes}</span>
             </motion.button>
 
-            {/* Copy count */}
-            <span className="flex items-center gap-1 text-[#f3e8ff]/40 text-xs">
-              <Copy size={12} />
-              <span className="tabular-nums">{item.copies}</span>
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-1 text-[#f3e8ff]/40 text-xs">
+                <Copy size={12} />
+                <span className="tabular-nums">{item.copies}</span>
+              </span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setShowSyntxModal(true);
+                }}
+                className="flex items-center gap-1 px-2 py-0.5 rounded-full
+                  bg-gradient-to-r from-[#b87333]/20 to-primary/20
+                  border border-[#b87333]/40 hover:border-[#b87333]/70
+                  text-[#b87333] text-[10px] font-bold transition-all hover:scale-105"
+              >
+                <span>✨</span>
+                <span>СОЗДАТЬ СВОЮ</span>
+              </button>
+              <motion.button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  void goCreateWithAi(e);
+                }}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="flex items-center gap-1 text-[#f3e8ff]/70 hover:text-primary transition-colors"
+                title="Создать с ИИ"
+              >
+                <Sparkles size={14} />
+              </motion.button>
+            </div>
           </div>
         </motion.div>
       </Link>
+      <SyntxModal isOpen={showSyntxModal} onClose={() => setShowSyntxModal(false)} />
+      <Lightbox
+        isOpen={lightboxOpen}
+        onClose={() => setLightboxOpen(false)}
+        src={previewSrc}
+        alt={item.title}
+        overlayClassName="z-[105]"
+      />
+      </>
     );
   }
 
-  // Full version (original)
+  // Full version: image opens lightbox; title/overlay and bottom link go to prompt
   return (
     <>
-      {/* Card - fully clickable */}
-      <Link href={`/prompt/${item.id}`}>
-        <motion.div
-          initial={{ opacity: 0, y: 30, scale: 0.95 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-          whileHover={{ y: -8, scale: 1.02 }}
-          className="group relative rounded-2xl overflow-hidden cursor-pointer bg-[#1a0533]/50 block shadow-2xl shadow-black/30"
-        >
-          {/* Animated border gradient */}
-          <div className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-20 transition-opacity duration-500`} />
+      <motion.div
+        initial={{ opacity: 0, y: 30, scale: 0.95 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, margin: '-50px' }}
+        transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
+        whileHover={{ y: -8, scale: 1.02 }}
+        className="group relative rounded-2xl overflow-hidden bg-[#1a0533]/50 shadow-2xl shadow-black/30"
+      >
+        <div className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none`} />
 
-          {/* Image */}
-          <div className="relative overflow-hidden">
+        <div className="relative overflow-hidden bg-[#0d0118]">
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(true)}
+            className="relative z-0 block w-full text-left cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
             <Image
-              src={getImageUrl(item.previewUrl)}
+              src={previewSrc}
               alt={item.title}
-              width={400}
-              height={600}
-              className="w-full h-auto object-cover transition-all duration-700 group-hover:scale-110 group-hover:brightness-110"
+              width={800}
+              height={1200}
+              className="w-full h-auto max-h-[min(85vh,900px)] object-contain transition-all duration-700 group-hover:scale-[1.02] group-hover:brightness-110"
               unoptimized
             />
+            <Maximize2
+              size={20}
+              className="absolute top-3 right-3 z-[5] text-white/90 drop-shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+              aria-hidden
+            />
+          </button>
 
-            {/* Colorful gradient overlay at bottom */}
-            <div className={`absolute inset-0 bg-gradient-to-t ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-500 mix-blend-overlay`} />
+          <div
+            className={`absolute inset-0 bg-gradient-to-t ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-500 mix-blend-overlay pointer-events-none`}
+          />
 
-            {/* Video badge */}
-            {item.mediaType === 'video' && (
-              <motion.div
-                initial={{ scale: 0, rotate: -180 }}
-                animate={{ scale: 1, rotate: 0 }}
-                className="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 backdrop-blur-sm flex items-center gap-1.5 shadow-lg shadow-purple-500/30"
-              >
-                <VideoIcon size={14} className="text-white" />
-                <span className="text-xs text-white font-bold">VIDEO</span>
-              </motion.div>
-            )}
+          {item.media_type === 'video' && (
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              className="absolute top-3 right-12 z-[6] px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 backdrop-blur-sm flex items-center gap-1.5 shadow-lg shadow-purple-500/30 pointer-events-none"
+            >
+              <VideoIcon size={14} className="text-white" />
+              <span className="text-xs text-white font-bold">VIDEO</span>
+            </motion.div>
+          )}
 
-            {/* Hover overlay */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col justify-end p-4">
+          <div className="absolute inset-0 z-[2] flex flex-col justify-end p-4 pointer-events-none">
+            <Link
+              href={`/prompt/${item.id}`}
+              className="pointer-events-auto rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              onClick={(e) => e.stopPropagation()}
+            >
               <motion.h3
                 initial={{ y: 20, opacity: 0 }}
                 whileInView={{ y: 0, opacity: 1 }}
-                className="text-white font-bold text-lg mb-3 line-clamp-2 drop-shadow-lg"
+                className="text-white font-bold text-lg mb-3 line-clamp-2 drop-shadow-lg hover:text-primary/90 transition-colors"
               >
                 {item.title}
               </motion.h3>
-
-              {/* Category pills */}
-              <div className="flex flex-wrap gap-2 mb-3">
-                {categoryTags.map((cat, idx) =>
-                  cat ? (
+            </Link>
+            <div className="flex flex-wrap gap-2 mb-1 pointer-events-auto">
+              {categoryTags.map((cat, idx) =>
+                cat ? (
+                  <Link key={cat.slug} href={`/prompt/${item.id}`} onClick={(e) => e.stopPropagation()}>
                     <motion.span
-                      key={cat.slug}
                       initial={{ scale: 0, x: -20 }}
                       whileInView={{ scale: 1, x: 0 }}
                       transition={{ delay: idx * 0.1 }}
-                      className="px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs text-white border border-white/30 shadow-sm"
+                      className="inline-flex px-3 py-1 rounded-full bg-white/20 backdrop-blur-md text-xs text-white border border-white/30 shadow-sm hover:bg-white/30"
                     >
                       {cat.emoji} {cat.title}
                     </motion.span>
-                  ) : null
-                )}
-              </div>
+                  </Link>
+                ) : null,
+              )}
             </div>
           </div>
+        </div>
 
-          {/* Bottom bar with animated like counter */}
-          <div
-            className="relative flex items-center justify-between px-4 py-3 bg-[#0d0118]/90 backdrop-blur-md border-t border-white/5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center gap-5 text-sm">
-              {/* Animated Like Button */}
-              <motion.button
-                onClick={handleLike}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.9 }}
-                className={`flex items-center gap-1.5 transition-colors ${
-                  liked
-                    ? 'text-pink-500'
-                    : 'text-[#f3e8ff]/70 hover:text-pink-400'
-                }`}
+        <div className="relative flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#0d0118]/90 backdrop-blur-md border-t border-white/5">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-sm">
+            <motion.button
+              type="button"
+              onClick={handleLike}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              className={`flex items-center gap-1.5 transition-colors ${
+                liked ? 'text-pink-500' : 'text-[#f3e8ff]/70 hover:text-pink-400'
+              }`}
+            >
+              <div className="relative">
+                <motion.div animate={liked ? { scale: [1, 1.3, 1] } : {}} transition={{ duration: 0.3 }}>
+                  <Heart
+                    size={18}
+                    fill={liked ? '#ec4899' : 'none'}
+                    strokeWidth={liked ? 0 : 2}
+                    className={liked ? 'drop-shadow-[0_0_8px_rgba(236,72,153,0.8)]' : ''}
+                  />
+                </motion.div>
+                <AnimatePresence>
+                  {showParticles && (
+                    <>
+                      {[...Array(6)].map((_, i) => (
+                        <motion.div
+                          key={i}
+                          initial={{ scale: 0, x: 0, y: 0, opacity: 1 }}
+                          animate={{
+                            scale: [0, 1, 0],
+                            x: Math.cos((i * Math.PI) / 3) * 30,
+                            y: Math.sin((i * Math.PI) / 3) * 30 - 20,
+                            opacity: [1, 1, 0],
+                          }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.8, ease: 'easeOut' }}
+                          className="absolute top-1/2 left-1/2 w-2 h-2"
+                        >
+                          <Heart size={8} fill="#ec4899" className="text-pink-500" />
+                        </motion.div>
+                      ))}
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
+              <motion.span
+                key={likes}
+                initial={{ y: -20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                className="font-bold tabular-nums"
               >
-                <div className="relative">
-                  <motion.div
-                    animate={liked ? { scale: [1, 1.3, 1] } : {}}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <Heart
-                      size={18}
-                      fill={liked ? '#ec4899' : 'none'}
-                      strokeWidth={liked ? 0 : 2}
-                      className={liked ? 'drop-shadow-[0_0_8px_rgba(236,72,153,0.8)]' : ''}
-                    />
-                  </motion.div>
+                {likes}
+              </motion.span>
+            </motion.button>
 
-                  {/* Heart particles animation */}
-                  <AnimatePresence>
-                    {showParticles && (
-                      <>
-                        {[...Array(6)].map((_, i) => (
-                          <motion.div
-                            key={i}
-                            initial={{ scale: 0, x: 0, y: 0, opacity: 1 }}
-                            animate={{
-                              scale: [0, 1, 0],
-                              x: Math.cos((i * Math.PI) / 3) * 30,
-                              y: Math.sin((i * Math.PI) / 3) * 30 - 20,
-                              opacity: [1, 1, 0],
-                            }}
-                            exit={{ opacity: 0 }}
-                            transition={{ duration: 0.8, ease: 'easeOut' }}
-                            className="absolute top-1/2 left-1/2 w-2 h-2"
-                          >
-                            <Heart
-                              size={8}
-                              fill="#ec4899"
-                              className="text-pink-500"
-                            />
-                          </motion.div>
-                        ))}
-                      </>
-                    )}
-                  </AnimatePresence>
-                </div>
+            <span className="flex items-center gap-1.5 text-[#f3e8ff]/50">
+              <Copy size={16} />
+              <span className="tabular-nums">{item.copies}</span>
+            </span>
 
-                {/* Animated counter */}
-                <motion.span
-                  key={likes}
-                  initial={{ y: -20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  className="font-bold tabular-nums"
-                >
-                  {likes}
-                </motion.span>
-              </motion.button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                setShowSyntxModal(true);
+              }}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#b87333]/20 to-primary/20 border border-[#b87333]/40 hover:border-[#b87333]/70 text-[#b87333] hover:text-[#b87333]/90 text-xs font-bold transition-all hover:scale-105"
+            >
+              <span>✨</span>
+              <span>СОЗДАТЬ СВОЮ</span>
+            </button>
 
-              {/* Copy counter */}
-              <span className="flex items-center gap-1.5 text-[#f3e8ff]/50">
-                <Copy size={16} />
-                <span className="tabular-nums">{item.copies}</span>
-              </span>
-            </div>
+            <motion.button
+              type="button"
+              onClick={(e) => void goCreateWithAi(e)}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              className="flex items-center gap-1.5 text-[#f3e8ff]/70 hover:text-primary transition-colors"
+              title="Создать с ИИ"
+            >
+              <Sparkles size={16} />
+              <span className="text-xs hidden sm:inline">Создать</span>
+            </motion.button>
+          </div>
 
-            {/* Remix badge */}
+          <div className="flex items-center gap-2 shrink-0">
             {item.remixes > 0 && (
               <motion.span
                 initial={{ scale: 0 }}
@@ -368,9 +463,24 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
                 🔀 {item.remixes}
               </motion.span>
             )}
+            <Link
+              href={`/prompt/${item.id}`}
+              className="text-xs font-bold text-primary hover:text-primary/80 whitespace-nowrap border border-primary/40 rounded-full px-3 py-1.5 hover:border-primary/70 transition-colors"
+            >
+              Промпт →
+            </Link>
           </div>
-        </motion.div>
-      </Link>
+        </div>
+      </motion.div>
+
+      <SyntxModal isOpen={showSyntxModal} onClose={() => setShowSyntxModal(false)} />
+      <Lightbox
+        isOpen={lightboxOpen}
+        onClose={() => setLightboxOpen(false)}
+        src={previewSrc}
+        alt={item.title}
+        overlayClassName="z-[105]"
+      />
     </>
   );
 }

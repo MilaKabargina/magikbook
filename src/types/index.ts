@@ -61,6 +61,8 @@ export interface TextPrompt extends Prompt {
  */
 export interface FeedItem extends Prompt {
   media_type: 'image' | 'video';
+  /** Доп. slug'и для бейджей в ленте (если один — всё равно массив из category). */
+  categories?: string[];
 }
 
 // Запрос генерации промпта

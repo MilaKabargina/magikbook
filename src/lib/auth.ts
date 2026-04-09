@@ -45,6 +45,40 @@ export async function login(email: string, password: string): Promise<{ access_t
   return data;
 }
 
+export async function sendOtpEmail(email: string): Promise<{ status: string; message: string }> {
+  const res = await fetch('/api/auth/send-otp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email }),
+  });
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ detail: 'Не удалось отправить код' }));
+    throw new Error(typeof error.detail === 'string' ? error.detail : 'Не удалось отправить код');
+  }
+  return res.json();
+}
+
+export async function verifyOtp(
+  email: string,
+  code: string,
+  username?: string,
+): Promise<{ access_token: string } & AuthUser> {
+  const res = await fetch('/api/auth/verify-otp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email, code, username: username || undefined }),
+  });
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ detail: 'Код неверный или истёк' }));
+    throw new Error(typeof error.detail === 'string' ? error.detail : 'Код неверный или истёк');
+  }
+  const data = await res.json();
+  setToken(data.access_token);
+  return data;
+}
+
 export async function register(email: string, password: string, username: string, referralCode?: string): Promise<{ access_token: string } & AuthUser> {
   const res = await fetch('/api/auth/register', {
     method: 'POST',

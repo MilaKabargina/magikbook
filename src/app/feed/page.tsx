@@ -7,7 +7,6 @@ import { Footer } from '@/components/Footer';
 import { FeedCard } from '@/components/FeedCard';
 import { BannerSlot } from '@/components/BannerSlot';
 import { imageOnlyCategories, popularImageSlugs } from '@/lib/categories';
-import { getImageUrl } from '@/lib/images';
 import { FeedItem } from '@/types';
 import Link from 'next/link';
 import { BookDashed, Sparkles, X, ChevronDown, Flame, Clock, Star } from 'lucide-react';
@@ -71,20 +70,21 @@ export default function FeedPage() {
       if (!res.ok) throw new Error('Failed to fetch');
 
       const data = await res.json();
-      const mappedItems: FeedItem[] = data.prompts.map((p: any) => ({
-        id: p.id,
-        title: p.title,
-        mediaType: p.media_type,
-        previewUrl: getImageUrl(p.preview_url),
-        categories: [p.category],
-        promptText: p.prompt_text,
-        targetModels: p.targetModels || [],
-        likes: p.likes_count || 0,
-        copies: p.copies || 0,
-        remixes: p.remixes || 0,
-        createdAt: p.createdAt || new Date().toISOString(),
-        isTrending: p.isTrending || false,
-        isNew: p.isNew || false
+      const mappedItems: FeedItem[] = data.prompts.map((p: Record<string, unknown>) => ({
+        id: String(p.id),
+        title: String(p.title ?? ''),
+        prompt_text: String(p.prompt_text ?? ''),
+        preview_url: p.preview_url != null ? String(p.preview_url) : undefined,
+        media_type: p.media_type === 'video' ? 'video' : 'image',
+        category: String(p.category ?? ''),
+        categories: p.category ? [String(p.category)] : [],
+        targetModels: Array.isArray(p.targetModels) ? (p.targetModels as string[]) : [],
+        copies: Number(p.copies) || 0,
+        remixes: Number(p.remixes) || 0,
+        isTrending: Boolean(p.isTrending),
+        isNew: Boolean(p.isNew),
+        likes_count: Number(p.likes_count) || 0,
+        createdAt: p.createdAt != null ? String(p.createdAt) : undefined,
       }));
 
       // Shuffle items for random order

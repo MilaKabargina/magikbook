@@ -1,7 +1,9 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, Suspense, useRef } from 'react';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
+import { toast } from 'sonner';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Sparkles, Copy, Loader2, X, Star, Check } from 'lucide-react';
@@ -11,7 +13,9 @@ import { TelegramLoginWidget, type TelegramUser } from '@/components/TelegramLog
 
 import { getCategoryBySlug } from '@/lib/categories';
 
-export default function MyPromptPage() {
+function MyPromptPageInner() {
+  const searchParams = useSearchParams();
+  const router = useRouter();
   const [user, setUser] = useState<{ id: string; tokens: number } | null>(null);
 
   useEffect(() => {
@@ -25,6 +29,23 @@ export default function MyPromptPage() {
 
   const [topic, setTopic] = useState('');
   const [category, setCategory] = useState('creative');
+  const promptPrefillApplied = useRef(false);
+
+  useEffect(() => {
+    const raw = searchParams.get('prompt');
+    if (!raw || promptPrefillApplied.current) return;
+    try {
+      const decoded = decodeURIComponent(raw);
+      if (decoded.trim()) {
+        promptPrefillApplied.current = true;
+        setTopic(decoded);
+        toast.success('Промпт загружен из библиотеки ✨');
+        router.replace('/my-prompt', { scroll: false });
+      }
+    } catch {
+      /* ignore malformed query */
+    }
+  }, [searchParams, router]);
   const [model, setModel] = useState('chatgpt');
   const [style, setStyle] = useState('magic');
 
@@ -499,5 +520,13 @@ export default function MyPromptPage() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+export default function MyPromptPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#0d0118]" />}>
+      <MyPromptPageInner />
+    </Suspense>
   );
 }

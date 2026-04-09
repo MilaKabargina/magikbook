@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYNTX.AI × MagikBook — Партнёрский блок</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap');
+
+    :root {
+      --gold: #F59E0B;
+      --gold-light: #FCD34D;
+      --purple: #7C3AED;
+      --blue: #3B82F6;
+      --purple-dark: #1E0A3C;
+      --black: #000000;
+      --white: #FFFFFF;
+      --text-muted: rgba(255,255,255,0.55);
+      --card-bg: rgba(255,255,255,0.04);
+      --card-border: rgba(255,255,255,0.08);
+      --btn-gradient: linear-gradient(135deg, #F59E0B 0%, #7C3AED 50%, #3B82F6 100%);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #0a0a0a;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Compact layout when embedded in MagikBook modal iframe */
+    html.embed body {
+      min-height: auto;
+      padding: 8px;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    html.embed .partner-section {
+      padding: 40px 20px;
+      border-radius: 16px;
+    }
+
+    /* ─── SECTION ─── */
+    .partner-section {
+      position: relative;
+      width: 100%;
+      max-width: 1100px;
+      overflow: hidden;
+      border-radius: 28px;
+      padding: 72px 48px;
+      background: radial-gradient(ellipse at 20% 0%, #1a0533 0%, #0d001f 40%, #000000 100%);
+      border: 1px solid rgba(124,58,237,0.25);
+      box-shadow:
+        0 0 80px rgba(124,58,237,0.15),
+        0 0 160px rgba(245,158,11,0.05),
+        inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+
+    /* ─── STAR FIELD ─── */
+    .stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      opacity: 0;
+      animation: twinkle var(--dur, 3s) ease-in-out infinite var(--delay, 0s);
+    }
+
+    /* ─── FLOATING SYMBOLS ─── */
+    .magic-symbols {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .sym {
+      position: absolute;
+      font-size: var(--sz, 20px);
+      opacity: 0;
+      animation: float-sym var(--dur2, 8s) ease-in-out infinite var(--d2, 0s);
+      filter: drop-shadow(0 0 6px var(--c, #F59E0B));
+    }
+
+    /* ─── GLOW ORBS ─── */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      animation: glow-orb var(--orb-dur, 6s) ease-in-out infinite var(--orb-d, 0s);
+    }
+    .orb-1 {
+      width: 320px; height: 320px;
+      background: radial-gradient(circle, rgba(124,58,237,0.35) 0%, transparent 70%);
+      top: -80px; left: -80px;
+      --orb-dur: 7s;
+    }
+    .orb-2 {
+      width: 260px; height: 260px;
+      background: radial-gradient(circle, rgba(245,158,11,0.2) 0%, transparent 70%);
+      bottom: -60px; right: 10%;
+      --orb-dur: 9s; --orb-d: -2s;
+    }
+    .orb-3 {
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, rgba(59,130,246,0.25) 0%, transparent 70%);
+      top: 30%; right: -50px;
+      --orb-dur: 5s; --orb-d: -1s;
+    }
+
+    /* ─── GRID OVERLAY ─── */
+    .grid-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(124,58,237,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,58,237,0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.5) 0%, transparent 75%);
+    }
+
+    /* ─── LAYOUT ─── */
+    .content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 40px;
+    }
+
+    /* ─── SIDE DECO ─── */
+    .side-deco {
+      display: none;
+    }
+
+    /* ─── BADGE ─── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(245,158,11,0.15), rgba(245,158,11,0.05));
+      border: 1px solid rgba(245,158,11,0.4);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      animation: fade-in-up 0.6s ease both;
+      box-shadow: 0 0 16px rgba(245,158,11,0.15);
+    }
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 8px var(--gold);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    /* ─── HEADLINE ─── */
+    .headline-wrap {
+      animation: fade-in-up 0.7s ease 0.1s both;
+    }
+    .headline {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(28px, 5vw, 54px);
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: white;
+      text-shadow: 0 0 40px rgba(124,58,237,0.4);
+    }
+    .headline .gradient-text {
+      background: linear-gradient(135deg, #FCD34D 0%, #F59E0B 30%, #C084FC 60%, #818CF8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+    }
+
+    /* ─── SUBHEADLINE ─── */
+    .subheadline {
+      margin-top: 16px;
+      font-size: clamp(14px, 2vw, 17px);
+      color: var(--text-muted);
+      line-height: 1.7;
+      max-width: 560px;
+      margin-left: auto;
+      margin-right: auto;
+      animation: fade-in-up 0.7s ease 0.2s both;
+    }
+    .subheadline strong {
+      color: rgba(255,255,255,0.85);
+      font-weight: 600;
+    }
+
+    /* ─── FEATURES ─── */
+    .features {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fade-in-up 0.7s ease 0.3s both;
+    }
+    .feature-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      min-width: 150px;
+      flex: 1;
+      max-width: 220px;
+      backdrop-filter: blur(8px);
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(124,58,237,0.4);
+      box-shadow: 0 8px 32px rgba(124,58,237,0.2);
+    }
+    .feature-icon {
+      font-size: 28px;
+      display: block;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 8px rgba(245,158,11,0.4));
+    }
+    .feature-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: white;
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+    }
+    .feature-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ─── BUTTON WRAPPER ─── */
+    .btn-wrap {
+      position: relative;
+      display: inline-block;
+      animation: fade-in-up 0.7s ease 0.4s both;
+    }
+
+    /* Pulse ring */
+    .pulse-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 60px;
+      border: 2px solid rgba(245,158,11,0.5);
+      animation: pulse-ring 2.5s ease-out infinite;
+      pointer-events: none;
+    }
+    .pulse-ring-2 {
+      inset: -16px;
+      border-color: rgba(124,58,237,0.3);
+      animation-delay: 0.5s;
+    }
+    .pulse-ring-3 {
+      inset: -24px;
+      border-color: rgba(59,130,246,0.2);
+      animation-delay: 1s;
+    }
+
+    /* Button */
+    .magic-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 20px 52px;
+      border: none;
+      border-radius: 60px;
+      cursor: pointer;
+      font-family: 'Cinzel', serif;
+      font-size: clamp(16px, 2.5vw, 20px);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: white;
+      text-shadow: 0 0 20px rgba(255,255,255,0.8);
+      background: var(--btn-gradient);
+      background-size: 200% 200%;
+      animation: btn-bg-shift 4s ease infinite;
+      box-shadow:
+        0 0 30px rgba(245,158,11,0.4),
+        0 0 60px rgba(124,58,237,0.3),
+        0 4px 20px rgba(0,0,0,0.5);
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      text-decoration: none;
+      overflow: hidden;
+    }
+    .magic-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.25) 50%, transparent 100%);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    .magic-btn:hover {
+      transform: scale(1.06);
+      box-shadow:
+        0 0 50px rgba(245,158,11,0.6),
+        0 0 100px rgba(124,58,237,0.4),
+        0 8px 40px rgba(0,0,0,0.5);
+    }
+    .magic-btn:active {
+      transform: scale(0.97);
+    }
+    .btn-icon {
+      font-size: 22px;
+      animation: spin-star 4s linear infinite;
+      display: inline-block;
+    }
+
+    /* ─── DISCLAIMER ─── */
+    .disclaimer {
+      font-size: 12px;
+      color: rgba(255,255,255,0.35);
+      letter-spacing: 0.03em;
+      animation: fade-in-up 0.7s ease 0.5s both;
+    }
+    .disclaimer span {
+      margin: 0 6px;
+      opacity: 0.4;
+    }
+
+    /* ─── SIDE DECORATIONS (desktop) ─── */
+    .side-left, .side-right {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .side-left { left: 32px; }
+    .side-right { right: 32px; }
+
+    .book-deco {
+      font-size: 80px;
+      animation: float-book 4s ease-in-out infinite;
+      filter: drop-shadow(0 0 20px rgba(245,158,11,0.5));
+      display: block;
+      line-height: 1;
+    }
+    .code-deco {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: rgba(124,58,237,0.6);
+      line-height: 1.8;
+      text-align: left;
+      animation: fade-in-up 1s ease 0.5s both;
+    }
+    .code-deco .line { display: block; }
+    .code-deco .kw { color: rgba(192,132,252,0.7); }
+    .code-deco .str { color: rgba(134,239,172,0.6); }
+    .code-deco .fn { color: rgba(147,197,253,0.6); }
+
+    /* ─── PARTICLE CANVAS ─── */
+    #particle-canvas {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ══════════════ ANIMATIONS ══════════════ */
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      33%       { transform: translateY(-12px) rotate(3deg); }
+      66%       { transform: translateY(6px) rotate(-2deg); }
+    }
+
+    @keyframes float-book {
+      0%, 100% { transform: translateY(0) rotate(-4deg) scale(1); }
+      50%       { transform: translateY(-18px) rotate(4deg) scale(1.05); }
+    }
+
+    @keyframes float-sym {
+      0%   { opacity: 0; transform: translateY(0) scale(0.8); }
+      15%  { opacity: var(--op, 0.5); }
+      85%  { opacity: var(--op, 0.5); }
+      100% { opacity: 0; transform: translateY(-60px) scale(1.1); }
+    }
+
+    @keyframes shimmer {
+      0%   { left: -100%; }
+      100% { left: 200%; }
+    }
+
+    @keyframes pulse-ring {
+      0%   { opacity: 0.8; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.4); }
+    }
+
+    @keyframes glow-orb {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.6; transform: scale(1.15); }
+    }
+
+    @keyframes btn-bg-shift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes spin-star {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0; transform: scale(0.5); }
+      50%       { opacity: var(--op2, 0.8); transform: scale(1); }
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { box-shadow: 0 0 8px var(--gold); }
+      50%       { box-shadow: 0 0 16px var(--gold), 0 0 24px rgba(245,158,11,0.4); }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (min-width: 900px) {
+      .side-left, .side-right { display: block; }
+      .content { padding: 0 120px; }
+    }
+
+    @media (max-width: 640px) {
+      .partner-section { padding: 48px 24px; border-radius: 20px; }
+      .features { flex-direction: column; align-items: center; }
+      .feature-card { max-width: 100%; width: 100%; }
+      .magic-btn { padding: 18px 36px; }
+    }
+  </style>
+</head>
+<body>
+
+<section class="partner-section" id="partner-block">
+
+  <!-- Canvas for particles -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Background layers -->
+  <div class="grid-overlay"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- Star field (JS-generated) -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Floating magic symbols -->
+  <div class="magic-symbols" id="magic-symbols"></div>
+
+  <!-- Side decorations (desktop) -->
+  <div class="side-left">
+    <span class="book-deco">📖</span>
+  </div>
+  <div class="side-right">
+    <div class="code-deco">
+      <span class="line"><span class="kw">const</span> ai = <span class="fn">syntx</span>()</span>
+      <span class="line"><span class="fn">ai</span>.<span class="fn">generate</span>({</span>
+      <span class="line">&nbsp;&nbsp;<span class="kw">model</span>: <span class="str">'magic'</span>,</span>
+      <span class="line">&nbsp;&nbsp;<span class="kw">power</span>: <span class="str">∞</span></span>
+      <span class="line">})</span>
+      <span class="line">&nbsp;</span>
+      <span class="line"><span class="fn">✦</span> <span class="str">ready</span></span>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="content">
+
+    <!-- Badge -->
+    <div class="badge">
+      <span class="badge-dot"></span>
+      Партнёр MagikBook
+    </div>
+
+    <!-- Headline -->
+    <div class="headline-wrap">
+      <h1 class="headline">
+        Твои промпты
+        <span class="gradient-text">достойны лучшего AI</span>
+      </h1>
+      <p class="subheadline">
+        <strong>SYNTX.AI</strong> — платформа нового поколения для тех, кто создаёт с помощью AI.
+        Пиши код, автоматизируй задачи, строй будущее.
+      </p>
+    </div>
+
+    <!-- Feature cards -->
+    <div class="features">
+      <div class="feature-card">
+        <span class="feature-icon">⚡</span>
+        <div class="feature-title">Мгновенная генерация</div>
+        <div class="feature-desc">Код и решения за секунды</div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🧠</span>
+        <div class="feature-title">Умнее AI-ассистентов</div>
+        <div class="feature-desc">Глубокий контекст и точность</div>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🔮</span>
+        <div class="feature-title">Для читателей MagikBook</div>
+        <div class="feature-desc">Эксклюзивный доступ</div>
+      </div>
+    </div>
+
+    <!-- Magic button -->
+    <div class="btn-wrap">
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring pulse-ring-2"></div>
+      <div class="pulse-ring pulse-ring-3"></div>
+      <a class="magic-btn" href="https://syntx.ai/welcome/nFKzS4K7" target="_blank" rel="noopener noreferrer" id="magic-btn">
+        <span class="btn-icon">✨</span>
+        ПОПРОБУЙ СЕЙЧАС
+      </a>
+    </div>
+
+    <!-- Disclaimer -->
+    <p class="disclaimer">
+      Бесплатный доступ<span>·</span>Без карты<span>·</span>Только для читателей MagikBook
+    </p>
+
+  </div><!-- /content -->
+</section>
+
+<script>
+  (function applyEmbedMode() {
+    try {
+      if (new URLSearchParams(location.search).get('embed') === '1') {
+        document.documentElement.classList.add('embed');
+      }
+    } catch (e) {}
+  })();
+
+  /* ─── STAR FIELD ─── */
+  (function createStars() {
+    const container = document.getElementById('stars');
+    for (let i = 0; i < 80; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      s.style.cssText = `
+        left: ${Math.random() * 100}%;
+        top: ${Math.random() * 100}%;
+        --dur: ${2 + Math.random() * 4}s;
+        --delay: ${-Math.random() * 5}s;
+        --op2: ${0.3 + Math.random() * 0.7};
+        width: ${1 + Math.random() * 2}px;
+        height: ${1 + Math.random() * 2}px;
+      `;
+      container.appendChild(s);
+    }
+  })();
+
+  /* ─── FLOATING SYMBOLS ─── */
+  (function createSymbols() {
+    const symbols = ['✦','✧','⋆','✨','🌟','⭐','💫','🔮','✵','✴'];
+    const container = document.getElementById('magic-symbols');
+    for (let i = 0; i < 20; i++) {
+      const el = document.createElement('div');
+      el.className = 'sym';
+      const sym = symbols[Math.floor(Math.random() * symbols.length)];
+      const isGold = Math.random() > 0.5;
+      el.textContent = sym;
+      el.style.cssText = `
+        left: ${5 + Math.random() * 90}%;
+        top: ${10 + Math.random() * 80}%;
+        --sz: ${14 + Math.random() * 18}px;
+        --dur2: ${6 + Math.random() * 8}s;
+        --d2: ${-Math.random() * 10}s;
+        --op: ${0.3 + Math.random() * 0.4};
+        --c: ${isGold ? '#F59E0B' : '#7C3AED'};
+      `;
+      container.appendChild(el);
+    }
+  })();
+
+  /* ─── PARTICLE BURST ON HOVER ─── */
+  (function setupParticles() {
+    const canvas = document.getElementById('particle-canvas');
+    const ctx = canvas.getContext('2d');
+    const section = document.getElementById('partner-block');
+    const btn = document.getElementById('magic-btn');
+
+    function resize() {
+      canvas.width = section.offsetWidth;
+      canvas.height = section.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const particles = [];
+
+    class Particle {
+      constructor(x, y) {
+        this.x = x;
+        this.y = y;
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1 + Math.random() * 4;
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed - 2;
+        this.life = 1;
+        this.decay = 0.02 + Math.random() * 0.02;
+        this.size = 2 + Math.random() * 4;
+        const colors = ['#F59E0B','#FCD34D','#C084FC','#818CF8','#60A5FA','#ffffff'];
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.vy += 0.1;
+        this.life -= this.decay;
+      }
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = this.life;
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    let animId;
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw();
+        if (particles[i].life <= 0) particles.splice(i, 1);
+      }
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(animate);
+      }
+    }
+
+    function spawnBurst(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle(x, y));
+      }
+      cancelAnimationFrame(animId);
+      animate();
+    }
+
+    btn.addEventListener('mousemove', function(e) {
+      if (Math.random() > 0.7) {
+        const rect = section.getBoundingClientRect();
+        spawnBurst(e.clientX - rect.left, e.clientY - rect.top, 3);
+      }
+    });
+
+    btn.addEventListener('click', function(e) {
+      const rect = section.getBoundingClientRect();
+      spawnBurst(e.clientX - rect.left, e.clientY - rect.top, 40);
+      try {
+        if (window.parent !== window) {
+          var o = window.location.origin;
+          window.parent.postMessage({ type: 'syntx_partner_cta' }, o);
+        }
+      } catch (err) {}
+    });
+  })();
+</script>
+
+</body>
+</html>

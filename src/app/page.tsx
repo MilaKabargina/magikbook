@@ -2,13 +2,13 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { TextPromptCard } from '@/components/TextPromptCard';
 import { BannerSlot } from '@/components/BannerSlot';
-import { HeroActions } from '@/components/HeroActions';
+import { HeroSection } from '@/components/HeroSection';
 import { BattleArena } from '@/components/BattleArena';
 import { DailyPromptMagic } from '@/components/DailyPromptMagic';
 import { MasonryImageGrid } from '@/components/MasonryImageGrid';
 import { popularTextSlugs, getCategoryBySlug, textOnlyCategories, popularImageSlugs } from '@/lib/categories';
 import { getImageUrl } from '@/lib/images';
-import { ArrowRight, MessageSquare, Image as ImageIcon } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
 // Data fetching helper (Server side)
@@ -99,51 +99,11 @@ export default async function HomePage() {
       <Header />
 
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden stars-bg">
-        <div
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-40 mix-blend-screen"
-          style={{ backgroundImage: "url('/magik-book-bg.png')" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0d0118]/60 via-[#0d0118]/80 to-[#0d0118] z-0" />
-
-        <div className="absolute inset-0 opacity-30 z-0 pointer-events-none">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/30 rounded-full blur-[128px]" />
-          <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[#b87333]/20 rounded-full blur-[100px]" />
-        </div>
-
-        <div className="relative container mx-auto px-4 py-16 md:py-24 z-10">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="font-cinzel text-4xl md:text-6xl lg:text-7xl font-bold text-[#f3e8ff] leading-tight mb-6">
-              <span className="block">Магическая книга промптов</span>
-              <span className="block text-gradient-gold">на все случаи жизни</span>
-            </h1>
-
-            <p className="text-lg md:text-xl text-[#f3e8ff]/80 mb-8 max-w-2xl mx-auto font-crimson">
-              Отмазки, пикап, резюме, договоры, картинки и видео — промпты для любой ситуации!
-            </p>
-
-            <HeroActions />
-
-            {/* Stats */}
-            <div className="mt-8 flex items-center justify-center gap-6 text-sm text-muted-foreground flex-wrap">
-              {siteStats.total_count > 0 && (
-                <span className="flex items-center gap-2">
-                  <span className="text-primary font-bold">{siteStats.total_count.toLocaleString('ru-RU')}+</span>
-                  <span>всего промптов</span>
-                </span>
-              )}
-              <span className="flex items-center gap-2">
-                <MessageSquare size={16} className="text-primary" />
-                <span>{siteStats.text_count > 0 ? siteStats.text_count.toLocaleString('ru-RU') : '2 500+'} текстовых</span>
-              </span>
-              <span className="flex items-center gap-2">
-                <ImageIcon size={16} className="text-[#b87333]" />
-                <span>{siteStats.image_count > 0 ? siteStats.image_count.toLocaleString('ru-RU') : '1 300+'} картинок</span>
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
+      <HeroSection
+        totalCount={siteStats.total_count}
+        textCount={siteStats.text_count}
+        imageCount={siteStats.image_count}
+      />
 
       {/* BATTLE */}
       <section id="categories" className="py-12 md:py-16 bg-gradient-to-b from-[#0d0118] to-[#1a0533]/30">

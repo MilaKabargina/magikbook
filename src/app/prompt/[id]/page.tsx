@@ -4,8 +4,9 @@ import { Footer } from '@/components/Footer';
 import { getCategoryBySlug } from '@/lib/categories';
 import { headers } from 'next/headers';
 import { Metadata } from 'next';
-import Image from 'next/image';
 import { PromptActions } from './PromptActions';
+import { PromptSyntxCta } from '@/components/PromptSyntxCta';
+import { PromptImageViewer } from '@/components/PromptImageViewer';
 import { getImageUrl } from '@/lib/images';
 
 async function fetchPrompt(id: string) {
@@ -120,20 +121,13 @@ export default async function PromptPage({
           )}
           <h1 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4">{title}</h1>
           {previewUrl && (
-            <div className="relative w-full aspect-video rounded-xl overflow-hidden mb-4 max-h-[420px]">
-              <Image
-                src={getImageUrl(previewUrl)}
-                alt={title}
-                fill
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 800px"
-                priority
-              />
-            </div>
+            <PromptImageViewer src={getImageUrl(previewUrl)} alt={title} priority />
           )}
           <pre className="p-4 rounded-xl bg-[#0d0118] border-l-4 border-primary text-[#f3e8ff]/90 whitespace-pre-wrap">
             {promptText}
           </pre>
+
+          <PromptSyntxCta promptText={promptText} />
 
           {/* Пример результата */}
           {(item.result_image_url || item.result_example) && (
@@ -142,15 +136,11 @@ export default async function PromptPage({
                 <span>✨</span> Пример результата
               </h2>
               {item.result_image_url && (
-                <div className="relative w-full aspect-video rounded-lg overflow-hidden mb-3">
-                  <Image
-                    src={item.result_image_url}
-                    alt={`Результат: ${title}`}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 800px"
-                  />
-                </div>
+                <PromptImageViewer
+                  src={item.result_image_url}
+                  alt={`Результат: ${title}`}
+                  className="rounded-lg mb-3"
+                />
               )}
               {item.result_example && (
                 <p className="text-sm text-green-200/80 whitespace-pre-wrap">{item.result_example}</p>

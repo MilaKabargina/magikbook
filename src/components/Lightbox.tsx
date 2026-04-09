@@ -1,0 +1,68 @@
+'use client';
+
+import { AnimatePresence, motion } from 'framer-motion';
+import { X } from 'lucide-react';
+import { useCallback, useEffect } from 'react';
+
+export interface LightboxProps {
+  isOpen: boolean;
+  onClose: () => void;
+  src: string;
+  alt: string;
+  /** e.g. z-[105] when stacking above feed cards but below SyntxModal */
+  overlayClassName?: string;
+}
+
+export function Lightbox({ isOpen, onClose, src, alt, overlayClassName = 'z-[100]' }: LightboxProps) {
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    },
+    [onClose],
+  );
+
+  useEffect(() => {
+    if (!isOpen) return;
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onKeyDown]);
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          className={`fixed inset-0 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md ${overlayClassName}`}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          role="presentation"
+          onClick={onClose}
+        >
+          <motion.button
+            type="button"
+            onClick={onClose}
+            className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 text-[#f3e8ff] hover:bg-white/20 border border-white/20 transition-colors"
+            aria-label="Закрыть"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+          >
+            <X size={24} />
+          </motion.button>
+          <motion.div
+            className="relative max-w-[95vw] max-h-[95vh] flex items-center justify-center"
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary remote URLs in lightbox */}
+            <img src={src} alt={alt} className="max-w-[90vw] max-h-[90vh] w-auto h-auto object-contain rounded-lg" />
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
