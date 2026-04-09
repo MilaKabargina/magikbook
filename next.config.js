@@ -1,6 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   allowedDevOrigins: ["*.preview.same-app.com"],
+  experimental: {
+    // Лимит для Server Actions; при 413 на POST /api/upload смотрите также nginx client_max_body_size
+    serverActions: {
+      bodySizeLimit: '52mb',
+    },
+  },
   typescript: {
     ignoreBuildErrors: true,
   },

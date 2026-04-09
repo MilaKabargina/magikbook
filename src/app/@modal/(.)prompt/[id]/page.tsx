@@ -1,11 +1,13 @@
 import ModalClient from './ModalClient';
 
 async function fetchPrompt(id: string) {
-    const localPort = process.env.PORT || 3002;
-    const baseUrl = `http://127.0.0.1:${localPort}`;
+    const apiBase = process.env.BACKEND_URL || 'http://magikbook-api:8000';
 
     try {
-        const res = await fetch(`${baseUrl}/api/prompts/${id}`, { cache: 'no-store' });
+        const res = await fetch(`${apiBase}/api/prompts/${id}`, {
+            cache: 'no-store',
+            next: { revalidate: 0 },
+        });
         if (res.ok) {
             return await res.json();
         }

@@ -1,5 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
+
+/**
+ * Разобрать тело ответа бэкенда: JSON или HTML-ошибка прокси.
+ */
+function parseBackendErrorBody(text: string): string {
+  const trimmed = text.trimStart();
+  if (trimmed.startsWith('<')) {
+    return 'Бэкенд вернул HTML вместо JSON (проверьте прокси и лимит размера тела запроса).';
+  }
+  try {
+    const j = JSON.parse(text) as { detail?: unknown };
+    if (typeof j.detail === 'string') return j.detail;
+    if (j.detail != null) return JSON.stringify(j.detail);
+  } catch {
+    /* fall through */
+  }
+  return 'Ошибка при сохранении';
+}
+
 /**
  * API route for file upload and content submission
  * Accepts multipart/form-data with file and metadata
@@ -21,7 +41,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await authRes.json();
+    const authCt = (authRes.headers.get('content-type') || '').toLowerCase();
+    if (authCt.includes('application/json')) {
+      await authRes.json();
+    }
 
     // Parse form data
     const formData = await req.formData();
@@ -120,17 +143,29 @@ export async function POST(req: NextRequest) {
       }
     );
 
+    const backendText = await backendRes.text();
+
     if (!backendRes.ok) {
-      const errorData = await backendRes.json().catch(() => ({}));
-      return NextResponse.json(
-        { detail: errorData.detail || 'Ошибка при сохранении' },
-        { status: backendRes.status }
-      );
+      const detail = parseBackendErrorBody(backendText);
+      if (backendText.trimStart().startsWith('<')) {
+        console.error('Upload backend returned HTML:', backendText.slice(0, 500));
+      }
+      return NextResponse.json({ detail }, { status: backendRes.status });
     }
 
-    const result = (await backendRes.json()) as {
-      prompt?: { id?: string };
-    };
+    let result: { prompt?: { id?: string } } = {};
+    const okCt = (backendRes.headers.get('content-type') || '').toLowerCase();
+    if (okCt.includes('application/json') && backendText) {
+      try {
+        result = JSON.parse(backendText) as { prompt?: { id?: string } };
+      } catch {
+        console.error('Upload success body not JSON:', backendText.slice(0, 400));
+        return NextResponse.json(
+          { detail: 'Бэкенд вернул не-JSON при успешной загрузке' },
+          { status: 502 }
+        );
+      }
+    }
 
     return NextResponse.json({
       success: true,
@@ -146,10 +181,3 @@ export async function POST(req: NextRequest) {
     );
   }
 }
-
-// Increase body size limit for file uploads
-export const config = {
-  api: {
-    bodyParser: false,
-  },
-};

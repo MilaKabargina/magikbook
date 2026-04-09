@@ -1,10 +1,14 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Copy, Shuffle, Sparkles } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
-import { getImageUrl } from '@/lib/images';
+import {
+  getFeedPreviewUrl,
+  isFeedBrainPlaceholder,
+  TEXT_PROMPT_FEED_PLACEHOLDER,
+} from '@/lib/images';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -16,6 +20,21 @@ export default function ModalClient({ item }: { item: any }) {
     const [copied, setCopied] = useState(false);
     const [saved, setSaved] = useState(false);
     const [varValues, setVarValues] = useState<Record<string, string>>({});
+
+    const mediaType = item.media_type || 'image';
+    const rawPreview = item.previewUrl ?? item.preview_url;
+    const showImage =
+        mediaType !== 'text' || !!(rawPreview && String(rawPreview).trim());
+
+    const [imgSrc, setImgSrc] = useState(() =>
+        getFeedPreviewUrl(rawPreview, mediaType),
+    );
+
+    useEffect(() => {
+        setImgSrc(getFeedPreviewUrl(rawPreview, mediaType));
+    }, [rawPreview, mediaType]);
+
+    const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
 
     const category = getCategoryBySlug(item.category);
 
@@ -65,17 +84,20 @@ export default function ModalClient({ item }: { item: any }) {
                     ✕
                 </button>
 
-                {/* Image: full frame in modal (avoid aspect-video + object-cover cropping portraits) */}
-                {item.previewUrl || item.preview_url ? (
+                {/* Image: full frame in modal; плейсхолдер при битом URL или image без файла */}
+                {showImage ? (
                     <div className="relative w-full flex justify-center bg-black/40 md:rounded-t-2xl shrink-0 overflow-hidden">
                         <Image
-                            src={getImageUrl(item.previewUrl || item.preview_url)}
+                            src={imgSrc}
                             alt={item.title}
                             width={1200}
                             height={1600}
-                            className="w-full h-auto max-h-[min(52vh,720px)] object-contain"
+                            className={`w-full h-auto max-h-[min(52vh,720px)] ${
+                                useBottomCrop ? 'object-contain object-bottom' : 'object-contain'
+                            }`}
                             sizes="(max-width: 768px) 100vw, 900px"
                             unoptimized
+                            onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
                         />
                     </div>
                 ) : null}

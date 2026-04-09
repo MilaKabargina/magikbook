@@ -3,7 +3,11 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
-import { getImageUrl } from '@/lib/images';
+import {
+  getFeedPreviewUrl,
+  isFeedBrainPlaceholder,
+  TEXT_PROMPT_FEED_PLACEHOLDER,
+} from '@/lib/images';
 import { Crown, Heart, Maximize2, Users } from 'lucide-react';
 import { getSessionToken } from '@/lib/session';
 import { Lightbox } from '@/components/Lightbox';
@@ -15,6 +19,55 @@ interface BattlePrompt {
     prompt_text: string;
     preview_url: string | null;
     category: string;
+}
+
+function BattleFighterImage({
+    previewUrl,
+    title,
+    onOpenLightbox,
+}: {
+    previewUrl: string | null;
+    title: string;
+    onOpenLightbox: (src: string) => void;
+}) {
+    const [imgSrc, setImgSrc] = useState(() => getFeedPreviewUrl(previewUrl, 'image'));
+
+    useEffect(() => {
+        setImgSrc(getFeedPreviewUrl(previewUrl, 'image'));
+    }, [previewUrl]);
+
+    const bottomBrain = isFeedBrainPlaceholder(imgSrc);
+
+    return (
+        <>
+            <div className="relative w-full h-full min-h-[min(40vh,400px)] md:min-h-[min(46vh,500px)]">
+                <Image
+                    src={imgSrc}
+                    alt={title}
+                    fill
+                    unoptimized
+                    onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
+                    className={`transition-transform duration-500 group-hover:scale-[1.02] object-contain ${
+                        bottomBrain ? 'object-bottom' : 'object-center'
+                    }`}
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                />
+            </div>
+            <button
+                type="button"
+                onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    onOpenLightbox(imgSrc);
+                }}
+                className="absolute top-2 right-2 sm:top-3 sm:right-3 z-20 p-2 rounded-lg bg-black/55 text-white border border-white/20 hover:bg-black/75"
+                title="Открыть полностью"
+                aria-label="Открыть изображение полностью"
+            >
+                <Maximize2 size={18} />
+            </button>
+        </>
+    );
 }
 
 interface BattleResults {
@@ -191,6 +244,7 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
     const [countdownPhase, setCountdownPhase] = useState<CountdownPhase>('idle');
     const [countdownTotal, setCountdownTotal] = useState(NEXT_BATTLE_DELAY);
     const [lightboxSide, setLightboxSide] = useState<'left' | 'right' | null>(null);
+    const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
     const [showBattleHints, setShowBattleHints] = useState(true);
     const isVotingRef = useRef(false);
     const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -216,6 +270,8 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                 setBattlePair(data.prompts.slice(0, 2));
                 setBattleVote(null);
                 setBattleResults(null);
+                setLightboxSide(null);
+                setLightboxSrc(null);
             }
         } catch (error) {
             console.error('Failed to fetch battle pair:', error);
@@ -432,28 +488,14 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                     }`}
                 >
                     <div className="relative w-full flex-1 min-h-[min(42vh,440px)] md:min-h-[min(48vh,520px)] flex items-center justify-center p-2 sm:p-3 bg-gradient-to-b from-black/55 via-[#080512] to-[#0d0118] border-b border-white/[0.06] md:border-b-0">
-                        <div className="relative w-full h-full min-h-[min(40vh,400px)] md:min-h-[min(46vh,500px)]">
-                            <Image
-                                src={getImageUrl(prompt.preview_url)}
-                                alt={prompt.title}
-                                fill
-                                className="object-contain object-center transition-transform duration-500 group-hover:scale-[1.02]"
-                                sizes="(max-width: 768px) 100vw, 50vw"
-                            />
-                        </div>
-                        <button
-                            type="button"
-                            onClick={(e) => {
-                                e.preventDefault();
-                                e.stopPropagation();
+                        <BattleFighterImage
+                            previewUrl={prompt.preview_url}
+                            title={prompt.title}
+                            onOpenLightbox={(src) => {
                                 setLightboxSide(side);
+                                setLightboxSrc(src);
                             }}
-                            className="absolute top-2 right-2 sm:top-3 sm:right-3 z-20 p-2 rounded-lg bg-black/55 text-white border border-white/20 hover:bg-black/75"
-                            title="Открыть полностью"
-                            aria-label="Открыть изображение полностью"
-                        >
-                            <Maximize2 size={18} />
-                        </button>
+                        />
 
                         {isVoted && (
                             <div className="absolute bottom-0 left-0 right-0 z-[15] pointer-events-none flex flex-col items-center justify-end pb-3 pt-10 bg-gradient-to-t from-black/95 via-black/50 to-transparent">
@@ -640,15 +682,14 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                 )}
             </AnimatePresence>
 
-            {lightboxSide && battlePair.length >= 2 && (
+            {lightboxSide && battlePair.length >= 2 && lightboxSrc && (
                 <Lightbox
                     isOpen
-                    onClose={() => setLightboxSide(null)}
-                    src={getImageUrl(
-                        lightboxSide === 'left'
-                            ? battlePair[0].preview_url
-                            : battlePair[1].preview_url,
-                    )}
+                    onClose={() => {
+                        setLightboxSide(null);
+                        setLightboxSrc(null);
+                    }}
+                    src={lightboxSrc}
                     alt={
                         lightboxSide === 'left' ? battlePair[0].title : battlePair[1].title
                     }

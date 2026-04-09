@@ -8,6 +8,54 @@ import { getCategoriesByType } from '@/lib/categories';
 import { Sparkles, Image, Type, Video, Check, X, Upload } from 'lucide-react';
 import ImageNext from 'next/image';
 
+/** Разбор ответа upload: не падаем на HTML от прокси/nginx. */
+async function parseUploadResponse(response: Response): Promise<{
+  ok: boolean;
+  status: number;
+  data?: { detail?: string; id?: string; success?: boolean; message?: string };
+  nonJsonHint?: string;
+}> {
+  const status = response.status;
+  const text = await response.text();
+  if (status === 413) {
+    return {
+      ok: false,
+      status,
+      nonJsonHint:
+        'Файл больше лимита nginx (раньше было ~1MB). Лимит на сервере поднят до 50MB — обновите страницу и попробуйте снова; если ошибка осталась, уменьшите картинку.',
+    };
+  }
+  const ct = (response.headers.get('content-type') || '').toLowerCase();
+  if (ct.includes('application/json')) {
+    try {
+      const data = JSON.parse(text) as {
+        detail?: string;
+        id?: string;
+        success?: boolean;
+        message?: string;
+      };
+      return { ok: response.ok, status, data };
+    } catch {
+      return {
+        ok: false,
+        status,
+        nonJsonHint: text.trimStart().startsWith('<')
+          ? 'Сервер вернул страницу ошибки вместо JSON. Проверьте прокси и лимит размера файла (nginx 413).'
+          : 'Ответ не удалось разобрать как JSON.',
+      };
+    }
+  }
+  return {
+    ok: false,
+    status,
+    nonJsonHint: text.trimStart().startsWith('<')
+      ? status >= 502
+        ? 'Шлюз вернул HTML (502/504): Next.js недоступен или таймаут. Повторите позже.'
+        : 'Сервер вернул HTML вместо JSON (часто лимит размера тела у nginx до 1MB на фото — на сервере выставлено 50MB).'
+      : `Неожиданный ответ (${status}).`,
+  };
+}
+
 const AI_MODELS = [
   { id: 'midjourney', name: 'Midjourney', icon: '🎨' },
   { id: 'dalle', name: 'DALL-E', icon: '🖼️' },
@@ -157,8 +205,13 @@ export default function SubmitPage() {
         body: formData,
       });
 
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.detail || 'Ошибка публикации');
+      const parsed = await parseUploadResponse(response);
+      if (parsed.nonJsonHint) {
+        throw new Error(parsed.nonJsonHint);
+      }
+      if (!parsed.ok) {
+        throw new Error(parsed.data?.detail || 'Ошибка публикации');
+      }
 
       setStatus('Материал отправлен на модерацию! После проверки он появится в ленте.');
       setTitle('');

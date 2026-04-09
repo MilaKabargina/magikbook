@@ -125,7 +125,33 @@ export default function ModerationPage() {
         method: 'POST',
         credentials: 'include',
       });
-      if (!res.ok) throw new Error('Failed to approve');
+      const data = (await res.json().catch(() => null)) as {
+        detail?: string;
+        errors?: string[] | null;
+        publishing_results?: { vk?: unknown; telegram?: unknown };
+        prompt?: { preview_url?: string | null; vk_post_url?: string | null };
+        message?: string;
+      } | null;
+      if (!res.ok) {
+        alert(data?.detail || 'Ошибка при одобрении');
+        return;
+      }
+      const lines: string[] = [data?.message || 'Одобрено.'];
+      if (data?.errors?.length) {
+        lines.push('', 'Внимание (публикация):', ...data.errors);
+      }
+      if (data?.publishing_results) {
+        const pr = data.publishing_results;
+        lines.push(
+          '',
+          `VK: ${pr.vk ? 'успех' : 'нет / пропущено'}`,
+          `Telegram: ${pr.telegram ? 'успех' : 'нет / пропущено'}`,
+        );
+      }
+      if (data?.prompt?.preview_url) {
+        lines.push('', `preview_url: ${data.prompt.preview_url}`);
+      }
+      alert(lines.join('\n'));
       await fetchItems();
     } catch {
       alert('Ошибка при одобрении');

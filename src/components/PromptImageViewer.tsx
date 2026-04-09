@@ -1,20 +1,53 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Lightbox } from '@/components/Lightbox';
+import {
+  getFeedPreviewUrl,
+  getImageUrl,
+  isFeedBrainPlaceholder,
+  TEXT_PROMPT_FEED_PLACEHOLDER,
+} from '@/lib/images';
 
 export interface PromptImageViewerProps {
-  src: string;
   alt: string;
   priority?: boolean;
   /** Extra classes on the outer wrapper (default `mb-4` if omitted). */
   className?: string;
+  /** Сырой preview_url из API + тип медиа (плейсхолдер и onError как в ленте). */
+  previewUrl?: string | null;
+  mediaType?: string;
+  /** Прямой URL (например result_image_url), через getImageUrl + fallback при ошибке. */
+  directSrc?: string | null;
 }
 
-export function PromptImageViewer({ src, alt, priority = false, className }: PromptImageViewerProps) {
+export function PromptImageViewer({
+  alt,
+  priority = false,
+  className,
+  previewUrl,
+  mediaType = 'image',
+  directSrc,
+}: PromptImageViewerProps) {
   const marginClass = className ?? 'mb-4';
   const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  const [imgSrc, setImgSrc] = useState(() =>
+    directSrc != null && String(directSrc).trim() !== ''
+      ? getImageUrl(directSrc)
+      : getFeedPreviewUrl(previewUrl, mediaType),
+  );
+
+  useEffect(() => {
+    const next =
+      directSrc != null && String(directSrc).trim() !== ''
+        ? getImageUrl(directSrc)
+        : getFeedPreviewUrl(previewUrl, mediaType);
+    setImgSrc(next);
+  }, [directSrc, previewUrl, mediaType]);
+
+  const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
 
   return (
     <>
@@ -32,14 +65,17 @@ export function PromptImageViewer({ src, alt, priority = false, className }: Pro
         aria-label="Открыть изображение полностью"
       >
         <Image
-          src={src}
+          src={imgSrc}
           alt={alt}
           width={800}
           height={1200}
-          className="w-full h-auto object-contain rounded-xl transition-transform duration-300 group-hover:scale-[1.01]"
+          className={`w-full h-auto rounded-xl transition-transform duration-300 group-hover:scale-[1.01] ${
+            useBottomCrop ? 'object-contain object-bottom' : 'object-contain'
+          }`}
           sizes="(max-width: 768px) 100vw, 800px"
           priority={priority}
           unoptimized
+          onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
         />
         <div
           className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center rounded-xl pointer-events-none"
@@ -52,7 +88,7 @@ export function PromptImageViewer({ src, alt, priority = false, className }: Pro
           </span>
         </div>
       </div>
-      <Lightbox isOpen={lightboxOpen} onClose={() => setLightboxOpen(false)} src={src} alt={alt} />
+      <Lightbox isOpen={lightboxOpen} onClose={() => setLightboxOpen(false)} src={imgSrc} alt={alt} />
     </>
   );
 }

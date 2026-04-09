@@ -2,12 +2,10 @@ import Link from 'next/link';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { getCategoryBySlug } from '@/lib/categories';
-import { headers } from 'next/headers';
 import { Metadata } from 'next';
 import { PromptActions } from './PromptActions';
 import { PromptSyntxCta } from '@/components/PromptSyntxCta';
 import { PromptImageViewer } from '@/components/PromptImageViewer';
-import { getImageUrl } from '@/lib/images';
 
 async function fetchPrompt(id: string) {
   const apiBase = process.env.BACKEND_URL || 'http://magikbook-api:8000';
@@ -106,6 +104,9 @@ export default async function PromptPage({
   const title = item.title;
   const promptText = item.prompt_text || item.promptText;
   const previewUrl = item.preview_url || item.previewUrl;
+  const mediaType = item.media_type || 'image';
+  const showMainImage =
+    mediaType !== 'text' || !!(previewUrl && String(previewUrl).trim());
 
   return (
     <div className="min-h-screen bg-[#0d0118] flex flex-col">
@@ -120,8 +121,8 @@ export default async function PromptPage({
             </div>
           )}
           <h1 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4">{title}</h1>
-          {previewUrl && (
-            <PromptImageViewer src={getImageUrl(previewUrl)} alt={title} priority />
+          {showMainImage && (
+            <PromptImageViewer previewUrl={previewUrl} mediaType={mediaType} alt={title} priority />
           )}
           <pre className="p-4 rounded-xl bg-[#0d0118] border-l-4 border-primary text-[#f3e8ff]/90 whitespace-pre-wrap">
             {promptText}
@@ -137,7 +138,7 @@ export default async function PromptPage({
               </h2>
               {item.result_image_url && (
                 <PromptImageViewer
-                  src={item.result_image_url}
+                  directSrc={item.result_image_url}
                   alt={`Результат: ${title}`}
                   className="rounded-lg mb-3"
                 />
