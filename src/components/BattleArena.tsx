@@ -327,7 +327,11 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                     'X-Session-Token': sessionToken,
                 },
                 credentials: 'include',
-                body: JSON.stringify({ winner_id: winnerId, loser_id: loserId }),
+                body: JSON.stringify({
+                    winner_id: winnerId,
+                    loser_id: loserId,
+                    session_token: sessionToken,
+                }),
             });
 
             if (voteRes.ok) {
