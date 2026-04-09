@@ -5,25 +5,55 @@ import { SyntxModal } from '@/components/SyntxModal';
 
 export interface PromptSyntxCtaProps {
   promptText?: string;
+  /** `hero` — крупная яркая CTA для ключевых блоков (my-prompt, битва). */
+  variant?: 'inline' | 'hero';
+  className?: string;
 }
 
-export function PromptSyntxCta({ promptText }: PromptSyntxCtaProps) {
+export function PromptSyntxCta({
+  promptText,
+  variant = 'inline',
+  className = '',
+}: PromptSyntxCtaProps) {
   const [showSyntxModal, setShowSyntxModal] = useState(false);
+
+  const isHero = variant === 'hero';
 
   return (
     <>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className={`${isHero ? 'mt-0 flex flex-col sm:flex-row sm:items-center sm:justify-center' : 'mt-4 flex flex-wrap gap-2'} ${className}`}>
         <button
           type="button"
           onClick={() => setShowSyntxModal(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-full
+          className={
+            isHero
+              ? `group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 rounded-2xl
+                 font-black text-base sm:text-lg uppercase tracking-wide
+                 bg-gradient-to-r from-[#b87333]/40 via-[#a16207]/30 to-primary/40
+                 border-2 border-amber-400/70 hover:border-amber-300
+                 text-amber-100 hover:text-white
+                 shadow-[0_0_28px_rgba(234,179,8,0.35),inset_0_1px_0_rgba(255,255,255,0.15)]
+                 hover:shadow-[0_0_40px_rgba(251,191,36,0.55)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]`
+              : `flex items-center gap-1.5 px-3 py-1.5 rounded-full
              bg-gradient-to-r from-[#b87333]/20 to-primary/20
              border border-[#b87333]/40 hover:border-[#b87333]/70
              text-[#b87333] hover:text-[#b87333]/90
-             text-xs font-bold transition-all hover:scale-105"
+             text-xs font-bold transition-all hover:scale-105`
+          }
         >
-          <span>✨</span>
-          <span>СОЗДАТЬ СВОЮ</span>
+          {isHero ? (
+            <>
+              <span className="text-2xl drop-shadow-md" aria-hidden>
+                ✨
+              </span>
+              <span className="drop-shadow-[0_0_14px_rgba(251,191,36,0.75)]">СОЗДАТЬ СВОЮ</span>
+            </>
+          ) : (
+            <>
+              <span>✨</span>
+              <span>СОЗДАТЬ СВОЮ</span>
+            </>
+          )}
         </button>
       </div>
       <SyntxModal

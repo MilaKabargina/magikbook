@@ -10,6 +10,7 @@ import { Sparkles, Copy, Loader2, X, Star, Check } from 'lucide-react';
 import { getToken, setToken } from '@/lib/auth';
 import { getSessionToken } from '@/lib/session';
 import { TelegramLoginWidget, type TelegramUser } from '@/components/TelegramLoginWidget';
+import { PromptSyntxCta } from '@/components/PromptSyntxCta';
 
 import { getCategoryBySlug } from '@/lib/categories';
 
@@ -363,6 +364,18 @@ function MyPromptPageInner() {
                 </motion.button>
               </div>
             </div>
+          </div>
+
+          <div className="bg-gradient-to-br from-[#1a0533]/95 to-[#0d0118]/90 border-2 border-[#b87333]/45 rounded-2xl p-6 mb-8 shadow-[0_0_32px_-8px_rgba(184,115,51,0.35)]">
+            <p className="text-sm sm:text-base text-[#f3e8ff]/85 mb-4 leading-relaxed">
+              Сгенерировать изображение по идее — через партнёра SYNTX (не тратит токены MagikBook на картинки).
+            </p>
+            <PromptSyntxCta
+              variant="hero"
+              promptText={
+                generatedPrompt.trim() || topic.trim() || undefined
+              }
+            />
           </div>
 
           {generatedPrompt && (

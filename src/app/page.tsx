@@ -106,13 +106,18 @@ export default async function HomePage() {
       />
 
       {/* BATTLE */}
-      <section id="categories" className="py-12 md:py-16 bg-gradient-to-b from-[#0d0118] to-[#1a0533]/30">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-cinzel font-bold text-[#f3e8ff] mb-2">
+      <section
+        id="categories"
+        className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-b from-[#0d0118] via-[#160828] to-[#1a0533]/50"
+      >
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_60%_at_50%_0%,rgba(139,92,246,0.22),transparent_55%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_80%_80%,rgba(184,115,51,0.12),transparent)]" />
+        <div className="container mx-auto px-4 relative z-[1]">
+          <div className="text-center mb-8 md:mb-10">
+            <h2 className="text-2xl md:text-4xl font-cinzel font-bold text-[#f3e8ff] mb-2 drop-shadow-[0_0_24px_rgba(167,139,246,0.35)]">
               Битва визуализаций
             </h2>
-            <p className="text-muted-foreground">Какая генерация эпичнее?</p>
+            <p className="text-[#f3e8ff]/65 text-sm md:text-base">Какая генерация эпичнее?</p>
           </div>
 
           <BattleArena initialPair={battlePair} />

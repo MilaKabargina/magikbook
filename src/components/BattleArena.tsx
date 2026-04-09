@@ -4,8 +4,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import { getImageUrl } from '@/lib/images';
-import { Heart, Trophy, Users } from 'lucide-react';
+import { Crown, Heart, Maximize2, Users } from 'lucide-react';
 import { getSessionToken } from '@/lib/session';
+import { Lightbox } from '@/components/Lightbox';
+import { PromptSyntxCta } from '@/components/PromptSyntxCta';
 
 interface BattlePrompt {
     id: string;
@@ -16,9 +18,35 @@ interface BattlePrompt {
 }
 
 interface BattleResults {
+    /** Проценты и счётчики уже привязаны к левой/правой карточке на экране. */
     left_pct: number;
     right_pct: number;
     total_votes: number;
+    left_participations: number;
+    right_participations: number;
+}
+
+interface VoteApiPayload {
+    left_pct?: number;
+    right_pct?: number;
+    total_votes?: number;
+    winner?: { id?: string; votes?: number; new_elo?: number };
+    loser?: { id?: string; votes?: number; new_elo?: number };
+    detail?: string;
+}
+
+function mapVoteApiToBattleResults(data: VoteApiPayload, votedSide: 'left' | 'right'): BattleResults | null {
+    if (data.left_pct === undefined || data.right_pct === undefined) return null;
+    const pickedLeft = votedSide === 'left';
+    const wv = typeof data.winner?.votes === 'number' ? data.winner.votes : 0;
+    const lv = typeof data.loser?.votes === 'number' ? data.loser.votes : 0;
+    return {
+        left_pct: pickedLeft ? data.left_pct : data.right_pct,
+        right_pct: pickedLeft ? data.right_pct : data.left_pct,
+        total_votes: data.total_votes ?? 0,
+        left_participations: pickedLeft ? wv : lv,
+        right_participations: pickedLeft ? lv : wv,
+    };
 }
 
 interface BattleArenaProps {
@@ -26,19 +54,130 @@ interface BattleArenaProps {
 }
 
 const NEXT_BATTLE_DELAY = 30;
+const IDLE_PAIR_REFRESH_MS = 30_000;
 const RING_R = 28;
 const RING_C = 2 * Math.PI * RING_R;
 const BATTLE_HINT_LS_KEY = 'magikbook_battle_tap_hint_dismissed';
 
-function VsBadge() {
+type CountdownPhase = 'idle' | 'next_pair' | 'rate_limit';
+
+/** VS или вертикальные шкалы результатов между бойцами. */
+function ArenaBetweenFighters({
+    showResults,
+    results,
+    battleVote,
+}: {
+    showResults: boolean;
+    results: BattleResults | null;
+    battleVote: 'left' | 'right' | null;
+}) {
+    if (showResults && results && battleVote) {
+        return (
+            <>
+                <div className="flex md:hidden flex-col gap-3 py-4 px-4 shrink-0 bg-gradient-to-b from-[#12081f] to-[#050208] border-y border-amber-500/15">
+                    <div className="flex justify-center gap-6">
+                        {(['left', 'right'] as const).map((side) => {
+                            const isLeft = side === 'left';
+                            const pct = isLeft ? results.left_pct : results.right_pct;
+                            const part = isLeft ? results.left_participations : results.right_participations;
+                            const won = battleVote === side;
+                            return (
+                                <div key={side} className="flex flex-col items-center gap-2 w-[42%]">
+                                    <div className="flex items-center gap-1 min-h-[18px]">
+                                        {won ? <Crown size={16} className="text-amber-400 shrink-0" /> : null}
+                                        <span
+                                            className={`text-[10px] text-center leading-tight ${won ? 'text-amber-200/90' : 'text-[#f3e8ff]/45'}`}
+                                        >
+                                            {part} в битвах
+                                        </span>
+                                    </div>
+                                    <div className="w-full h-2.5 rounded-full bg-[#1a0533] overflow-hidden border border-white/10">
+                                        <motion.div
+                                            initial={{ width: 0 }}
+                                            animate={{ width: `${pct}%` }}
+                                            transition={{ duration: 0.85, ease: 'easeOut' }}
+                                            className={`h-full rounded-full ${
+                                                won
+                                                    ? 'bg-gradient-to-r from-amber-600 via-yellow-400 to-amber-500 shadow-[0_0_12px_rgba(251,191,36,0.45)]'
+                                                    : 'bg-gradient-to-r from-primary to-purple-500 opacity-70'
+                                            }`}
+                                        />
+                                    </div>
+                                    <span
+                                        className={`text-sm font-black font-cinzel tabular-nums ${won ? 'text-amber-400' : 'text-[#f3e8ff]/55'}`}
+                                    >
+                                        {pct}%
+                                    </span>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+                <div className="hidden md:flex w-16 lg:w-20 shrink-0 items-stretch justify-center gap-2 px-2 py-6 bg-gradient-to-b from-[#12081f]/95 to-[#050208] border-x border-amber-500/20">
+                    {(['left', 'right'] as const).map((side) => {
+                        const isLeft = side === 'left';
+                        const pct = isLeft ? results.left_pct : results.right_pct;
+                        const part = isLeft ? results.left_participations : results.right_participations;
+                        const won = battleVote === side;
+                        return (
+                            <div
+                                key={side}
+                                className="flex flex-col items-center gap-2 flex-1 max-w-[3rem] min-h-[min(42vh,400px)]"
+                            >
+                                <span
+                                    className={`text-[9px] text-center leading-tight px-0.5 ${won ? 'text-amber-200/85' : 'text-[#f3e8ff]/40'}`}
+                                >
+                                    {part}
+                                    <br />
+                                    <span className="opacity-70">битв</span>
+                                </span>
+                                {won ? <Crown size={18} className="text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]" /> : <span className="h-[18px]" />}
+                                <div className="flex-1 w-full flex items-end justify-center min-h-[100px] max-h-[min(32vh,280px)]">
+                                    <div className="w-3 sm:w-3.5 h-full max-h-[min(32vh,280px)] rounded-full bg-[#1a0533] border border-white/10 overflow-hidden flex flex-col justify-end">
+                                        <motion.div
+                                            initial={{ height: 0 }}
+                                            animate={{ height: `${pct}%` }}
+                                            transition={{ duration: 0.85, ease: 'easeOut' }}
+                                            className={`w-full rounded-full min-h-[8px] ${
+                                                won
+                                                    ? 'bg-gradient-to-t from-amber-600 via-yellow-400 to-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.55)]'
+                                                    : 'bg-gradient-to-t from-primary/90 to-purple-400/80 opacity-75'
+                                            }`}
+                                        />
+                                    </div>
+                                </div>
+                                <span
+                                    className={`text-xs font-black font-cinzel tabular-nums ${won ? 'text-amber-400' : 'text-[#f3e8ff]/55'}`}
+                                >
+                                    {pct}%
+                                </span>
+                            </div>
+                        );
+                    })}
+                </div>
+            </>
+        );
+    }
+
     return (
-        <div
-            className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-[#b87333]
-                flex items-center justify-center text-white font-black text-sm
-                shadow-lg shadow-primary/40 border-2 border-white/20"
-        >
-            VS
-        </div>
+        <>
+            <div className="flex md:hidden items-center justify-center py-3 px-4 relative shrink-0" aria-hidden>
+                <div className="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+                <div className="relative z-10 px-6 py-1.5 rounded-full bg-[#0d0118] border border-primary/40 text-xs font-black tracking-[0.35em] text-[#f3e8ff] shadow-md shadow-primary/15">
+                    VS
+                </div>
+            </div>
+            <div
+                className="hidden md:flex w-12 lg:w-14 shrink-0 flex-col items-center justify-center relative bg-[#050208]/80 border-x border-white/[0.06]"
+                aria-hidden
+            >
+                <div className="absolute inset-y-6 left-1/2 -translate-x-1/2 w-[3px] rounded-full bg-gradient-to-b from-transparent via-primary/80 to-transparent shadow-[0_0_12px_rgba(167,139,246,0.5)]" />
+                <div className="relative z-10 flex flex-col items-center gap-0.5 py-4 px-2 rounded-xl bg-[#0d0118]/95 border border-primary/35 shadow-lg shadow-primary/20">
+                    <span className="font-black text-[11px] leading-none text-[#f3e8ff] tracking-[0.2em]">V</span>
+                    <span className="font-black text-[11px] leading-none text-[#b87333] tracking-[0.2em]">S</span>
+                </div>
+            </div>
+        </>
     );
 }
 
@@ -49,6 +188,9 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
     const [toastMessage, setToastMessage] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [countdown, setCountdown] = useState<number | null>(null);
+    const [countdownPhase, setCountdownPhase] = useState<CountdownPhase>('idle');
+    const [countdownTotal, setCountdownTotal] = useState(NEXT_BATTLE_DELAY);
+    const [lightboxSide, setLightboxSide] = useState<'left' | 'right' | null>(null);
     const [showBattleHints, setShowBattleHints] = useState(true);
     const isVotingRef = useRef(false);
     const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -89,8 +231,10 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
         }
     }, []);
 
-    const startCountdown = useCallback(() => {
+    const startNextPairCountdown = useCallback(() => {
         clearCountdownInterval();
+        setCountdownPhase('next_pair');
+        setCountdownTotal(NEXT_BATTLE_DELAY);
         setCountdown(NEXT_BATTLE_DELAY);
         let remaining = NEXT_BATTLE_DELAY;
         intervalRef.current = setInterval(() => {
@@ -99,6 +243,7 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
             if (remaining <= 0) {
                 clearCountdownInterval();
                 setCountdown(null);
+                setCountdownPhase('idle');
                 setToastMessage('');
                 fetchNewPair();
                 isVotingRef.current = false;
@@ -106,13 +251,39 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
         }, 1000);
     }, [clearCountdownInterval, fetchNewPair]);
 
+    const startRateLimitCountdown = useCallback(
+        (seconds: number) => {
+            clearCountdownInterval();
+            isVotingRef.current = false;
+            const total = Math.max(1, Math.min(120, seconds));
+            setCountdownPhase('rate_limit');
+            setCountdownTotal(total);
+            setCountdown(total);
+            let remaining = total;
+            intervalRef.current = setInterval(() => {
+                remaining -= 1;
+                setCountdown(remaining);
+                if (remaining <= 0) {
+                    clearCountdownInterval();
+                    setCountdown(null);
+                    setCountdownPhase('idle');
+                    setToastMessage('');
+                    isVotingRef.current = false;
+                }
+            }, 1000);
+        },
+        [clearCountdownInterval],
+    );
+
     const handleSkipCountdown = useCallback(() => {
+        if (countdownPhase !== 'next_pair') return;
         clearCountdownInterval();
         setCountdown(null);
+        setCountdownPhase('idle');
         setToastMessage('');
         fetchNewPair();
         isVotingRef.current = false;
-    }, [clearCountdownInterval, fetchNewPair]);
+    }, [clearCountdownInterval, countdownPhase, fetchNewPair]);
 
     useEffect(() => {
         return () => {
@@ -127,6 +298,17 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
             fetchNewPair();
         }
     }, [battlePair.length, fetchNewPair]);
+
+    useEffect(() => {
+        const id = window.setInterval(() => {
+            if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+            if (countdown !== null) return;
+            if (battleVote) return;
+            if (isLoading) return;
+            void fetchNewPair();
+        }, IDLE_PAIR_REFRESH_MS);
+        return () => clearInterval(id);
+    }, [countdown, battleVote, isLoading, fetchNewPair]);
 
     const handleBattleVote = useCallback(async (side: 'left' | 'right') => {
         if (isVotingRef.current || battleVote || battlePair.length < 2 || isLoading) return;
@@ -158,14 +340,9 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                 }
                 setShowBattleHints(false);
 
-                if (voteData.left_pct !== undefined && voteData.right_pct !== undefined) {
-                    setBattleResults({
-                        left_pct: voteData.left_pct,
-                        right_pct: voteData.right_pct,
-                        total_votes: voteData.total_votes || 0,
-                    });
-                }
-                startCountdown();
+                const mapped = mapVoteApiToBattleResults(voteData as VoteApiPayload, side);
+                if (mapped) setBattleResults(mapped);
+                startNextPairCountdown();
             } else if (voteRes.status === 409) {
                 setToastMessage('Вы уже голосовали в этой битве! ⚠️');
                 try {
@@ -175,14 +352,15 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                 }
                 setShowBattleHints(false);
                 const voteData = await voteRes.json().catch(() => ({}));
-                if (voteData.left_pct !== undefined) {
-                    setBattleResults({
-                        left_pct: voteData.left_pct,
-                        right_pct: voteData.right_pct,
-                        total_votes: voteData.total_votes || 0,
-                    });
-                }
-                startCountdown();
+                const mapped409 = mapVoteApiToBattleResults(voteData as VoteApiPayload, side);
+                if (mapped409) setBattleResults(mapped409);
+                startNextPairCountdown();
+            } else if (voteRes.status === 429) {
+                const ra = voteRes.headers.get('Retry-After');
+                const sec = ra ? parseInt(ra, 10) : NEXT_BATTLE_DELAY;
+                setBattleVote(null);
+                setToastMessage('Слишком часто — подождите перед следующим голосом.');
+                startRateLimitCountdown(Number.isFinite(sec) ? sec : NEXT_BATTLE_DELAY);
             } else if (voteRes.status === 401) {
                 setToastMessage('Требуется авторизация! 🔒');
                 setTimeout(() => {
@@ -191,12 +369,17 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                     isVotingRef.current = false;
                 }, 3000);
             } else {
-                setToastMessage('Не удалось отправить голос 😢');
+                const errBody = await voteRes.json().catch(() => ({}));
+                const detail =
+                    typeof (errBody as { detail?: unknown }).detail === 'string'
+                        ? (errBody as { detail: string }).detail
+                        : 'Не удалось отправить голос 😢';
+                setToastMessage(detail);
                 setTimeout(() => {
                     setToastMessage('');
                     setBattleVote(null);
                     isVotingRef.current = false;
-                }, 3000);
+                }, 4000);
             }
         } catch (error) {
             console.error('Failed to save vote:', error);
@@ -207,24 +390,121 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                 isVotingRef.current = false;
             }, 2000);
         }
-    }, [battlePair, battleVote, isLoading, startCountdown]);
+    }, [battlePair, battleVote, isLoading, startNextPairCountdown, startRateLimitCountdown]);
 
     if (battlePair.length < 2 || isLoading) {
         return (
-            <div className="max-w-4xl mx-auto">
-                <div className="grid md:grid-cols-2 gap-4 mb-6">
-                    {[1, 2].map(i => (
-                        <div key={i} className="relative rounded-2xl overflow-hidden animate-pulse">
-                            <div className="aspect-square bg-gradient-to-br from-[#2d0a52]/40 to-[#1a0533]/40" />
-                        </div>
-                    ))}
+            <div className="max-w-6xl mx-auto px-1 sm:px-0">
+                <div className="rounded-2xl border border-primary/20 bg-gradient-to-b from-[#1a0a2e]/30 to-[#080410] overflow-hidden flex flex-col md:flex-row animate-pulse">
+                    <div className="flex-1 min-h-[min(48vh,480px)] bg-gradient-to-br from-[#2d0a52]/30 to-[#0d0118]/60" />
+                    <div className="hidden md:block w-12 shrink-0 bg-[#050208]/60 border-x border-white/5" />
+                    <div className="flex-1 min-h-[min(48vh,480px)] bg-gradient-to-br from-[#2d0a52]/30 to-[#0d0118]/60" />
                 </div>
             </div>
         );
     }
 
+    const renderFighter = (index: 0 | 1) => {
+        const prompt = battlePair[index];
+        const side = index === 0 ? 'left' : 'right';
+        const isVoted = battleVote === side;
+        const isOtherVoted = battleVote && battleVote !== side;
+        const hasVoted = !!battleVote;
+        const showRating = hasVoted && battleResults;
+
+        return (
+            <div key={prompt.id} className="flex flex-col flex-1 min-w-0">
+                <motion.div
+                    initial={{ opacity: 0, x: index === 0 ? -24 : 24 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    onClick={() => !hasVoted && handleBattleVote(side)}
+                    className={`relative flex-1 min-h-0 flex flex-col cursor-pointer group transition-all ${
+                        isVoted
+                            ? 'ring-2 md:ring-inset ring-primary shadow-[inset_0_0_0_2px_rgba(167,139,250,0.5)]'
+                            : isOtherVoted
+                              ? 'opacity-45 grayscale'
+                              : 'hover:ring-1 md:hover:ring-inset hover:ring-primary/40'
+                    }`}
+                >
+                    <div className="relative w-full flex-1 min-h-[min(42vh,440px)] md:min-h-[min(48vh,520px)] flex items-center justify-center p-2 sm:p-3 bg-gradient-to-b from-black/55 via-[#080512] to-[#0d0118] border-b border-white/[0.06] md:border-b-0">
+                        <div className="relative w-full h-full min-h-[min(40vh,400px)] md:min-h-[min(46vh,500px)]">
+                            <Image
+                                src={getImageUrl(prompt.preview_url)}
+                                alt={prompt.title}
+                                fill
+                                className="object-contain object-center transition-transform duration-500 group-hover:scale-[1.02]"
+                                sizes="(max-width: 768px) 100vw, 50vw"
+                            />
+                        </div>
+                        <button
+                            type="button"
+                            onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setLightboxSide(side);
+                            }}
+                            className="absolute top-2 right-2 sm:top-3 sm:right-3 z-20 p-2 rounded-lg bg-black/55 text-white border border-white/20 hover:bg-black/75"
+                            title="Открыть полностью"
+                            aria-label="Открыть изображение полностью"
+                        >
+                            <Maximize2 size={18} />
+                        </button>
+
+                        {isVoted && (
+                            <div className="absolute bottom-0 left-0 right-0 z-[15] pointer-events-none flex flex-col items-center justify-end pb-3 pt-10 bg-gradient-to-t from-black/95 via-black/50 to-transparent">
+                                <motion.div
+                                    initial={{ opacity: 0, y: 12 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    className="flex items-center gap-2"
+                                >
+                                    <Crown className="w-5 h-5 text-amber-400 drop-shadow-[0_0_10px_rgba(251,191,36,0.7)]" />
+                                    <span className="font-cinzel font-black text-lg sm:text-xl tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-100 to-amber-400 drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]">
+                                        ПОБЕДИТЕЛЬ!
+                                    </span>
+                                </motion.div>
+                            </div>
+                        )}
+
+                        {!hasVoted && (
+                            <motion.div
+                                initial={{ scale: 0 }}
+                                whileHover={{ scale: 1.1 }}
+                                className="absolute bottom-2 right-2 sm:bottom-3 sm:right-12 z-10 w-11 h-11 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity border border-white/10"
+                            >
+                                <Heart size={22} className="text-white" />
+                            </motion.div>
+                        )}
+
+                        {showRating && (
+                            <motion.div
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                className={`absolute z-10 px-3 py-1.5 rounded-full font-bold text-sm shadow-lg ${
+                                    isVoted
+                                        ? 'bottom-2 left-2 sm:bottom-3 sm:left-3 bg-gradient-to-r from-primary to-purple-600 text-white'
+                                        : 'top-2 left-2 sm:top-3 sm:left-3 bg-white/90 text-[#1a0533]'
+                                }`}
+                            >
+                                {side === 'left' ? battleResults!.left_pct : battleResults!.right_pct}%
+                            </motion.div>
+                        )}
+                    </div>
+                    <p className="px-3 py-2 text-center text-[11px] sm:text-xs text-[#f3e8ff]/45 line-clamp-2 bg-[#0a0512]/90 border-t border-white/5 md:rounded-none">
+                        {prompt.title}
+                    </p>
+                </motion.div>
+                {!battleVote && showBattleHints && (
+                    <p className="md:hidden text-center text-[11px] text-[#f3e8ff]/45 mt-1.5 mb-0.5 px-2">
+                        Нажми на картинку, чтобы выбрать
+                    </p>
+                )}
+            </div>
+        );
+    };
+
     return (
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-6xl mx-auto px-1 sm:px-0">
             {battleResults && (
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
@@ -236,116 +516,35 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                 </motion.div>
             )}
 
-            <div className="relative mb-6">
-                <div className="flex flex-col md:grid md:grid-cols-2 md:gap-4 gap-0">
-                    {battlePair.map((prompt, index) => {
-                        const side = index === 0 ? 'left' : 'right';
-                        const isVoted = battleVote === side;
-                        const isOtherVoted = battleVote && battleVote !== side;
-                        const hasVoted = !!battleVote;
-                        const showRating = hasVoted && battleResults;
-
-                        const card = (
-                            <motion.div
-                                key={prompt.id}
-                                initial={{ opacity: 0, x: index === 0 ? -20 : 20 }}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true }}
-                                onClick={() => !hasVoted && handleBattleVote(side)}
-                                className={`relative w-full rounded-2xl overflow-hidden cursor-pointer group transition-all ${
-                                    isVoted
-                                        ? 'ring-4 ring-primary shadow-xl shadow-primary/30'
-                                        : isOtherVoted
-                                        ? 'opacity-40 grayscale'
-                                        : 'hover:ring-2 hover:ring-primary/50 hover:shadow-lg'
-                                }`}
-                            >
-                                <div className="relative aspect-square w-full">
-                                    <Image
-                                        src={getImageUrl(prompt.preview_url)}
-                                        alt={prompt.title}
-                                        fill
-                                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                                        sizes="(max-width: 768px) 100vw, 50vw"
-                                    />
-
-                                    <AnimatePresence>
-                                        {isVoted && (
-                                            <motion.div
-                                                initial={{ scale: 0, rotate: -180 }}
-                                                animate={{ scale: 1, rotate: 0 }}
-                                                exit={{ scale: 0 }}
-                                                className="absolute top-3 right-3 z-10"
-                                            >
-                                                <div className="w-12 h-12 rounded-full bg-gradient-to-r from-yellow-400 to-amber-500 flex items-center justify-center shadow-lg shadow-yellow-500/30">
-                                                    <Trophy size={24} className="text-white" />
-                                                </div>
-                                            </motion.div>
-                                        )}
-                                    </AnimatePresence>
-
-                                    {!hasVoted && (
-                                        <motion.div
-                                            initial={{ scale: 0 }}
-                                            whileHover={{ scale: 1.1 }}
-                                            className="absolute bottom-3 right-3 z-10 w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                                        >
-                                            <Heart size={24} className="text-white" />
-                                        </motion.div>
-                                    )}
-
-                                    {showRating && (
-                                        <motion.div
-                                            initial={{ scale: 0 }}
-                                            animate={{ scale: 1 }}
-                                            className={`absolute top-3 left-3 z-10 px-4 py-2 rounded-full font-bold text-sm shadow-lg ${
-                                                isVoted
-                                                    ? 'bg-gradient-to-r from-primary to-purple-600 text-white'
-                                                    : 'bg-white/90 text-[#1a0533]'
-                                            }`}
-                                        >
-                                            {side === 'left' ? battleResults.left_pct : battleResults.right_pct}%
-                                        </motion.div>
-                                    )}
-                                </div>
-                            </motion.div>
-                        );
-
-                        if (index === 0) {
-                            return (
-                                <div key={prompt.id} className="contents">
-                                    {card}
-                                    {!battleVote && showBattleHints && (
-                                        <p className="md:hidden text-center text-xs text-[#f3e8ff]/50 mt-2 mb-1 px-2">
-                                            Нажми, чтобы выбрать
-                                        </p>
-                                    )}
-                                </div>
-                            );
-                        }
-
-                        return (
-                            <div key={prompt.id} className="contents">
-                                <div className="flex md:hidden items-center justify-center py-2 shrink-0">
-                                    <VsBadge />
-                                </div>
-                                {card}
-                                {!battleVote && showBattleHints && (
-                                    <p className="md:hidden text-center text-xs text-[#f3e8ff]/50 mt-2 mb-1 px-2">
-                                        Нажми, чтобы выбрать
-                                    </p>
-                                )}
-                            </div>
-                        );
-                    })}
-                </div>
-                <div
-                    className="pointer-events-none absolute inset-0 hidden md:flex items-center justify-center z-10"
-                    aria-hidden
-                >
-                    <VsBadge />
+            <div
+                className="relative mb-6 rounded-2xl border border-primary/40 bg-gradient-to-br from-[#2d1050]/55 via-[#14082a]/90 to-[#06020e] shadow-[0_0_60px_-12px_rgba(184,115,51,0.25),0_0_48px_-16px_rgba(139,92,246,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden ring-1 ring-amber-500/10"
+            >
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(167,139,246,0.18),transparent)] pointer-events-none" />
+                <div className="relative flex flex-col md:flex-row md:items-stretch">
+                    {renderFighter(0)}
+                    <ArenaBetweenFighters
+                        showResults={!!battleVote && !!battleResults}
+                        results={battleResults}
+                        battleVote={battleVote}
+                    />
+                    {renderFighter(1)}
                 </div>
             </div>
+
+            {battleVote && battleResults && battlePair.length >= 2 && (
+                <div className="mb-6 rounded-2xl border border-[#b87333]/35 bg-gradient-to-br from-[#1a0533]/70 to-[#0d0118]/90 p-4 sm:p-5 shadow-lg shadow-[#b87333]/10">
+                    <p className="text-sm text-[#f3e8ff]/80 mb-3 text-center sm:text-left">
+                        Сгенерировать картинку в духе победителя — через партнёра SYNTX (не тратит токены MagikBook).
+                    </p>
+                    <PromptSyntxCta
+                        variant="hero"
+                        promptText={
+                            battlePair[battleVote === 'left' ? 0 : 1].prompt_text?.trim() ||
+                            battlePair[battleVote === 'left' ? 0 : 1].title
+                        }
+                    />
+                </div>
+            )}
 
             {countdown !== null && (
                 <motion.div
@@ -372,7 +571,9 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                                 strokeWidth="4"
                                 strokeLinecap="round"
                                 strokeDasharray={`${RING_C}`}
-                                strokeDashoffset={RING_C * (1 - countdown / NEXT_BATTLE_DELAY)}
+                                strokeDashoffset={
+                                    RING_C * (1 - countdown / Math.max(countdownTotal, 1))
+                                }
                                 style={{ transition: 'stroke-dashoffset 1s linear' }}
                             />
                             <defs>
@@ -388,59 +589,25 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                     </div>
 
                     <div className="text-center sm:text-left">
-                        <p className="text-[#f3e8ff]/80 text-sm font-bold">Следующая битва</p>
+                        <p className="text-[#f3e8ff]/80 text-sm font-bold">
+                            {countdownPhase === 'rate_limit'
+                                ? 'Следующий голос'
+                                : 'Следующая битва'}
+                        </p>
                         <p className="text-[#f3e8ff]/40 text-xs">через {countdown} сек</p>
                     </div>
 
-                    <motion.button
-                        type="button"
-                        onClick={handleSkipCountdown}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="px-4 py-2 rounded-full border border-primary/40 hover:border-primary text-[#f3e8ff]/70 hover:text-[#f3e8ff] text-sm transition-all"
-                    >
-                        Пропустить →
-                    </motion.button>
-                </motion.div>
-            )}
-
-            {battleVote && battleResults && (
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="space-y-2"
-                >
-                    <div className="flex items-center gap-3 text-sm text-[#f3e8ff]/60 mb-2">
-                        <span>Результаты голосования</span>
-                    </div>
-                    <div className="flex gap-4">
-                        <div className="flex-1">
-                            <div className="h-4 rounded-full bg-[#1a0533] overflow-hidden border border-white/5">
-                                <motion.div
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${battleResults.left_pct}%` }}
-                                    transition={{ duration: 0.8, ease: 'easeOut' }}
-                                    className="h-full bg-gradient-to-r from-primary to-purple-500"
-                                />
-                            </div>
-                            <div className="text-center mt-1 text-sm text-[#f3e8ff]/70">
-                                {battleResults.left_pct}%
-                            </div>
-                        </div>
-                        <div className="flex-1">
-                            <div className="h-4 rounded-full bg-[#1a0533] overflow-hidden border border-white/5">
-                                <motion.div
-                                    initial={{ width: 0 }}
-                                    animate={{ width: `${battleResults.right_pct}%` }}
-                                    transition={{ duration: 0.8, ease: 'easeOut' }}
-                                    className="h-full bg-gradient-to-r from-[#b87333] to-orange-500"
-                                />
-                            </div>
-                            <div className="text-center mt-1 text-sm text-[#f3e8ff]/70">
-                                {battleResults.right_pct}%
-                            </div>
-                        </div>
-                    </div>
+                    {countdownPhase === 'next_pair' && (
+                        <motion.button
+                            type="button"
+                            onClick={handleSkipCountdown}
+                            whileHover={{ scale: 1.05 }}
+                            whileTap={{ scale: 0.95 }}
+                            className="px-4 py-2 rounded-full border border-primary/40 hover:border-primary text-[#f3e8ff]/70 hover:text-[#f3e8ff] text-sm transition-all"
+                        >
+                            Пропустить →
+                        </motion.button>
+                    )}
                 </motion.div>
             )}
 
@@ -458,7 +625,9 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                                 <div>{toastMessage}</div>
                                 {countdown !== null && (
                                     <div className="text-xs text-[#f3e8ff]/60 mt-1 font-normal font-cinzel">
-                                        Следующая битва через {countdown} сек...
+                                        {countdownPhase === 'rate_limit'
+                                            ? `Следующий голос через ${countdown} сек...`
+                                            : `Следующая битва через ${countdown} сек...`}
                                     </div>
                                 )}
                             </div>
@@ -466,6 +635,22 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                     </motion.div>
                 )}
             </AnimatePresence>
+
+            {lightboxSide && battlePair.length >= 2 && (
+                <Lightbox
+                    isOpen
+                    onClose={() => setLightboxSide(null)}
+                    src={getImageUrl(
+                        lightboxSide === 'left'
+                            ? battlePair[0].preview_url
+                            : battlePair[1].preview_url,
+                    )}
+                    alt={
+                        lightboxSide === 'left' ? battlePair[0].title : battlePair[1].title
+                    }
+                    overlayClassName="z-[108]"
+                />
+            )}
         </div>
     );
 }
