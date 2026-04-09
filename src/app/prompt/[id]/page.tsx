@@ -112,7 +112,7 @@ export default async function PromptPage({
       <Header />
       <main className="flex-1 container mx-auto px-4 py-10">
         <Link href="/feed" className="text-sm text-primary hover:text-primary/80">← Назад в ленту</Link>
-        <article className="max-w-3xl mt-4 rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-6">
+        <article className="max-w-3xl mt-4 rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-6 overflow-visible">
           {category && (
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#b87333]/20 text-[#b87333] text-sm mb-3">
               <span>{category.emoji}</span>

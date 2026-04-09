@@ -3,35 +3,21 @@
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useEffect, useState, useCallback, Suspense, useRef } from 'react';
-import { BookOpen, LogOut, Menu, X } from 'lucide-react';
+import { BookOpen, LogOut, Menu, Sparkles, X } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
-  getToken,
-  getUserFromToken,
-  login,
   logout,
-  register,
   sendOtpEmail,
-  telegramLogin,
-  googleLogin,
-  vkLogin,
   verifyOtp,
   type AuthUser,
 } from '@/lib/auth';
-import { TelegramLoginWidget, type TelegramUser } from '@/components/TelegramLoginWidget';
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [isRegisterMode, setIsRegisterMode] = useState(false);
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [username, setUsername] = useState('');
-  const [referralCode, setReferralCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [showTelegramButton, setShowTelegramButton] = useState(true);
 
   return (
     <Suspense fallback={<div className="h-16 md:h-18 border-b border-[#b87333]/30 bg-[#0d0118]/95" />}>
@@ -40,45 +26,36 @@ export function Header() {
         setMobileMenuOpen={setMobileMenuOpen}
         showAuthModal={showAuthModal}
         setShowAuthModal={setShowAuthModal}
-        isRegisterMode={isRegisterMode}
-        setIsRegisterMode={setIsRegisterMode}
-        email={email}
-        setEmail={setEmail}
-        password={password}
-        setPassword={setPassword}
-        username={username}
-        setUsername={setUsername}
-        referralCode={referralCode}
-        setReferralCode={setReferralCode}
         loading={loading}
         setLoading={setLoading}
         error={error}
         setError={setError}
         user={user}
         setUser={setUser}
-        showTelegramButton={showTelegramButton}
-        setShowTelegramButton={setShowTelegramButton}
       />
     </Suspense>
   );
 }
 
-function HeaderContent(props: any) {
+function HeaderContent(props: {
+  mobileMenuOpen: boolean;
+  setMobileMenuOpen: (v: boolean) => void;
+  showAuthModal: boolean;
+  setShowAuthModal: (v: boolean) => void;
+  loading: boolean;
+  setLoading: (v: boolean) => void;
+  error: string;
+  setError: (v: string) => void;
+  user: AuthUser | null;
+  setUser: (v: AuthUser | null) => void;
+}) {
   const {
     mobileMenuOpen, setMobileMenuOpen,
     showAuthModal, setShowAuthModal,
-    isRegisterMode, setIsRegisterMode,
-    email, setEmail,
-    password, setPassword,
-    username, setUsername,
-    referralCode, setReferralCode,
     loading, setLoading,
     error, setError,
     user, setUser,
-    showTelegramButton, setShowTelegramButton
   } = props;
-
-  const [authTab, setAuthTab] = useState<'password' | 'email'>('password');
   const [otpStep, setOtpStep] = useState<1 | 2>(1);
   const [otpEmail, setOtpEmail] = useState('');
   const [otpUsername, setOtpUsername] = useState('');
@@ -112,6 +89,7 @@ function HeaderContent(props: any) {
             email: data.email || '',
             username: data.username,
             tokens: data.tokens,
+            is_admin: Boolean(data.is_admin),
           });
         }
       })
@@ -126,50 +104,20 @@ function HeaderContent(props: any) {
   // Reset modal state when opening
   const handleOpenAuthModal = useCallback(() => {
     setShowAuthModal(true);
-    setShowTelegramButton(true);
     setLoading(false);
     setError('');
-  }, [setShowAuthModal, setShowTelegramButton, setLoading, setError]);
+  }, [setShowAuthModal, setLoading, setError]);
 
-  // Handle Telegram Login
-  const handleTelegramAuth = useCallback(async (tgUser: TelegramUser) => {
-    setLoading(true);
-    setError('');
-    try {
-      const authUser = await telegramLogin(tgUser);
-      setUser(authUser);
-      setShowAuthModal(false);
-      // Don't hide telegram button permanently - reset for next time
-      setShowTelegramButton(true);
-      const callback = searchParams.get('callbackUrl');
-      if (callback) {
-        router.push(callback);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Ошибка Telegram авторизации');
-    } finally {
-      setLoading(false);
-    }
-  }, [router, searchParams, setShowAuthModal, setUser]);
-
-  // Reset all modal state when closing
   const handleCloseAuthModal = useCallback(() => {
     setShowAuthModal(false);
-    setShowTelegramButton(true);
     setLoading(false);
     setError('');
-    setEmail('');
-    setPassword('');
-    setUsername('');
-    setReferralCode('');
-    setIsRegisterMode(false);
-    setAuthTab('password');
     setOtpStep(1);
     setOtpEmail('');
     setOtpUsername('');
     setOtpCode('');
     setOtpResendIn(0);
-  }, [setShowAuthModal, setShowTelegramButton, setLoading, setError, setEmail, setPassword, setUsername, setReferralCode, setIsRegisterMode]);
+  }, [setShowAuthModal, setLoading, setError]);
 
   useEffect(() => {
     if (otpResendIn <= 0) return;
@@ -185,11 +133,14 @@ function HeaderContent(props: any) {
       setError('');
       try {
         const data = await verifyOtp(otpEmail, code, otpUsername.trim() || undefined);
+        const meRes = await fetch('/api/auth/me', { credentials: 'include' });
+        const me = meRes.ok ? await meRes.json() : null;
         setUser({
           user_id: data.user_id,
           email: data.email,
           username: data.username,
           tokens: data.tokens,
+          is_admin: Boolean(me?.is_admin),
         });
         handleCloseAuthModal();
         const callback = searchParams.get('callbackUrl');
@@ -224,27 +175,6 @@ function HeaderContent(props: any) {
       setLoading(false);
     }
   }, [otpEmail, setLoading, setError]);
-
-  const handleAuth = async () => {
-    setError('');
-    setLoading(true);
-    try {
-      const authUser = isRegisterMode
-        ? await register(email, password, username || email.split('@')[0], referralCode || undefined)
-        : await login(email, password);
-      setUser(authUser);
-      handleCloseAuthModal();
-
-      const callback = searchParams.get('callbackUrl');
-      if (callback) {
-        router.push(callback);
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Ошибка авторизации');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
     <>
@@ -310,6 +240,15 @@ function HeaderContent(props: any) {
                 >
                   Ритуал
                 </Link>
+                {user?.is_admin ? (
+                  <Link
+                    href="/admin/moderation"
+                    className="text-sm font-bold text-amber-400/90 hover:text-amber-300 transition-colors uppercase tracking-wide flex items-center gap-1"
+                  >
+                    <Sparkles size={14} className="shrink-0" />
+                    Модерация
+                  </Link>
+                ) : null}
               </nav>
             </div>
 
@@ -399,6 +338,16 @@ function HeaderContent(props: any) {
                   >
                     Ритуал
                   </Link>
+                  {user?.is_admin ? (
+                    <Link
+                      href="/admin/moderation"
+                      className="block w-full px-4 py-3 text-base font-bold text-amber-400 hover:bg-amber-500/10 transition-colors flex items-center gap-2"
+                      onClick={() => setMobileMenuOpen(false)}
+                    >
+                      <Sparkles size={18} />
+                      Модерация
+                    </Link>
+                  ) : null}
                   <Link
                     href="/submit"
                     className="mx-4 mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-primary/50 text-[#f3e8ff] font-bold text-base transition-all hover:bg-primary/10"
@@ -448,174 +397,15 @@ function HeaderContent(props: any) {
             <div className="text-center mb-6">
               <span className="text-5xl mb-4 inline-block">📖</span>
               <h2 className="text-2xl font-cinzel font-bold text-[#f3e8ff] mb-2">
-                {isRegisterMode ? 'Создать аккаунт' : 'Вход в Гримуар'}
+                Вход в Гримуар
               </h2>
               <p className="text-muted-foreground font-crimson">
-                {isRegisterMode ? 'Регистрация откроет доступ к лайкам и публикации' : 'Войди, чтобы сохранять и публиковать'}
+                Код на email — без пароля. Новый аккаунт создаётся после подтверждения почты.
               </p>
             </div>
 
-            <div className="flex gap-1 p-1 mb-4 rounded-xl bg-[#0d0118] border border-primary/30">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthTab('password');
-                  setError('');
-                }}
-                className={`flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${
-                  authTab === 'password'
-                    ? 'bg-primary/30 text-[#f3e8ff]'
-                    : 'text-[#f3e8ff]/60 hover:text-[#f3e8ff]'
-                }`}
-              >
-                Пароль
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthTab('email');
-                  setError('');
-                  setOtpStep(1);
-                }}
-                className={`flex-1 py-2 rounded-lg text-sm font-bold transition-colors ${
-                  authTab === 'email'
-                    ? 'bg-primary/30 text-[#f3e8ff]'
-                    : 'text-[#f3e8ff]/60 hover:text-[#f3e8ff]'
-                }`}
-              >
-                Почта
-              </button>
-            </div>
-
             <div className="space-y-3">
-              {authTab === 'password' && (
-                <>
-                  {isRegisterMode && (
-                    <>
-                      <input
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
-                        placeholder="Имя пользователя"
-                        className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary"
-                      />
-                      <input
-                        value={referralCode}
-                        onChange={(e) => setReferralCode(e.target.value)}
-                        placeholder="Реферальный код (опционально)"
-                        className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary"
-                      />
-                    </>
-                  )}
-                  <input
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="Email"
-                    type="email"
-                    className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary"
-                  />
-                  <input
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Пароль"
-                    type="password"
-                    className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary"
-                  />
-                  {error && <p className="text-sm text-red-400">{error}</p>}
-                  <button
-                    onClick={handleAuth}
-                    disabled={loading || !email || !password || (isRegisterMode && !username)}
-                    className="w-full py-3 px-4 rounded-lg bg-primary hover:bg-primary/90 text-white font-semibold disabled:opacity-50"
-                  >
-                    {loading ? 'Подождите...' : isRegisterMode ? 'Зарегистрироваться' : 'Войти'}
-                  </button>
-
-                  <div className="relative py-2">
-                    <div className="absolute inset-0 flex items-center">
-                      <div className="w-full border-t border-primary/30" />
-                    </div>
-                    <div className="relative flex justify-center">
-                      <span className="px-2 bg-[#1a0533] text-xs text-[#f3e8ff]/50">или</span>
-                    </div>
-                  </div>
-
-                  {showTelegramButton && (
-                    <TelegramLoginWidget
-                      botName="magikbook_bot"
-                      onAuth={handleTelegramAuth}
-                      buttonSize="large"
-                      lang="ru"
-                      requestAccess="write"
-                      uniqueId="header-auth"
-                    />
-                  )}
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setLoading(true);
-                        setError('');
-                        try {
-                          const authUser = await googleLogin();
-                          setUser(authUser);
-                          handleCloseAuthModal();
-                          const callback = searchParams.get('callbackUrl');
-                          if (callback) router.push(callback);
-                        } catch (e) {
-                          setError(e instanceof Error ? e.message : 'Ошибка Google авторизации');
-                        } finally {
-                          setLoading(false);
-                        }
-                      }}
-                      disabled={loading}
-                      className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-white hover:bg-gray-100 text-gray-800 font-medium transition-all disabled:opacity-50"
-                    >
-                      <svg className="w-5 h-5" viewBox="0 0 24 24">
-                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
-                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
-                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" />
-                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
-                      </svg>
-                      Google
-                    </button>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        setLoading(true);
-                        setError('');
-                        try {
-                          const authUser = await vkLogin();
-                          setUser(authUser);
-                          handleCloseAuthModal();
-                          const callback = searchParams.get('callbackUrl');
-                          if (callback) router.push(callback);
-                        } catch (e) {
-                          setError(e instanceof Error ? e.message : 'Ошибка VK авторизации');
-                        } finally {
-                          setLoading(false);
-                        }
-                      }}
-                      disabled={loading}
-                      className="flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-[#0077FF] hover:bg-[#0066DD] text-white font-medium transition-all disabled:opacity-50"
-                    >
-                      <svg className="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M15.684 0H8.316C1.592 0 0 1.592 0 8.316v7.368C0 22.408 1.592 24 8.316 24h7.368C22.408 24 24 22.408 24 15.684V8.316C24 1.592 22.408 0 15.684 0zm3.692 17.123h-1.744c-.66 0-.862-.523-2.049-1.714-1.033-1.033-1.49-1.171-1.744-1.171-.356 0-.458.102-.458.593v1.575c0 .424-.135.678-1.253.678-1.846 0-3.896-1.118-5.335-3.202C4.624 10.857 4 8.673 4 8.231c0-.254.102-.491.593-.491h1.744c.44 0 .61.203.78.677.863 2.049 2.303 3.846 2.896 3.846.22 0 .322-.102.322-.66V9.721c-.068-1.186-.695-1.287-.695-1.71 0-.203.17-.407.44-.407h2.744c.373 0 .508.203.508.643v3.473c0 .372.17.508.271.508.22 0 .407-.136.813-.542 1.254-1.406 2.151-3.574 2.151-3.574.119-.254.305-.491.745-.491h1.744c.525 0 .644.27.525.643-.22 1.017-2.354 4.031-2.354 4.031-.186.305-.254.44 0 .78.186.254.796.779 1.202 1.253.745.847 1.32 1.558 1.473 2.049.17.475-.085.72-.576.72z" />
-                      </svg>
-                      VK ID
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setIsRegisterMode(!isRegisterMode)}
-                    className="w-full py-2 text-sm text-[#f3e8ff]/80 hover:text-[#f3e8ff]"
-                  >
-                    {isRegisterMode ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться'}
-                  </button>
-                </>
-              )}
-
-              {authTab === 'email' && otpStep === 1 && (
+              {otpStep === 1 && (
                 <>
                   <input
                     value={otpEmail}
@@ -642,7 +432,7 @@ function HeaderContent(props: any) {
                 </>
               )}
 
-              {authTab === 'email' && otpStep === 2 && (
+              {otpStep === 2 && (
                 <>
                   <p className="text-sm text-center text-[#f3e8ff]/70">
                     Код отправлен на <span className="text-primary font-bold">{otpEmail}</span>

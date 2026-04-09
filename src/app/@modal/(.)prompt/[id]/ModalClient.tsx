@@ -65,15 +65,17 @@ export default function ModalClient({ item }: { item: any }) {
                     ✕
                 </button>
 
-                {/* Image */}
+                {/* Image: full frame in modal (avoid aspect-video + object-cover cropping portraits) */}
                 {item.previewUrl || item.preview_url ? (
-                    <div className="relative aspect-video overflow-hidden md:rounded-t-2xl shrink-0">
+                    <div className="relative w-full flex justify-center bg-black/40 md:rounded-t-2xl shrink-0 overflow-hidden">
                         <Image
                             src={getImageUrl(item.previewUrl || item.preview_url)}
                             alt={item.title}
-                            fill
-                            className="object-cover"
-                            sizes="(max-width: 768px) 100vw, 800px"
+                            width={1200}
+                            height={1600}
+                            className="w-full h-auto max-h-[min(52vh,720px)] object-contain"
+                            sizes="(max-width: 768px) 100vw, 900px"
+                            unoptimized
                         />
                     </div>
                 ) : null}

@@ -9,7 +9,6 @@ import { getSessionToken } from '@/lib/session';
 import { getToken } from '@/lib/auth';
 import { toast } from 'sonner';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import { SyntxModal } from '@/components/SyntxModal';
 
 interface TextPromptCardProps {
@@ -17,7 +16,6 @@ interface TextPromptCardProps {
 }
 
 export function TextPromptCard({ prompt }: TextPromptCardProps) {
-  const router = useRouter();
   // Адаптер: нормализуем поля независимо от того, откуда пришли данные
   const promptText = prompt.promptText ?? prompt.prompt_text ?? '';
   const initialLikes = prompt.likes ?? prompt.likes_count ?? 0;
@@ -296,10 +294,10 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                   } catch {
                     /* ignore */
                   }
-                  router.push(`/generate?prompt=${encodeURIComponent(text)}`);
+                  setShowSyntxModal(true);
                 }}
                 className="py-3 px-4 sm:px-6 rounded-lg border border-primary/30 hover:border-primary/60 text-[#f3e8ff] font-bold text-sm flex items-center justify-center gap-2 transition-all hover:bg-primary/10"
-                title="Создать с ИИ"
+                title="Сгенерировать картинку (партнёр)"
               >
                 <Sparkles size={18} className="text-primary shrink-0" />
                 <span className="hidden sm:inline">Создать</span>

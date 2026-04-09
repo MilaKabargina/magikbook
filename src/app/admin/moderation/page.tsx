@@ -6,7 +6,6 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Check, X, Sparkles, AlertTriangle, RefreshCw } from 'lucide-react';
 import { getImageUrl } from '@/lib/images';
-import Image from 'next/image';
 
 interface ModerationItem {
   id: string;
@@ -20,6 +19,21 @@ interface ModerationItem {
   author_id: string;
   created_at: string;
   moderation_status: 'pending' | 'approved' | 'rejected' | 'published';
+}
+
+/** Превью: внешний preview_url или защищённый /api/moderation/files/{basename} (cookie). */
+function moderationPreviewSrc(item: ModerationItem): string | null {
+  if (item.preview_url) {
+    return getImageUrl(item.preview_url);
+  }
+  if (!item.file_path) {
+    return null;
+  }
+  const base = item.file_path.split(/[/\\]/).pop();
+  if (!base) {
+    return null;
+  }
+  return `/api/moderation/files/${encodeURIComponent(base)}`;
 }
 
 export default function ModerationPage() {
@@ -319,24 +333,24 @@ export default function ModerationPage() {
                 key={item.id}
                 className="rounded-xl bg-[#1a0533] border border-primary/20 overflow-hidden hover:border-primary/40 transition-all"
               >
-                {item.media_type !== 'text' && item.preview_url && (
+                {item.media_type !== 'text' && moderationPreviewSrc(item) ? (
                   <div className="relative aspect-video bg-[#0d0118]">
                     {item.media_type === 'image' ? (
-                      <Image
-                        src={getImageUrl(item.preview_url)}
+                      // eslint-disable-next-line @next/next/no-img-element -- same-origin cookie auth for moderation files
+                      <img
+                        src={moderationPreviewSrc(item)!}
                         alt={item.title}
-                        fill
-                        className="object-cover"
+                        className="absolute inset-0 h-full w-full object-cover"
                       />
                     ) : (
                       <video
-                        src={getImageUrl(item.preview_url)}
-                        className="w-full h-full object-cover"
+                        src={moderationPreviewSrc(item)!}
+                        className="h-full w-full object-cover"
                         controls
                       />
                     )}
                   </div>
-                )}
+                ) : null}
 
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2 mb-2">

@@ -2,6 +2,8 @@
 
 Next.js 15 приложение для платформы AI промптов. Интерфейс для генерации, просмотра и управления промптами.
 
+**Продакшен:** чеклист env, миграции, SMTP и смоук-тесты — [docs/PRODUCTION.md](docs/PRODUCTION.md).
+
 ## Стек
 
 - **Next.js 15** (App Router, Server Components)

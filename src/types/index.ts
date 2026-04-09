@@ -56,11 +56,10 @@ export interface TextPrompt extends Prompt {
 }
 
 /**
- * FeedItem — медиа промпты для ленты (изображения и видео).
- * Наследует от Prompt с ограничением media_type.
+ * FeedItem — промпты в ленте (изображение, видео; при фильтре «всё» — и текст).
  */
 export interface FeedItem extends Prompt {
-  media_type: 'image' | 'video';
+  media_type: 'image' | 'video' | 'text';
   /** Доп. slug'и для бейджей в ленте (если один — всё равно массив из category). */
   categories?: string[];
 }

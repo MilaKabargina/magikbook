@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SYNTX.AI × MagikBook — Партнёрский блок</title>
+  <script>
+    (function () {
+      try {
+        var p = new URLSearchParams(window.location.search);
+        if (p.get('embed') === '1') {
+          document.documentElement.classList.add('embed');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Inter:wght@300;400;500;600&display=swap');
 
@@ -37,7 +47,6 @@
       padding: 16px;
     }
 
-    /* Compact layout when embedded in MagikBook modal iframe */
     html.embed body {
       min-height: auto;
       padding: 8px;
@@ -561,14 +570,6 @@
 </section>
 
 <script>
-  (function applyEmbedMode() {
-    try {
-      if (new URLSearchParams(location.search).get('embed') === '1') {
-        document.documentElement.classList.add('embed');
-      }
-    } catch (e) {}
-  })();
-
   /* ─── STAR FIELD ─── */
   (function createStars() {
     const container = document.getElementById('stars');

@@ -4,6 +4,7 @@ export type AuthUser = {
   username: string;
   tokens: number;
   referral_code?: string;
+  is_admin?: boolean;
 };
 
 const TOKEN_KEY = 'magikbook_token';

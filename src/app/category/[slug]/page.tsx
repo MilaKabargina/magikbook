@@ -5,7 +5,6 @@ import { Footer } from '@/components/Footer';
 import { FeedCard } from '@/components/FeedCard';
 import { TextPromptCard } from '@/components/TextPromptCard';
 import { getCategoryBySlug } from '@/lib/categories';
-import { getImageUrl } from '@/lib/images';
 import { headers } from 'next/headers';
 import type { Metadata } from 'next';
 
@@ -70,19 +69,20 @@ export default async function CategoryPage({
   const mappedImageItems = items
     .filter((p: any) => p.media_type !== 'text')
     .map((p: any) => ({
-      id: p.id,
+      id: String(p.id),
       title: p.title,
-      mediaType: p.media_type,
-      previewUrl: getImageUrl(p.preview_url),
-      categories: [p.category],
-      promptText: p.prompt_text,
-      targetModels: p.targetModels || [],
-      likes: p.likes_count,
-      copies: p.copies,
-      remixes: p.remixes,
-      createdAt: p.createdAt,
-      isTrending: p.isTrending,
-      isNew: p.isNew
+      prompt_text: String(p.prompt_text ?? ''),
+      preview_url: p.preview_url != null ? String(p.preview_url) : undefined,
+      media_type: p.media_type === 'video' ? 'video' : 'image',
+      category: String(p.category ?? ''),
+      categories: p.category ? [String(p.category)] : [],
+      targetModels: Array.isArray(p.targetModels) ? p.targetModels : [],
+      copies: Number(p.copies) || 0,
+      remixes: Number(p.remixes) || 0,
+      likes_count: Number(p.likes_count) || 0,
+      isTrending: Boolean(p.isTrending),
+      isNew: Boolean(p.isNew),
+      createdAt: p.createdAt != null ? String(p.createdAt) : undefined,
     }));
 
   const hasItems = mappedTextItems.length > 0 || mappedImageItems.length > 0;

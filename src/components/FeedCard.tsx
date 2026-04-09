@@ -1,15 +1,18 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import type { FeedItem } from '@/types';
 import { Heart, Copy, Video as VideoIcon, Maximize2, Sparkles } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
 import { getSessionToken } from '@/lib/session';
-import { getImageUrl } from '@/lib/images';
+import {
+  getFeedPreviewUrl,
+  isFeedBrainPlaceholder,
+  TEXT_PROMPT_FEED_PLACEHOLDER,
+} from '@/lib/images';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
 import { SyntxModal } from '@/components/SyntxModal';
 import { Lightbox } from '@/components/Lightbox';
 
@@ -36,14 +39,21 @@ function getCategoryColor(slug: string): string {
 }
 
 export function FeedCard({ item, compact = false }: FeedCardProps) {
-  const router = useRouter();
   const [likes, setLikes] = useState(item.likes_count);
   const [liked, setLiked] = useState(false);
   const [showParticles, setShowParticles] = useState(false);
   const [showSyntxModal, setShowSyntxModal] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
-  const previewSrc = useMemo(() => getImageUrl(item.preview_url), [item.preview_url]);
+  const [imgSrc, setImgSrc] = useState(() =>
+    getFeedPreviewUrl(item.preview_url, item.media_type),
+  );
+
+  useEffect(() => {
+    setImgSrc(getFeedPreviewUrl(item.preview_url, item.media_type));
+  }, [item.preview_url, item.media_type]);
+
+  const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
   const categorySlugs = item.categories?.length ? item.categories : [item.category];
   const promptForGenerate = item.prompt_text?.trim() || item.title;
 
@@ -111,7 +121,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
     .map((slug) => getCategoryBySlug(slug))
     .filter(Boolean);
 
-  const goCreateWithAi = async (e: React.MouseEvent) => {
+  const openPartnerCreateModal = async (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     try {
@@ -119,7 +129,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
     } catch {
       /* ignore */
     }
-    router.push(`/generate?prompt=${encodeURIComponent(promptForGenerate)}`);
+    setShowSyntxModal(true);
   };
   const mainCategory = categoryTags[0];
   const gradientClass = mainCategory ? getCategoryColor(mainCategory.slug) : 'from-purple-500 via-pink-500 to-rose-500';
@@ -143,12 +153,15 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
           {/* Square Image */}
           <div className="relative aspect-square overflow-hidden">
             <Image
-              src={previewSrc}
+              src={imgSrc}
               alt={item.title}
               fill
               sizes="(max-width: 768px) 50vw, 25vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-110"
+              className={`${
+                useBottomCrop ? 'object-cover object-bottom' : 'object-cover'
+              } transition-transform duration-500 group-hover:scale-110`}
               unoptimized
+              onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
             />
 
             <button
@@ -261,7 +274,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
-                  void goCreateWithAi(e);
+                  void openPartnerCreateModal(e);
                 }}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -274,11 +287,15 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
           </div>
         </motion.div>
       </Link>
-      <SyntxModal isOpen={showSyntxModal} onClose={() => setShowSyntxModal(false)} />
+      <SyntxModal
+        isOpen={showSyntxModal}
+        onClose={() => setShowSyntxModal(false)}
+        promptText={promptForGenerate}
+      />
       <Lightbox
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-        src={previewSrc}
+        src={imgSrc}
         alt={item.title}
         overlayClassName="z-[105]"
       />
@@ -306,12 +323,13 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
             className="relative z-0 block w-full text-left cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Image
-              src={previewSrc}
+              src={imgSrc}
               alt={item.title}
               width={800}
               height={1200}
-              className="w-full h-auto max-h-[min(85vh,900px)] object-contain transition-all duration-700 group-hover:scale-[1.02] group-hover:brightness-110"
+              className="w-full h-auto object-contain transition-all duration-700 group-hover:scale-[1.02] group-hover:brightness-110"
               unoptimized
+              onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
             />
             <Maximize2
               size={20}
@@ -442,7 +460,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
 
             <motion.button
               type="button"
-              onClick={(e) => void goCreateWithAi(e)}
+              onClick={(e) => void openPartnerCreateModal(e)}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               className="flex items-center gap-1.5 text-[#f3e8ff]/70 hover:text-primary transition-colors"
@@ -473,11 +491,15 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
         </div>
       </motion.div>
 
-      <SyntxModal isOpen={showSyntxModal} onClose={() => setShowSyntxModal(false)} />
+      <SyntxModal
+        isOpen={showSyntxModal}
+        onClose={() => setShowSyntxModal(false)}
+        promptText={promptForGenerate}
+      />
       <Lightbox
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-        src={previewSrc}
+        src={imgSrc}
         alt={item.title}
         overlayClassName="z-[105]"
       />

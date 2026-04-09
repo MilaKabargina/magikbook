@@ -75,7 +75,8 @@ export default function FeedPage() {
         title: String(p.title ?? ''),
         prompt_text: String(p.prompt_text ?? ''),
         preview_url: p.preview_url != null ? String(p.preview_url) : undefined,
-        media_type: p.media_type === 'video' ? 'video' : 'image',
+        media_type:
+          p.media_type === 'video' ? 'video' : p.media_type === 'text' ? 'text' : 'image',
         category: String(p.category ?? ''),
         categories: p.category ? [String(p.category)] : [],
         targetModels: Array.isArray(p.targetModels) ? (p.targetModels as string[]) : [],

@@ -3,7 +3,11 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { getImageUrl } from '@/lib/images';
+import {
+  getFeedPreviewUrl,
+  isFeedBrainPlaceholder,
+  TEXT_PROMPT_FEED_PLACEHOLDER,
+} from '@/lib/images';
 import { getCategoryBySlug } from '@/lib/categories';
 import { Heart, Copy, Video as VideoIcon } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
@@ -14,7 +18,7 @@ interface MasonryItem {
   title: string;
   preview_url: string | null;
   category: string;
-  media_type: string;
+  media_type?: string;
   likes_count: number;
   copies: number;
 }
@@ -63,9 +67,18 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
   const [likes, setLikes] = useState(item.likes_count);
   const [liked, setLiked] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
+  const mediaType = item.media_type ?? 'image';
+  const [imgSrc, setImgSrc] = useState(() =>
+    getFeedPreviewUrl(item.preview_url, mediaType),
+  );
+
+  useEffect(() => {
+    setImgSrc(getFeedPreviewUrl(item.preview_url, mediaType));
+  }, [item.preview_url, mediaType]);
 
   const category = getCategoryBySlug(item.category);
   const gradientClass = getCategoryGradient(item.category);
+  const bottomBrain = isFeedBrainPlaceholder(imgSrc);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -114,12 +127,15 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
 
         {/* Image */}
         <Image
-          src={getImageUrl(item.preview_url)}
+          src={imgSrc}
           alt={item.title}
           fill
           sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
+          className={`${
+            bottomBrain ? 'object-cover object-bottom' : 'object-cover'
+          } transition-transform duration-500 group-hover:scale-105`}
           unoptimized
+          onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
         />
 
         {/* Category badge */}
