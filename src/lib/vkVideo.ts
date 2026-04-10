@@ -1,22 +1,6 @@
 /**
- * Встраивание видео ВК (аналог YouTube embed).
- * @see https://dev.vk.com/widgets/video
+ * Видео VK: ссылки и признаки для превью + переход на vk.com (без iframe).
  */
-export function buildVkVideoEmbedUrl(
-  ownerId: number,
-  videoId: number,
-  hash?: string | null,
-): string {
-  const q = new URLSearchParams();
-  q.set('oid', String(ownerId));
-  q.set('id', String(videoId));
-  q.set('hd', '2');
-  q.set('autoplay', '0');
-  if (hash && hash.trim()) {
-    q.set('hash', hash.trim());
-  }
-  return `https://vk.com/video_ext.php?${q.toString()}`;
-}
 
 /**
  * Прямая ссылка на страницу видео VK (открывается в приложении или веб-плеере).
