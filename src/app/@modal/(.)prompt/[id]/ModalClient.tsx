@@ -163,7 +163,10 @@ export default function ModalClient({ item }: { item: any }) {
 
                         <Link
                             href={`/my-prompt?remix=${item.id}`}
-                            onClick={closeModal}
+                            onClick={(e) => {
+                                e.preventDefault();
+                                window.location.assign(`/my-prompt?remix=${item.id}`);
+                            }}
                             className="flex-1 md:flex-none py-3 px-6 rounded-lg bg-white/10 hover:bg-white/20 text-[#f3e8ff] font-bold text-sm transition-all flex items-center justify-center gap-2 border border-border/50"
                         >
                             <Shuffle size={16} />
@@ -200,7 +203,10 @@ export default function ModalClient({ item }: { item: any }) {
 
                     <Link
                         href={`/prompt/${item.id}`}
-                        onClick={closeModal}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            window.location.assign(`/prompt/${item.id}`);
+                        }}
                         className="block text-center text-sm text-primary hover:text-primary/80 transition-colors"
                     >
                         Открыть на отдельной странице →

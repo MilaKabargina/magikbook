@@ -30,9 +30,42 @@ function MyPromptPageInner() {
 
   const [topic, setTopic] = useState('');
   const [category, setCategory] = useState('creative');
+  const [model, setModel] = useState('chatgpt');
+  const [style, setStyle] = useState('magic');
   const promptPrefillApplied = useRef(false);
+  const remixPrefillApplied = useRef(false);
 
   useEffect(() => {
+    const remixId = searchParams.get('remix');
+    if (remixId && !remixPrefillApplied.current) {
+      remixPrefillApplied.current = true;
+      fetch(`/api/prompts/${encodeURIComponent(remixId)}`)
+        .then((r) => (r.ok ? r.json() : null))
+        .then((p) => {
+          if (!p) {
+            toast.error('Промпт для ремикса не найден');
+            remixPrefillApplied.current = false;
+            return;
+          }
+          const text = String(p.prompt_text ?? p.promptText ?? '').trim();
+          if (text) setTopic(text);
+          if (p.media_type && p.media_type !== 'text') {
+            setCategory('image');
+            setModel('midjourney');
+          } else {
+            setCategory('creative');
+            setModel('chatgpt');
+          }
+          toast.success('Текст загружен для ремикса — отредактируй и сгенерируй заново');
+          router.replace('/my-prompt', { scroll: false });
+        })
+        .catch(() => {
+          toast.error('Не удалось загрузить промпт');
+          remixPrefillApplied.current = false;
+        });
+      return;
+    }
+
     const raw = searchParams.get('prompt');
     if (!raw || promptPrefillApplied.current) return;
     try {
@@ -47,8 +80,6 @@ function MyPromptPageInner() {
       /* ignore malformed query */
     }
   }, [searchParams, router]);
-  const [model, setModel] = useState('chatgpt');
-  const [style, setStyle] = useState('magic');
 
   const [generatedPrompt, setGeneratedPrompt] = useState('');
   const [isGenerating, setIsGenerating] = useState(false);
