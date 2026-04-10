@@ -104,10 +104,17 @@ export default async function PromptPage({
   const title = item.title;
   const promptText = item.prompt_text || item.promptText;
   const previewUrl = item.preview_url || item.previewUrl;
+  const rawResult = item.result_image_url || item.resultImageUrl;
+  const trimmedPreview = previewUrl?.trim() ? String(previewUrl).trim() : '';
+  const trimmedResult = rawResult?.trim() ? String(rawResult).trim() : '';
+  const effectiveVisual = trimmedPreview || trimmedResult || undefined;
   const mediaType = item.media_type || 'image';
   const vkEmbed = getVkVideoEmbedFields(item);
   const showMainImage =
-    mediaType !== 'text' || !!(previewUrl && String(previewUrl).trim());
+    mediaType !== 'text' ||
+    !!trimmedPreview ||
+    !!trimmedResult ||
+    mediaType === 'text';
 
   return (
     <div className="min-h-screen bg-[#0d0118] flex flex-col">
@@ -127,7 +134,7 @@ export default async function PromptPage({
           {showMainImage && (
             <div className="w-full">
               <PromptImageViewer
-                previewUrl={previewUrl}
+                previewUrl={effectiveVisual}
                 mediaType={mediaType}
                 alt={title}
                 priority
@@ -141,19 +148,19 @@ export default async function PromptPage({
             {promptText}
           </pre>
 
-          {/* Пример результата */}
-          {(item.result_image_url || item.result_example) && (
+          {/* Пример результата: картинку не дублируем, если она уже в блоке выше как единственное превью */}
+          {(item.result_example || (item.result_image_url && trimmedPreview)) && (
             <div className="mt-6 p-4 rounded-xl bg-green-500/10 border border-green-500/30 w-full text-left">
               <h2 className="text-sm font-bold text-green-400 mb-3 flex items-center gap-2">
                 <span>✨</span> Пример результата
               </h2>
-              {item.result_image_url && (
+              {item.result_image_url && trimmedPreview ? (
                 <PromptImageViewer
                   directSrc={item.result_image_url}
                   alt={`Результат: ${title}`}
                   className="rounded-lg mb-3"
                 />
-              )}
+              ) : null}
               {item.result_example && (
                 <p className="text-sm text-green-200/80 whitespace-pre-wrap">{item.result_example}</p>
               )}

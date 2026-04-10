@@ -21,16 +21,24 @@ export default function ModalClient({ item }: { item: any }) {
 
     const mediaType = item.media_type || 'image';
     const rawPreview = item.previewUrl ?? item.preview_url;
+    const rawResult = item.result_image_url ?? item.resultImageUrl;
+    const trimmedPreview = rawPreview?.trim() ? String(rawPreview).trim() : '';
+    const trimmedResult = rawResult?.trim() ? String(rawResult).trim() : '';
+    /** Главное превью: сначала обложка, иначе пример результата (как в ленте не оставляем пустой блок). */
+    const effectiveVisual = trimmedPreview || trimmedResult || undefined;
     const showImage =
-        mediaType !== 'text' || !!(rawPreview && String(rawPreview).trim());
+        mediaType !== 'text' ||
+        !!trimmedPreview ||
+        !!trimmedResult ||
+        mediaType === 'text';
 
     const [imgSrc, setImgSrc] = useState(() =>
-        getFeedPreviewUrl(rawPreview, mediaType),
+        getFeedPreviewUrl(effectiveVisual, mediaType),
     );
 
     useEffect(() => {
-        setImgSrc(getFeedPreviewUrl(rawPreview, mediaType));
-    }, [rawPreview, mediaType]);
+        setImgSrc(getFeedPreviewUrl(effectiveVisual, mediaType));
+    }, [effectiveVisual, mediaType]);
 
     const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
     const vkEmbed = getVkVideoEmbedFields(item);
