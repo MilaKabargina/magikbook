@@ -1,17 +1,14 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import Image from 'next/image';
 import Link from 'next/link';
-import {
-  getFeedPreviewUrl,
-  isFeedBrainPlaceholder,
-  TEXT_PROMPT_FEED_PLACEHOLDER,
-} from '@/lib/images';
+import { FeedMediaPreview } from '@/components/FeedMediaPreview';
+import { getFeedPreviewUrl, isFeedBrainPlaceholder } from '@/lib/images';
 import { getCategoryBySlug } from '@/lib/categories';
 import { Heart, Copy, Video as VideoIcon } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { getSessionToken } from '@/lib/session';
+import { getVkVideoEmbedFields } from '@/lib/vkVideo';
 
 interface MasonryItem {
   id: string;
@@ -21,6 +18,12 @@ interface MasonryItem {
   media_type?: string;
   likes_count: number;
   copies: number;
+  vkVideoOwnerId?: number | null;
+  vkVideoId?: number | null;
+  vkVideoHash?: string | null;
+  vk_video_owner_id?: number | null;
+  vk_video_id?: number | null;
+  vk_video_hash?: string | null;
 }
 
 interface MasonryImageGridProps {
@@ -79,6 +82,7 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
   const category = getCategoryBySlug(item.category);
   const gradientClass = getCategoryGradient(item.category);
   const bottomBrain = isFeedBrainPlaceholder(imgSrc);
+  const vkEmbed = getVkVideoEmbedFields(item);
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -125,17 +129,20 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
           className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-300 z-10 pointer-events-none`}
         />
 
-        {/* Image — zoom внутри плитки как в карточке товара */}
-        <Image
+        {/* Превью: для видео — <video>, иначе <Image> (mp4 в img даёт onError → заглушка). */}
+        <FeedMediaPreview
+          variant="fill"
           src={imgSrc}
+          mediaType={mediaType}
           alt={item.title}
-          fill
-          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
-          className={`${
+          mediaClassName={`${
             bottomBrain ? 'object-cover object-bottom' : 'object-cover'
           } transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.12]`}
-          unoptimized
-          onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
+          sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
+          videoLoop
+          vkVideoOwnerId={vkEmbed.ownerId}
+          vkVideoId={vkEmbed.videoId}
+          vkVideoHash={vkEmbed.hash}
         />
 
         {/* Category badge */}

@@ -1,14 +1,9 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import Image from 'next/image';
 import { Lightbox } from '@/components/Lightbox';
-import {
-  getFeedPreviewUrl,
-  getImageUrl,
-  isFeedBrainPlaceholder,
-  TEXT_PROMPT_FEED_PLACEHOLDER,
-} from '@/lib/images';
+import { FeedMediaPreview } from '@/components/FeedMediaPreview';
+import { getFeedPreviewUrl, getImageUrl, isFeedBrainPlaceholder } from '@/lib/images';
 
 export interface PromptImageViewerProps {
   alt: string;
@@ -20,6 +15,9 @@ export interface PromptImageViewerProps {
   mediaType?: string;
   /** Прямой URL (например result_image_url), через getImageUrl + fallback при ошибке. */
   directSrc?: string | null;
+  vkVideoOwnerId?: number | null;
+  vkVideoId?: number | null;
+  vkVideoHash?: string | null;
 }
 
 export function PromptImageViewer({
@@ -29,6 +27,9 @@ export function PromptImageViewer({
   previewUrl,
   mediaType = 'image',
   directSrc,
+  vkVideoOwnerId,
+  vkVideoId,
+  vkVideoHash,
 }: PromptImageViewerProps) {
   const marginClass = className ?? 'mb-4';
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -62,20 +63,23 @@ export function PromptImageViewer({
         }}
         role="button"
         tabIndex={0}
-        aria-label="Открыть изображение полностью"
+        aria-label={mediaType === 'video' ? 'Открыть видео полностью' : 'Открыть изображение полностью'}
       >
-        <Image
+        <FeedMediaPreview
+          variant="intrinsic"
           src={imgSrc}
+          mediaType={mediaType}
           alt={alt}
-          width={800}
-          height={1200}
-          className={`w-full h-auto rounded-xl transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.08] ${
+          mediaClassName={`w-full h-auto rounded-xl transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.08] ${
             useBottomCrop ? 'object-contain object-bottom' : 'object-contain'
           }`}
           sizes="(max-width: 768px) 100vw, 800px"
           priority={priority}
-          unoptimized
-          onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
+          videoControls={false}
+          videoLoop
+          vkVideoOwnerId={vkVideoOwnerId}
+          vkVideoId={vkVideoId}
+          vkVideoHash={vkVideoHash}
         />
         <div
           className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-300 flex items-center justify-center rounded-xl pointer-events-none"
@@ -88,7 +92,16 @@ export function PromptImageViewer({
           </span>
         </div>
       </div>
-      <Lightbox isOpen={lightboxOpen} onClose={() => setLightboxOpen(false)} src={imgSrc} alt={alt} />
+      <Lightbox
+        isOpen={lightboxOpen}
+        onClose={() => setLightboxOpen(false)}
+        src={imgSrc}
+        alt={alt}
+        mediaType={mediaType}
+        vkVideoOwnerId={vkVideoOwnerId}
+        vkVideoId={vkVideoId}
+        vkVideoHash={vkVideoHash}
+      />
     </>
   );
 }

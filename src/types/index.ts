@@ -42,6 +42,10 @@ export interface Prompt {
   result_example?: string;
   result_image_url?: string;
   affiliate_links?: Record<string, string>;
+  /** Встраивание плеера ВК (video_ext.php). */
+  vkVideoOwnerId?: number | null;
+  vkVideoId?: number | null;
+  vkVideoHash?: string | null;
 }
 
 /**

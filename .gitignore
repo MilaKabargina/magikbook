@@ -38,3 +38,6 @@ bun.backup
 .DS_Store
 Thumbs.db
 
+# Cursor
+.cursor/
+

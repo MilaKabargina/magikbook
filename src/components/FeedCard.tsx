@@ -6,15 +6,12 @@ import type { FeedItem } from '@/types';
 import { Heart, Copy, Video as VideoIcon, Maximize2, Sparkles } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
 import { getSessionToken } from '@/lib/session';
-import {
-  getFeedPreviewUrl,
-  isFeedBrainPlaceholder,
-  TEXT_PROMPT_FEED_PLACEHOLDER,
-} from '@/lib/images';
+import { getFeedPreviewUrl, isFeedBrainPlaceholder } from '@/lib/images';
+import { getVkVideoEmbedFields } from '@/lib/vkVideo';
 import Link from 'next/link';
-import Image from 'next/image';
 import { SyntxModal } from '@/components/SyntxModal';
 import { Lightbox } from '@/components/Lightbox';
+import { FeedMediaPreview } from '@/components/FeedMediaPreview';
 
 interface FeedCardProps {
   item: FeedItem;
@@ -54,6 +51,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
   }, [item.preview_url, item.media_type]);
 
   const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
+  const vkEmbed = getVkVideoEmbedFields(item);
   const categorySlugs = item.categories?.length ? item.categories : [item.category];
   const promptForGenerate = item.prompt_text?.trim() || item.title;
 
@@ -152,16 +150,19 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
 
           {/* Square Image */}
           <div className="relative aspect-square overflow-hidden">
-            <Image
+            <FeedMediaPreview
+              variant="fill"
               src={imgSrc}
+              mediaType={item.media_type}
               alt={item.title}
-              fill
-              sizes="(max-width: 768px) 50vw, 25vw"
-              className={`${
+              mediaClassName={`${
                 useBottomCrop ? 'object-cover object-bottom' : 'object-cover'
               } transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.15]`}
-              unoptimized
-              onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
+              sizes="(max-width: 768px) 50vw, 25vw"
+              videoLoop
+              vkVideoOwnerId={vkEmbed.ownerId}
+              vkVideoId={vkEmbed.videoId}
+              vkVideoHash={vkEmbed.hash}
             />
 
             <button
@@ -297,6 +298,10 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
         onClose={() => setLightboxOpen(false)}
         src={imgSrc}
         alt={item.title}
+        mediaType={item.media_type}
+        vkVideoOwnerId={vkEmbed.ownerId}
+        vkVideoId={vkEmbed.videoId}
+        vkVideoHash={vkEmbed.hash}
         overlayClassName="z-[105]"
       />
       </>
@@ -322,14 +327,17 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
             onClick={() => setLightboxOpen(true)}
             className="relative z-0 block w-full overflow-hidden text-left cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
-            <Image
+            <FeedMediaPreview
+              variant="intrinsic"
               src={imgSrc}
+              mediaType={item.media_type}
               alt={item.title}
-              width={800}
-              height={1200}
-              className="w-full h-auto object-contain transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.1] group-hover:brightness-105"
-              unoptimized
-              onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
+              mediaClassName="w-full h-auto object-contain transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.1] group-hover:brightness-105"
+              sizes="(max-width: 768px) 100vw, 900px"
+              videoLoop
+              vkVideoOwnerId={vkEmbed.ownerId}
+              vkVideoId={vkEmbed.videoId}
+              vkVideoHash={vkEmbed.hash}
             />
             <Maximize2
               size={20}
@@ -501,6 +509,10 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
         onClose={() => setLightboxOpen(false)}
         src={imgSrc}
         alt={item.title}
+        mediaType={item.media_type}
+        vkVideoOwnerId={vkEmbed.ownerId}
+        vkVideoId={vkEmbed.videoId}
+        vkVideoHash={vkEmbed.hash}
         overlayClassName="z-[105]"
       />
     </>

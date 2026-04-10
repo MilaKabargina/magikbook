@@ -3,17 +3,39 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
+import { buildVkVideoEmbedUrl, hasVkVideoEmbed } from '@/lib/vkVideo';
 
 export interface LightboxProps {
   isOpen: boolean;
   onClose: () => void;
   src: string;
   alt: string;
+  /** Для видео — рендер {@code <video controls>} вместо {@code <img>}. */
+  mediaType?: string;
+  /** Встроенный плеер ВК (приоритет над {@code <video>}). */
+  vkVideoOwnerId?: number | null;
+  vkVideoId?: number | null;
+  vkVideoHash?: string | null;
   /** e.g. z-[105] when stacking above feed cards but below SyntxModal */
   overlayClassName?: string;
 }
 
-export function Lightbox({ isOpen, onClose, src, alt, overlayClassName = 'z-[100]' }: LightboxProps) {
+export function Lightbox({
+  isOpen,
+  onClose,
+  src,
+  alt,
+  mediaType,
+  vkVideoOwnerId,
+  vkVideoId,
+  vkVideoHash,
+  overlayClassName = 'z-[100]',
+}: LightboxProps) {
+  const vkLightbox = hasVkVideoEmbed(
+    mediaType ?? '',
+    vkVideoOwnerId ?? undefined,
+    vkVideoId ?? undefined,
+  );
   const onKeyDown = useCallback(
     (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -58,8 +80,35 @@ export function Lightbox({ isOpen, onClose, src, alt, overlayClassName = 'z-[100
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- arbitrary remote URLs in lightbox */}
-            <img src={src} alt={alt} className="max-w-[90vw] max-h-[90vh] w-auto h-auto object-contain rounded-lg" />
+            {vkLightbox && vkVideoOwnerId != null && vkVideoId != null ? (
+              <iframe
+                src={buildVkVideoEmbedUrl(
+                  Number(vkVideoOwnerId),
+                  Number(vkVideoId),
+                  vkVideoHash,
+                )}
+                title={alt}
+                className="w-[min(90vw,960px)] aspect-video max-h-[85vh] rounded-lg border-0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            ) : mediaType === 'video' ? (
+              /* eslint-disable-next-line jsx-a11y/media-has-caption */
+              <video
+                src={src}
+                controls
+                playsInline
+                className="max-w-[90vw] max-h-[90vh] w-auto h-auto object-contain rounded-lg"
+                aria-label={alt}
+              />
+            ) : (
+              /* eslint-disable-next-line @next/next/no-img-element -- arbitrary remote URLs in lightbox */
+              <img
+                src={src}
+                alt={alt}
+                className="max-w-[90vw] max-h-[90vh] w-auto h-auto object-contain rounded-lg"
+              />
+            )}
           </motion.div>
         </motion.div>
       )}

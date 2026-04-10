@@ -169,7 +169,7 @@ export function PromptActions({
     };
 
     return (
-        <div className="mt-5 space-y-4">
+        <div className="mt-5 space-y-4 w-full">
             {variables.length > 0 && (
                 <div className="p-4 rounded-xl bg-primary/10 border border-primary/30 space-y-3">
                     <p className="text-sm text-primary font-bold">Настрой переменные:</p>
@@ -189,7 +189,7 @@ export function PromptActions({
                     </div>
                 </div>
             )}
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 justify-center">
                 <button
                     onClick={handleCopy}
                     className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all ${copied

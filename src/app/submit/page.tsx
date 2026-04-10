@@ -56,14 +56,61 @@ async function parseUploadResponse(response: Response): Promise<{
   };
 }
 
-const AI_MODELS = [
-  { id: 'midjourney', name: 'Midjourney', icon: '🎨' },
-  { id: 'dalle', name: 'DALL-E', icon: '🖼️' },
-  { id: 'stable_diffusion', name: 'Stable Diffusion', icon: '🧊' },
-  { id: 'kandinsky', name: 'Kandinsky', icon: '🌸' },
-  { id: 'chatgpt', name: 'ChatGPT', icon: '💬' },
-  { id: 'claude', name: 'Claude', icon: '📚' },
-  { id: 'other', name: 'Другое', icon: '✨' },
+/** Нейросети для загрузки картинок/видео: id уходит в API как `ai_model` (строка). */
+const AI_MODELS_IMAGE_VIDEO_GROUPS: {
+  label: string;
+  models: { id: string; name: string; icon: string }[];
+}[] = [
+  {
+    label: 'Генерация изображений',
+    models: [
+      { id: 'midjourney', name: 'Midjourney', icon: '🎨' },
+      { id: 'dalle', name: 'DALL-E / DALL-E 3 (OpenAI)', icon: '🖼️' },
+      { id: 'stable_diffusion', name: 'Stable Diffusion / SDXL', icon: '🧊' },
+      { id: 'flux', name: 'Flux (Black Forest Labs)', icon: '⚡' },
+      { id: 'ideogram', name: 'Ideogram', icon: '📝' },
+      { id: 'leonardo', name: 'Leonardo.AI', icon: '🦁' },
+      { id: 'firefly', name: 'Adobe Firefly', icon: '🔥' },
+      { id: 'imagen', name: 'Google Imagen / Nano Banana', icon: '✨' },
+      { id: 'kandinsky', name: 'Kandinsky (Сбер)', icon: '🌸' },
+      { id: 'recraft', name: 'Recraft', icon: '📐' },
+      { id: 'playground', name: 'Playground AI', icon: '🛝' },
+      { id: 'bing_designer', name: 'Microsoft Designer / Bing', icon: '🔷' },
+      { id: 'nightcafe', name: 'NightCafe', icon: '🌙' },
+      { id: 'canva', name: 'Canva AI', icon: '🎀' },
+      { id: 'freepik', name: 'Freepik AI', icon: '🦅' },
+      { id: 'grok_image', name: 'Grok (xAI) — изображения', icon: '🛰️' },
+    ],
+  },
+  {
+    label: 'Генерация видео',
+    models: [
+      { id: 'runway', name: 'Runway (Gen-2 / Gen-3)', icon: '🎬' },
+      { id: 'pika', name: 'Pika Labs', icon: '🦎' },
+      { id: 'kling', name: 'Kling AI', icon: '👁️' },
+      { id: 'luma', name: 'Luma Dream Machine', icon: '💫' },
+      { id: 'veo', name: 'Google Veo', icon: '▶️' },
+      { id: 'sora', name: 'OpenAI Sora', icon: '🎞️' },
+      { id: 'haiper', name: 'Haiper', icon: '🌊' },
+      { id: 'pixverse', name: 'PixVerse', icon: '🎥' },
+      { id: 'stable_video', name: 'Stable Video Diffusion', icon: '🎦' },
+      { id: 'hailuo_minimax', name: 'MiniMax / Hailuo', icon: '🌀' },
+      { id: 'capcut', name: 'CapCut / TikTok AI', icon: '✂️' },
+      { id: 'heygen', name: 'HeyGen', icon: '🎙️' },
+      { id: 'synthesia', name: 'Synthesia', icon: '🤖' },
+    ],
+  },
+  {
+    label: 'Чаты и универсальные',
+    models: [
+      { id: 'chatgpt', name: 'ChatGPT (GPT-4o и др.)', icon: '💬' },
+      { id: 'claude', name: 'Claude', icon: '📚' },
+      { id: 'gemini', name: 'Google Gemini', icon: '♊' },
+      { id: 'replicate', name: 'Replicate (разные модели)', icon: '📦' },
+      { id: 'huggingface', name: 'Hugging Face Spaces', icon: '🤗' },
+      { id: 'other', name: 'Другое', icon: '🔮' },
+    ],
+  },
 ];
 
 export default function SubmitPage() {
@@ -333,14 +380,18 @@ export default function SubmitPage() {
                 <select
                   value={aiModel}
                   onChange={(e) => setAiModel(e.target.value)}
-                  className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary transition-colors appearance-none cursor-pointer"
+                  className="w-full max-w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary transition-colors appearance-none cursor-pointer"
                   required
                 >
                   <option value="" disabled>Выберите нейросеть...</option>
-                  {AI_MODELS.map((model) => (
-                    <option key={model.id} value={model.id}>
-                      {model.icon} {model.name}
-                    </option>
+                  {AI_MODELS_IMAGE_VIDEO_GROUPS.map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.models.map((model) => (
+                        <option key={model.id} value={model.id}>
+                          {model.icon} {model.name}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
                 <p className="text-xs text-[#f3e8ff]/50">Укажите, какой нейросетью был создан контент</p>

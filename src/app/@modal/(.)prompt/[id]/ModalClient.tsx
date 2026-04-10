@@ -4,16 +4,14 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { Copy, Shuffle, Sparkles } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
-import {
-  getFeedPreviewUrl,
-  isFeedBrainPlaceholder,
-  TEXT_PROMPT_FEED_PLACEHOLDER,
-} from '@/lib/images';
+import { getFeedPreviewUrl, isFeedBrainPlaceholder } from '@/lib/images';
 import Link from 'next/link';
-import Image from 'next/image';
+import { FeedMediaPreview } from '@/components/FeedMediaPreview';
+import { getVkVideoEmbedFields } from '@/lib/vkVideo';
 import { useRouter } from 'next/navigation';
 import { getSessionToken } from '@/lib/session';
 import { getToken } from '@/lib/auth';
+import { PromptSyntxCta } from '@/components/PromptSyntxCta';
 
 export default function ModalClient({ item }: { item: any }) {
     const router = useRouter();
@@ -35,6 +33,7 @@ export default function ModalClient({ item }: { item: any }) {
     }, [rawPreview, mediaType]);
 
     const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
+    const vkEmbed = getVkVideoEmbedFields(item);
 
     const category = getCategoryBySlug(item.category);
 
@@ -87,25 +86,27 @@ export default function ModalClient({ item }: { item: any }) {
                 {/* Image: full frame in modal; плейсхолдер при битом URL или image без файла */}
                 {showImage ? (
                     <div className="relative w-full flex justify-center bg-black/40 md:rounded-t-2xl shrink-0 overflow-hidden">
-                        <Image
+                        <FeedMediaPreview
+                            variant="intrinsic"
                             src={imgSrc}
+                            mediaType={mediaType}
                             alt={item.title}
-                            width={1200}
-                            height={1600}
-                            className={`w-full h-auto max-h-[min(52vh,720px)] ${
+                            mediaClassName={`w-full h-auto max-h-[min(52vh,720px)] ${
                                 useBottomCrop ? 'object-contain object-bottom' : 'object-contain'
                             }`}
                             sizes="(max-width: 768px) 100vw, 900px"
-                            unoptimized
-                            onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
+                            videoLoop
+                            vkVideoOwnerId={vkEmbed.ownerId}
+                            vkVideoId={vkEmbed.videoId}
+                            vkVideoHash={vkEmbed.hash}
                         />
                     </div>
                 ) : null}
 
                 {/* Content */}
-                <div className="p-6 overflow-y-auto">
+                <div className="p-6 overflow-y-auto flex flex-col items-center text-center">
                     {/* Category badges */}
-                    <div className="flex flex-wrap gap-2 mb-4">
+                    <div className="flex flex-wrap gap-2 mb-4 justify-center w-full">
                         {category && (
                             <span className="px-3 py-1 rounded-full bg-[#b87333]/20 text-sm text-[#b87333] border border-[#b87333]/30">
                                 {category.emoji} {category.title}
@@ -113,23 +114,25 @@ export default function ModalClient({ item }: { item: any }) {
                         )}
                     </div>
 
-                    <h2 className="text-2xl font-cinzel font-bold text-[#f3e8ff] mb-4">{item.title}</h2>
+                    <h2 className="text-2xl font-cinzel font-bold text-[#f3e8ff] mb-4 w-full">{item.title}</h2>
 
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center justify-center gap-2 mb-3 w-full">
                         <Sparkles size={18} className="text-primary" />
                         <span className="font-bold text-[#f3e8ff]">Промпт:</span>
                     </div>
 
                     {/* Prompt text */}
-                    <div className="relative mb-6">
-                        <pre className="p-4 rounded-xl bg-[#1a0533] border-l-4 border-primary text-[#f3e8ff]/90 font-mono text-sm leading-relaxed whitespace-pre-wrap overflow-x-auto">
+                    <div className="relative mb-6 w-full">
+                        <pre className="p-4 rounded-xl bg-[#1a0533] border-l-4 border-primary text-[#f3e8ff]/90 font-mono text-sm leading-relaxed whitespace-pre-wrap overflow-x-auto text-left">
                             {processedText}
                         </pre>
                     </div>
 
+                    <PromptSyntxCta promptText={processedText} className="w-full justify-center" />
+
                     {/* Variables Input UI */}
                     {variables.length > 0 && (
-                        <div className="mb-6 p-4 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30 space-y-3">
+                        <div className="mb-6 p-4 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30 space-y-3 w-full text-left">
                             <p className="text-sm text-[#b87333] font-bold">Настрой переменные:</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {variables.map((v) => (
@@ -149,7 +152,7 @@ export default function ModalClient({ item }: { item: any }) {
                     )}
 
                     {/* Actions */}
-                    <div className="flex flex-wrap gap-3 mb-4 mt-auto">
+                    <div className="flex flex-wrap gap-3 mb-4 mt-auto justify-center w-full">
                         <button
                             onClick={handleCopy}
                             className={`flex-1 md:flex-none py-3 px-6 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 ${copied

@@ -6,6 +6,7 @@ import { Metadata } from 'next';
 import { PromptActions } from './PromptActions';
 import { PromptSyntxCta } from '@/components/PromptSyntxCta';
 import { PromptImageViewer } from '@/components/PromptImageViewer';
+import { getVkVideoEmbedFields } from '@/lib/vkVideo';
 
 async function fetchPrompt(id: string) {
   const apiBase = process.env.BACKEND_URL || 'http://magikbook-api:8000';
@@ -105,6 +106,7 @@ export default async function PromptPage({
   const promptText = item.prompt_text || item.promptText;
   const previewUrl = item.preview_url || item.previewUrl;
   const mediaType = item.media_type || 'image';
+  const vkEmbed = getVkVideoEmbedFields(item);
   const showMainImage =
     mediaType !== 'text' || !!(previewUrl && String(previewUrl).trim());
 
@@ -113,26 +115,38 @@ export default async function PromptPage({
       <Header />
       <main className="flex-1 container mx-auto px-4 py-10">
         <Link href="/feed" className="text-sm text-primary hover:text-primary/80">← Назад в ленту</Link>
-        <article className="max-w-3xl mt-4 rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-6 overflow-visible">
+        <article className="max-w-3xl mt-4 rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-6 overflow-visible flex flex-col items-center text-center">
           {category && (
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#b87333]/20 text-[#b87333] text-sm mb-3">
-              <span>{category.emoji}</span>
-              <span>{category.title}</span>
+            <div className="w-full flex justify-center mb-3">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#b87333]/20 text-[#b87333] text-sm">
+                <span>{category.emoji}</span>
+                <span>{category.title}</span>
+              </div>
             </div>
           )}
-          <h1 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4">{title}</h1>
+          <h1 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4 w-full">{title}</h1>
           {showMainImage && (
-            <PromptImageViewer previewUrl={previewUrl} mediaType={mediaType} alt={title} priority />
+            <div className="w-full">
+              <PromptImageViewer
+                previewUrl={previewUrl}
+                mediaType={mediaType}
+                alt={title}
+                priority
+                vkVideoOwnerId={vkEmbed.ownerId}
+                vkVideoId={vkEmbed.videoId}
+                vkVideoHash={vkEmbed.hash}
+              />
+            </div>
           )}
-          <pre className="p-4 rounded-xl bg-[#0d0118] border-l-4 border-primary text-[#f3e8ff]/90 whitespace-pre-wrap">
+          <pre className="p-4 rounded-xl bg-[#0d0118] border-l-4 border-primary text-[#f3e8ff]/90 whitespace-pre-wrap w-full text-left mt-4">
             {promptText}
           </pre>
 
-          <PromptSyntxCta promptText={promptText} />
+          <PromptSyntxCta promptText={promptText} className="w-full justify-center" />
 
           {/* Пример результата */}
           {(item.result_image_url || item.result_example) && (
-            <div className="mt-6 p-4 rounded-xl bg-green-500/10 border border-green-500/30">
+            <div className="mt-6 p-4 rounded-xl bg-green-500/10 border border-green-500/30 w-full text-left">
               <h2 className="text-sm font-bold text-green-400 mb-3 flex items-center gap-2">
                 <span>✨</span> Пример результата
               </h2>
@@ -151,7 +165,7 @@ export default async function PromptPage({
 
           {/* Партнёрские ссылки */}
           {item.affiliate_links && Object.keys(item.affiliate_links).length > 0 && (
-            <div className="mt-4 p-4 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30">
+            <div className="mt-4 p-4 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30 w-full text-left">
               <p className="text-sm font-bold text-[#b87333] mb-3">Попробуй промпт в нейросети:</p>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(item.affiliate_links as Record<string, string>).map(([name, url]) => (
