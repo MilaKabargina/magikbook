@@ -32,14 +32,44 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SEO_KEYWORDS = [
+  "примеры промптов",
+  "промпт пример",
+  "примеры промптов для фото",
+  "примеры промптов для нейросети",
+  "пример промпта для нейросети",
+  "промпт инжиниринг пример",
+  "библиотека промптов",
+  "примеры промптов для генерации изображений",
+  "промпт для ии примеры",
+  "few shot промпт примеры",
+  "промпт для генерации изображения пример",
+  "пример промпта для создания фото",
+  "промпты для фото с примерами",
+  "примеры промптов для картинок",
+  "пример промпта для фотографии",
+  "MagikBook",
+  "промпты",
+  "ChatGPT",
+  "Claude",
+  "Gemini",
+  "Midjourney",
+  "нейросеть",
+  "ИИ",
+  "генератор промптов",
+  "VibeCraft",
+];
+
 export const metadata: Metadata = {
-  title: "MagikBook — Магическая книга промптов",
-  description: "Опиши задачу — получи готовый промпт для ChatGPT, Claude или Gemini. Магическая книга промптов на все случаи жизни по методике VibeCraft.",
-  keywords: "промпты, ChatGPT, Claude, Gemini, AI, ИИ, генератор промптов, VibeCraft",
+  title: "MagikBook — библиотека промптов и примеры для ИИ",
+  description:
+    "Примеры промптов для нейросети и ИИ: готовые промпты для фото, генерации изображений и картинок. Библиотека промптов, промпт-инжиниринг и few-shot примеры — копируй в ChatGPT, Midjourney и другие модели.",
+  keywords: SEO_KEYWORDS,
   authors: [{ name: "MagikBook" }],
   openGraph: {
-    title: "MagikBook — Магическая книга промптов",
-    description: "Опиши задачу — получи готовый промпт для ChatGPT, Claude или Gemini",
+    title: "MagikBook — библиотека промптов и примеры для ИИ",
+    description:
+      "Примеры промптов для нейросети: фото, картинки, генерация изображений. Промпт-инжиниринг и few-shot примеры в одной библиотеке.",
     url: "https://magikbook.ru",
     siteName: "MagikBook",
     locale: "ru_RU",
@@ -47,8 +77,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "MagikBook — Магическая книга промптов",
-    description: "Опиши задачу — получи готовый промпт для ChatGPT, Claude или Gemini",
+    title: "MagikBook — библиотека промптов и примеры для ИИ",
+    description:
+      "Примеры промптов для нейросети и генерации изображений. Библиотека промптов и промпт-инжиниринг.",
   },
   verification: {
     yandex: "9fabc928e421cd36",

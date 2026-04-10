@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
+import { isLikelyVideoFileUrl } from '@/lib/images';
 import { hasVkVideoEmbed } from '@/lib/vkVideo';
 import { VkVideoPreview } from '@/components/VkVideoPreview';
 
@@ -88,7 +89,7 @@ export function Lightbox({
                 videoId={Number(vkVideoId)}
                 variant="lightbox"
               />
-            ) : mediaType === 'video' ? (
+            ) : mediaType === 'video' && isLikelyVideoFileUrl(src) ? (
               /* eslint-disable-next-line jsx-a11y/media-has-caption */
               <video
                 src={src}
@@ -96,6 +97,13 @@ export function Lightbox({
                 playsInline
                 className="max-w-[90vw] max-h-[90vh] w-auto h-auto object-contain rounded-lg"
                 aria-label={alt}
+              />
+            ) : mediaType === 'video' ? (
+              /* eslint-disable-next-line @next/next/no-img-element -- постер в ленте, в лайтбоксе без mp4 */
+              <img
+                src={src}
+                alt={alt}
+                className="max-w-[90vw] max-h-[90vh] w-auto h-auto object-contain rounded-lg"
               />
             ) : (
               /* eslint-disable-next-line @next/next/no-img-element -- arbitrary remote URLs in lightbox */

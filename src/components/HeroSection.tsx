@@ -53,7 +53,7 @@ export function HeroSection({ totalCount, textCount, imageCount }: HeroSectionPr
           </h1>
 
           <p className="text-lg md:text-xl text-[#f3e8ff]/80 mb-8 max-w-xl font-crimson">
-            Отмазки, пикап, резюме, договоры, картинки и видео — промпты для любой ситуации!
+            Отмазки, пикап, резюме, договоры, картинки и видео — готовые примеры промптов для нейросети и любой ситуации.
           </p>
 
           <HeroActions />

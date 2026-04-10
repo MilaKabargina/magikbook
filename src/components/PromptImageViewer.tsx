@@ -3,7 +3,12 @@
 import { useState, useEffect } from 'react';
 import { Lightbox } from '@/components/Lightbox';
 import { FeedMediaPreview } from '@/components/FeedMediaPreview';
-import { getFeedPreviewUrl, getImageUrl, isFeedBrainPlaceholder } from '@/lib/images';
+import {
+  getFeedPreviewUrl,
+  getImageUrl,
+  isFeedBrainPlaceholder,
+  isVideoFeedPlaceholder,
+} from '@/lib/images';
 
 export interface PromptImageViewerProps {
   alt: string;
@@ -40,18 +45,20 @@ export function PromptImageViewer({
   const [imgSrc, setImgSrc] = useState(() =>
     directSrc != null && String(directSrc).trim() !== ''
       ? getImageUrl(directSrc)
-      : getFeedPreviewUrl(previewUrl, mediaType, resultImageUrl),
+      : getFeedPreviewUrl(previewUrl, mediaType, resultImageUrl, 'viewer'),
   );
 
   useEffect(() => {
     const next =
       directSrc != null && String(directSrc).trim() !== ''
         ? getImageUrl(directSrc)
-        : getFeedPreviewUrl(previewUrl, mediaType, resultImageUrl);
+        : getFeedPreviewUrl(previewUrl, mediaType, resultImageUrl, 'viewer');
     setImgSrc(next);
   }, [directSrc, previewUrl, mediaType, resultImageUrl]);
 
-  const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
+  const useBottomCrop =
+    isFeedBrainPlaceholder(imgSrc) ||
+    (mediaType === 'video' && isVideoFeedPlaceholder(imgSrc));
 
   return (
     <>
@@ -73,6 +80,7 @@ export function PromptImageViewer({
           src={imgSrc}
           mediaType={mediaType}
           alt={alt}
+          presentation="full"
           mediaClassName={`w-full h-auto rounded-xl transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.08] ${
             useBottomCrop ? 'object-contain object-bottom' : 'object-contain'
           }`}

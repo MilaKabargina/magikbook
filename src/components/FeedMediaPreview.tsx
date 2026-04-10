@@ -2,23 +2,20 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { TEXT_PROMPT_FEED_PLACEHOLDER, isFeedBrainPlaceholder } from '@/lib/images';
+import {
+  TEXT_PROMPT_FEED_PLACEHOLDER,
+  VIDEO_FEED_PLACEHOLDER,
+  isFeedBrainPlaceholder,
+  isLikelyVideoFileUrl,
+  isVideoFeedPlaceholder,
+} from '@/lib/images';
 import { hasVkVideoEmbed } from '@/lib/vkVideo';
 import { VkVideoPreview } from '@/components/VkVideoPreview';
 
 export type FeedMediaVariant = 'fill' | 'intrinsic';
 
-/**
- * Путь в URL похож на видеофайл, который корректно играет в {@code <video>}.
- * Обложки jpg/png/webp/svg и заглушки — false (нужен {@code <img>}/next/image).
- */
-function isLikelyVideoFileUrl(src: string): boolean {
-  if (!src || isFeedBrainPlaceholder(src)) {
-    return false;
-  }
-  const pathOnly = src.split('?')[0].split('#')[0].toLowerCase();
-  return /\.(mp4|webm|ogg|mov|m4v|m3u8)$/i.test(pathOnly);
-}
+/** `feed` — только постер в сетке (без VK-превью-компонента и без {@code <video>}). */
+export type FeedMediaPresentation = 'feed' | 'full';
 
 export interface FeedMediaPreviewProps {
   /** URL превью (картинка или mp4/webm). */
@@ -41,6 +38,8 @@ export interface FeedMediaPreviewProps {
   vkVideoId?: number | null;
   /** Зарезервировано (раньше для video_ext). */
   vkVideoHash?: string | null;
+  /** Режим ленты: постер + без автоплея; на странице промпта — полное поведение. */
+  presentation?: FeedMediaPresentation;
 }
 
 /**
@@ -60,18 +59,23 @@ export function FeedMediaPreview({
   videoControls = false,
   vkVideoOwnerId,
   vkVideoId,
+  presentation = 'full',
 }: FeedMediaPreviewProps) {
   const [src, setSrc] = useState(initialSrc);
   const isVideo = mediaType === 'video';
-  const placeholderVisual = isFeedBrainPlaceholder(src);
+  const placeholderVisual =
+    isFeedBrainPlaceholder(src) || (isVideo && isVideoFeedPlaceholder(src));
 
   useEffect(() => {
     setSrc(initialSrc);
   }, [initialSrc]);
 
-  const onMediaError = () => setSrc(TEXT_PROMPT_FEED_PLACEHOLDER);
+  const onMediaError = () =>
+    setSrc(mediaType === 'text' ? TEXT_PROMPT_FEED_PLACEHOLDER : VIDEO_FEED_PLACEHOLDER);
 
-  if (hasVkVideoEmbed(mediaType, vkVideoOwnerId, vkVideoId)) {
+  const feedVideoPosterOnly = presentation === 'feed' && isVideo;
+
+  if (!feedVideoPosterOnly && hasVkVideoEmbed(mediaType, vkVideoOwnerId, vkVideoId)) {
     return (
       <VkVideoPreview
         previewSrc={src}
@@ -87,7 +91,7 @@ export function FeedMediaPreview({
     );
   }
 
-  if (isVideo && isLikelyVideoFileUrl(src)) {
+  if (isVideo && isLikelyVideoFileUrl(src) && !feedVideoPosterOnly) {
     const videoClasses =
       variant === 'fill'
         ? `absolute inset-0 w-full h-full object-cover ${mediaClassName ?? ''}`

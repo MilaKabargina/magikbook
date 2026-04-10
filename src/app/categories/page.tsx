@@ -5,11 +5,13 @@ import { allCategories } from '@/lib/categories';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Все категории промптов — MagikBook',
-  description: 'Каталог категорий AI-промптов для ChatGPT, Midjourney и других нейросетей. Тексты, картинки, видео, бизнес и развлечения.',
+  title: 'Категории — библиотека промптов и примеры для ИИ',
+  description:
+    'Каталог категорий: примеры промптов для нейросети, фото и генерации картинок. Промпт-инжиниринг, тексты и визуальные промпты для ChatGPT, Midjourney и др.',
   openGraph: {
-    title: 'Все категории промптов — MagikBook',
-    description: 'Каталог категорий AI-промптов для ChatGPT, Midjourney и других нейросетей.',
+    title: 'Категории — библиотека промптов MagikBook',
+    description:
+      'Библиотека промптов по темам: примеры для ИИ, фото и изображений.',
   },
 };
 

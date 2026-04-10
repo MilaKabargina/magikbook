@@ -3,12 +3,12 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { FeedMediaPreview } from '@/components/FeedMediaPreview';
-import { getFeedPreviewUrl, isFeedBrainPlaceholder } from '@/lib/images';
+import { getFeedPreviewUrl, isFeedBrainPlaceholder, isVideoFeedPlaceholder } from '@/lib/images';
 import { getCategoryBySlug } from '@/lib/categories';
 import { Heart, Copy, Video as VideoIcon } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
 import { getSessionToken } from '@/lib/session';
-import { getVkVideoEmbedFields } from '@/lib/vkVideo';
+import { buildVkVideoWatchUrl, getVkVideoEmbedFields } from '@/lib/vkVideo';
 
 interface MasonryItem {
   id: string;
@@ -73,17 +73,24 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
   const [isHovered, setIsHovered] = useState(false);
   const mediaType = item.media_type ?? 'image';
   const [imgSrc, setImgSrc] = useState(() =>
-    getFeedPreviewUrl(item.preview_url, mediaType, item.result_image_url),
+    getFeedPreviewUrl(item.preview_url, mediaType, item.result_image_url, 'feed'),
   );
 
   useEffect(() => {
-    setImgSrc(getFeedPreviewUrl(item.preview_url, mediaType, item.result_image_url));
+    setImgSrc(getFeedPreviewUrl(item.preview_url, mediaType, item.result_image_url, 'feed'));
   }, [item.preview_url, mediaType, item.result_image_url]);
 
   const category = getCategoryBySlug(item.category);
   const gradientClass = getCategoryGradient(item.category);
-  const placeholderTile = isFeedBrainPlaceholder(imgSrc);
+  const placeholderTile =
+    isFeedBrainPlaceholder(imgSrc) ||
+    (mediaType === 'video' && isVideoFeedPlaceholder(imgSrc));
   const vkEmbed = getVkVideoEmbedFields(item);
+  const hasVk =
+    vkEmbed.ownerId != null &&
+    vkEmbed.videoId != null &&
+    !Number.isNaN(Number(vkEmbed.ownerId)) &&
+    !Number.isNaN(Number(vkEmbed.videoId));
 
   const handleLike = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -130,9 +137,9 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
           className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-300 z-10 pointer-events-none`}
         />
 
-        {/* Превью: для видео — <video>, иначе <Image> (mp4 в img даёт onError → заглушка). */}
         <FeedMediaPreview
           variant="fill"
+          presentation="feed"
           src={imgSrc}
           mediaType={mediaType}
           alt={item.title}
@@ -155,10 +162,27 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
           </div>
         )}
 
-        {/* Video badge */}
         {item.media_type === 'video' && (
-          <div className="absolute top-2 right-2 z-20 px-2 py-1 rounded-full bg-purple-600/80 backdrop-blur-sm">
-            <VideoIcon size={12} className="text-white" />
+          <div className="absolute bottom-3 left-2 right-2 z-20 flex items-center justify-between gap-2 pointer-events-none">
+            <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-purple-600/85 backdrop-blur-sm border border-white/15">
+              <VideoIcon size={12} className="text-white" />
+              <span className="text-[10px] font-bold text-white uppercase">Video</span>
+            </div>
+            {hasVk ? (
+              <a
+                href={buildVkVideoWatchUrl(Number(vkEmbed.ownerId), Number(vkEmbed.videoId))}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="pointer-events-auto inline-flex items-center justify-center rounded-full border border-primary/50 bg-[#0d0118]/90 px-2.5 py-1 text-[10px] font-bold text-[#f3e8ff] shadow-md transition hover:border-primary hover:bg-primary/20"
+              >
+                Открыть в VK
+              </a>
+            ) : (
+              <span className="inline-flex items-center justify-center rounded-full border border-white/25 bg-black/55 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+                Смотреть
+              </span>
+            )}
           </div>
         )}
 

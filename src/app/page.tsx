@@ -6,13 +6,38 @@ import { HeroSection } from '@/components/HeroSection';
 import { BattleArena } from '@/components/BattleArena';
 import { DailyPromptMagic } from '@/components/DailyPromptMagic';
 import { MasonryImageGrid } from '@/components/MasonryImageGrid';
+import { HomeSeoJsonLd } from '@/components/SeoJsonLd';
 import { popularTextSlugs, getCategoryBySlug, textOnlyCategories, popularImageSlugs } from '@/lib/categories';
-import { getImageUrl } from '@/lib/images';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 
 /** Без долгого кэша страницы: счётчики и блоки должны подтягивать актуальные данные с API. */
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'MagikBook — примеры промптов для нейросети, фото и генерации изображений',
+  description:
+    'Библиотека промптов: примеры для ИИ, промпт для генерации изображения, few-shot промпты и промпт-инжиниринг. Примеры промптов для фото, картинок и нейросети — копируй и используй.',
+  alternates: {
+    canonical: 'https://magikbook.ru',
+  },
+  openGraph: {
+    title: 'MagikBook — примеры промптов для нейросети и генерации картинок',
+    description:
+      'Примеры промптов для фото и ИИ, библиотека промптов и готовые формулировки для Midjourney, ChatGPT и других моделей.',
+    url: 'https://magikbook.ru',
+    siteName: 'MagikBook',
+    locale: 'ru_RU',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'MagikBook — примеры промптов для нейросети и генерации картинок',
+    description:
+      'Библиотека промптов: примеры для фото, few-shot и промпт-инжиниринг.',
+  },
+};
 
 // Data fetching helper (Server side)
 async function getHomepageData() {
@@ -103,6 +128,7 @@ export default async function HomePage() {
 
   return (
     <div className="min-h-screen bg-[#0d0118]">
+      <HomeSeoJsonLd />
       <Header />
 
       {/* HERO SECTION */}
@@ -273,6 +299,26 @@ export default async function HomePage() {
               </button>
             </Link>
           </div>
+        </div>
+      </section>
+
+      <section
+        className="py-12 md:py-16 bg-[#0d0118] border-t border-primary/15"
+        aria-labelledby="seo-prompt-library-heading"
+      >
+        <div className="container mx-auto px-4 max-w-3xl">
+          <h2
+            id="seo-prompt-library-heading"
+            className="text-xl md:text-2xl font-cinzel font-bold text-[#f3e8ff] mb-4 text-center"
+          >
+            Библиотека промптов и примеры для нейросети
+          </h2>
+          <p className="text-[#f3e8ff]/75 text-sm md:text-base leading-relaxed text-center">
+            MagikBook — библиотека промптов с примерами для нейросети и ИИ: примеры промптов для фото, генерации
+            изображений и картинок, промпт-инжиниринг и few-shot формулировки. Ищешь пример промпта для создания фото или
+            фотографии — открой ленту и категории, копируй готовый промпт для ИИ (Midjourney, ChatGPT и др.) и подстраивай
+            под задачу.
+          </p>
         </div>
       </section>
 

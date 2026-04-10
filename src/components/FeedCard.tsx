@@ -1,13 +1,13 @@
 'use client';
 
 import { motion, AnimatePresence } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import type { FeedItem } from '@/types';
 import { Heart, Copy, Video as VideoIcon, Maximize2, Sparkles } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
 import { getSessionToken } from '@/lib/session';
-import { getFeedPreviewUrl, isFeedBrainPlaceholder } from '@/lib/images';
-import { getVkVideoEmbedFields } from '@/lib/vkVideo';
+import { getFeedPreviewUrl, isFeedBrainPlaceholder, isVideoFeedPlaceholder } from '@/lib/images';
+import { buildVkVideoWatchUrl, getVkVideoEmbedFields } from '@/lib/vkVideo';
 import Link from 'next/link';
 import { SyntxModal } from '@/components/SyntxModal';
 import { Lightbox } from '@/components/Lightbox';
@@ -43,15 +43,27 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const [imgSrc, setImgSrc] = useState(() =>
-    getFeedPreviewUrl(item.preview_url, item.media_type, item.result_image_url),
+    getFeedPreviewUrl(item.preview_url, item.media_type, item.result_image_url, 'feed'),
   );
 
   useEffect(() => {
-    setImgSrc(getFeedPreviewUrl(item.preview_url, item.media_type, item.result_image_url));
+    setImgSrc(getFeedPreviewUrl(item.preview_url, item.media_type, item.result_image_url, 'feed'));
   }, [item.preview_url, item.media_type, item.result_image_url]);
 
-  const placeholderTile = isFeedBrainPlaceholder(imgSrc);
+  const viewerSrc = useMemo(
+    () => getFeedPreviewUrl(item.preview_url, item.media_type, item.result_image_url, 'viewer'),
+    [item.preview_url, item.media_type, item.result_image_url],
+  );
+
+  const placeholderTile =
+    isFeedBrainPlaceholder(imgSrc) ||
+    (item.media_type === 'video' && isVideoFeedPlaceholder(imgSrc));
   const vkEmbed = getVkVideoEmbedFields(item);
+  const hasVk =
+    vkEmbed.ownerId != null &&
+    vkEmbed.videoId != null &&
+    !Number.isNaN(Number(vkEmbed.ownerId)) &&
+    !Number.isNaN(Number(vkEmbed.videoId));
   const categorySlugs = item.categories?.length ? item.categories : [item.category];
   const promptForGenerate = item.prompt_text?.trim() || item.title;
 
@@ -152,6 +164,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
           <div className="relative aspect-square overflow-hidden">
             <FeedMediaPreview
               variant="fill"
+              presentation="feed"
               src={imgSrc}
               mediaType={item.media_type}
               alt={item.title}
@@ -187,10 +200,28 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
               </div>
             )}
 
-            {/* Video badge */}
+            {/* Видео: бейдж + CTA (постер в сетке, без автоплея) */}
             {item.media_type === 'video' && (
-              <div className="absolute top-2 right-2 z-10 px-2 py-1 rounded-full bg-purple-600/80 backdrop-blur-sm flex items-center gap-1">
-                <VideoIcon size={10} className="text-white" />
+              <div className="absolute bottom-3 left-2 right-2 z-[15] flex items-center justify-between gap-2 pointer-events-none">
+                <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-purple-600/85 backdrop-blur-sm border border-white/15">
+                  <VideoIcon size={10} className="text-white" />
+                  <span className="text-[10px] font-bold text-white uppercase">Video</span>
+                </div>
+                {hasVk ? (
+                  <a
+                    href={buildVkVideoWatchUrl(Number(vkEmbed.ownerId), Number(vkEmbed.videoId))}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => e.stopPropagation()}
+                    className="pointer-events-auto inline-flex items-center justify-center rounded-full border border-primary/50 bg-[#0d0118]/90 px-3 py-1.5 text-[11px] font-bold text-[#f3e8ff] shadow-lg shadow-black/40 transition hover:border-primary hover:bg-primary/20"
+                  >
+                    Открыть в VK
+                  </a>
+                ) : (
+                  <span className="inline-flex items-center justify-center rounded-full border border-white/25 bg-black/55 px-3 py-1.5 text-[11px] font-bold text-white backdrop-blur-sm">
+                    Смотреть
+                  </span>
+                )}
               </div>
             )}
 
@@ -296,7 +327,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
       <Lightbox
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-        src={imgSrc}
+        src={viewerSrc}
         alt={item.title}
         mediaType={item.media_type}
         vkVideoOwnerId={vkEmbed.ownerId}
@@ -322,13 +353,13 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
         <div className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none`} />
 
         <div className="relative overflow-hidden bg-[#0d0118]">
-          <button
-            type="button"
-            onClick={() => setLightboxOpen(true)}
-            className="relative z-0 block w-full overflow-hidden text-left cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          <Link
+            href={`/prompt/${item.id}`}
+            className="relative z-0 block w-full overflow-hidden text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <FeedMediaPreview
               variant="intrinsic"
+              presentation="feed"
               src={imgSrc}
               mediaType={item.media_type}
               alt={item.title}
@@ -339,26 +370,38 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
               vkVideoId={vkEmbed.videoId}
               vkVideoHash={vkEmbed.hash}
             />
-            <Maximize2
-              size={20}
-              className="absolute top-3 right-3 z-[5] text-white/90 drop-shadow-md opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
-              aria-hidden
-            />
-          </button>
+          </Link>
 
           <div
             className={`absolute inset-0 bg-gradient-to-t ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-500 mix-blend-overlay pointer-events-none`}
           />
 
           {item.media_type === 'video' && (
-            <motion.div
-              initial={{ scale: 0, rotate: -180 }}
-              animate={{ scale: 1, rotate: 0 }}
-              className="absolute top-3 right-12 z-[6] px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 backdrop-blur-sm flex items-center gap-1.5 shadow-lg shadow-purple-500/30 pointer-events-none"
-            >
-              <VideoIcon size={14} className="text-white" />
-              <span className="text-xs text-white font-bold">VIDEO</span>
-            </motion.div>
+            <div className="absolute bottom-4 left-4 right-4 z-[8] flex items-center justify-between gap-3 pointer-events-none">
+              <motion.div
+                initial={{ scale: 0, rotate: -180 }}
+                animate={{ scale: 1, rotate: 0 }}
+                className="px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 backdrop-blur-sm flex items-center gap-1.5 shadow-lg shadow-purple-500/30"
+              >
+                <VideoIcon size={14} className="text-white" />
+                <span className="text-xs text-white font-bold">VIDEO</span>
+              </motion.div>
+              {hasVk ? (
+                <a
+                  href={buildVkVideoWatchUrl(Number(vkEmbed.ownerId), Number(vkEmbed.videoId))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => e.stopPropagation()}
+                  className="pointer-events-auto inline-flex items-center justify-center rounded-full border border-primary/50 bg-[#0d0118]/90 px-4 py-2 text-xs font-bold text-[#f3e8ff] shadow-lg transition hover:border-primary hover:bg-primary/20"
+                >
+                  Открыть в VK
+                </a>
+              ) : (
+                <span className="inline-flex items-center justify-center rounded-full border border-white/25 bg-black/55 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm">
+                  Смотреть
+                </span>
+              )}
+            </div>
           )}
 
           <div className="absolute inset-0 z-[2] flex flex-col justify-end p-4 pointer-events-none">
@@ -503,17 +546,6 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
         isOpen={showSyntxModal}
         onClose={() => setShowSyntxModal(false)}
         promptText={promptForGenerate}
-      />
-      <Lightbox
-        isOpen={lightboxOpen}
-        onClose={() => setLightboxOpen(false)}
-        src={imgSrc}
-        alt={item.title}
-        mediaType={item.media_type}
-        vkVideoOwnerId={vkEmbed.ownerId}
-        vkVideoId={vkEmbed.videoId}
-        vkVideoHash={vkEmbed.hash}
-        overlayClassName="z-[105]"
       />
     </>
   );

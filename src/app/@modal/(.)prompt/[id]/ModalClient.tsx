@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { useState, useEffect } from 'react';
 import { Copy, Shuffle, Sparkles } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
-import { getFeedPreviewUrl, isFeedBrainPlaceholder } from '@/lib/images';
+import { getFeedPreviewUrl, isFeedBrainPlaceholder, isVideoFeedPlaceholder } from '@/lib/images';
 import Link from 'next/link';
 import { FeedMediaPreview } from '@/components/FeedMediaPreview';
 import { getVkVideoEmbedFields } from '@/lib/vkVideo';
@@ -53,14 +53,16 @@ export default function ModalClient({ item }: { item: any }) {
         mediaType === 'text';
 
     const [imgSrc, setImgSrc] = useState(() =>
-        getFeedPreviewUrl(rawPreview, mediaType, rawResult),
+        getFeedPreviewUrl(rawPreview, mediaType, rawResult, 'viewer'),
     );
 
     useEffect(() => {
-        setImgSrc(getFeedPreviewUrl(rawPreview, mediaType, rawResult));
+        setImgSrc(getFeedPreviewUrl(rawPreview, mediaType, rawResult, 'viewer'));
     }, [rawPreview, mediaType, rawResult]);
 
-    const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
+    const useBottomCrop =
+        isFeedBrainPlaceholder(imgSrc) ||
+        (mediaType === 'video' && isVideoFeedPlaceholder(imgSrc));
     const vkEmbed = getVkVideoEmbedFields(prompt);
 
     const category = getCategoryBySlug(prompt.category);
@@ -119,6 +121,7 @@ export default function ModalClient({ item }: { item: any }) {
                             src={imgSrc}
                             mediaType={mediaType}
                             alt={prompt.title}
+                            presentation="full"
                             mediaClassName={`w-full h-auto max-h-[min(52vh,720px)] ${
                                 useBottomCrop ? 'object-contain object-bottom' : 'object-contain'
                             }`}

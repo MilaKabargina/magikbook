@@ -2,7 +2,11 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { TEXT_PROMPT_FEED_PLACEHOLDER, isFeedBrainPlaceholder } from '@/lib/images';
+import {
+  VIDEO_FEED_PLACEHOLDER,
+  isFeedBrainPlaceholder,
+  isVideoFeedPlaceholder,
+} from '@/lib/images';
 import { buildVkVideoWatchUrl } from '@/lib/vkVideo';
 
 export interface VkVideoPreviewProps {
@@ -33,8 +37,8 @@ export function VkVideoPreview({
   priority,
 }: VkVideoPreviewProps) {
   const [failed, setFailed] = useState(false);
-  const src = failed ? TEXT_PROMPT_FEED_PLACEHOLDER : previewSrc;
-  const ph = isFeedBrainPlaceholder(src);
+  const src = failed ? VIDEO_FEED_PLACEHOLDER : previewSrc;
+  const ph = isFeedBrainPlaceholder(src) || isVideoFeedPlaceholder(src);
   const vkUrl = buildVkVideoWatchUrl(ownerId, videoId);
 
   const cta = (
