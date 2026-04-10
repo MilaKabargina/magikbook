@@ -128,7 +128,7 @@ export default function ModalClient({ item }: { item: any }) {
                         </pre>
                     </div>
 
-                    <PromptSyntxCta promptText={processedText} className="w-full justify-center" />
+                    <PromptSyntxCta variant="featured" promptText={processedText} />
 
                     {/* Variables Input UI */}
                     {variables.length > 0 && (

@@ -142,7 +142,7 @@ export default async function PromptPage({
             {promptText}
           </pre>
 
-          <PromptSyntxCta promptText={promptText} className="w-full justify-center" />
+          <PromptSyntxCta variant="featured" promptText={promptText} />
 
           {/* Пример результата */}
           {(item.result_image_url || item.result_example) && (

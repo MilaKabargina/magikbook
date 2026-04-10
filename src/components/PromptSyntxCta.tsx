@@ -3,10 +3,19 @@
 import { useState } from 'react';
 import { SyntxModal } from '@/components/SyntxModal';
 
+const HERO_BUTTON_CLASS =
+  `group relative flex items-center justify-center gap-3 rounded-2xl
+   font-black uppercase tracking-wide
+   bg-gradient-to-r from-[#b87333]/40 via-[#a16207]/30 to-primary/40
+   border-2 border-amber-400/70 hover:border-amber-300
+   text-amber-100 hover:text-white
+   shadow-[0_0_28px_rgba(234,179,8,0.35),inset_0_1px_0_rgba(255,255,255,0.15)]
+   hover:shadow-[0_0_40px_rgba(251,191,36,0.55)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]`;
+
 export interface PromptSyntxCtaProps {
   promptText?: string;
-  /** `hero` — крупная яркая CTA для ключевых блоков (my-prompt, битва). */
-  variant?: 'inline' | 'hero';
+  /** `hero` — крупная CTA в ряду (битва и т.д.). `featured` — та же стилистика, по центру блока (модалка / страница промпта). */
+  variant?: 'inline' | 'hero' | 'featured';
   className?: string;
 }
 
@@ -18,22 +27,28 @@ export function PromptSyntxCta({
   const [showSyntxModal, setShowSyntxModal] = useState(false);
 
   const isHero = variant === 'hero';
+  const isFeatured = variant === 'featured';
+  const isLargeCta = isHero || isFeatured;
+
+  const wrapperClass = isFeatured
+    ? `mt-6 flex w-full flex-col items-center justify-center ${className}`
+    : isHero
+      ? `mt-0 flex flex-col sm:flex-row sm:items-center sm:justify-center ${className}`
+      : `mt-4 flex flex-wrap gap-2 ${className}`;
+
+  const largeButtonClass = isFeatured
+    ? `${HERO_BUTTON_CLASS} w-full max-w-sm px-7 py-3.5 text-sm sm:text-base`
+    : `${HERO_BUTTON_CLASS} w-full sm:w-auto px-8 py-4 text-base sm:text-lg`;
 
   return (
     <>
-      <div className={`${isHero ? 'mt-0 flex flex-col sm:flex-row sm:items-center sm:justify-center' : 'mt-4 flex flex-wrap gap-2'} ${className}`}>
+      <div className={wrapperClass}>
         <button
           type="button"
           onClick={() => setShowSyntxModal(true)}
           className={
-            isHero
-              ? `group relative w-full sm:w-auto flex items-center justify-center gap-3 px-8 py-4 rounded-2xl
-                 font-black text-base sm:text-lg uppercase tracking-wide
-                 bg-gradient-to-r from-[#b87333]/40 via-[#a16207]/30 to-primary/40
-                 border-2 border-amber-400/70 hover:border-amber-300
-                 text-amber-100 hover:text-white
-                 shadow-[0_0_28px_rgba(234,179,8,0.35),inset_0_1px_0_rgba(255,255,255,0.15)]
-                 hover:shadow-[0_0_40px_rgba(251,191,36,0.55)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]`
+            isLargeCta
+              ? largeButtonClass
               : `flex items-center gap-1.5 px-3 py-1.5 rounded-full
              bg-gradient-to-r from-[#b87333]/20 to-primary/20
              border border-[#b87333]/40 hover:border-[#b87333]/70
@@ -41,9 +56,9 @@ export function PromptSyntxCta({
              text-xs font-bold transition-all hover:scale-105`
           }
         >
-          {isHero ? (
+          {isLargeCta ? (
             <>
-              <span className="text-2xl drop-shadow-md" aria-hidden>
+              <span className={`${isFeatured ? 'text-xl sm:text-2xl' : 'text-2xl'} drop-shadow-md`} aria-hidden>
                 ✨
               </span>
               <span className="drop-shadow-[0_0_14px_rgba(251,191,36,0.75)]">СОЗДАТЬ СВОЮ</span>
