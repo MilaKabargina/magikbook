@@ -45,23 +45,20 @@ export default function ModalClient({ item }: { item: any }) {
     const mediaType = prompt.media_type || 'image';
     const rawPreview = prompt.previewUrl ?? prompt.preview_url;
     const rawResult = prompt.result_image_url ?? prompt.resultImageUrl;
-    const trimmedPreview = rawPreview?.trim() ? String(rawPreview).trim() : '';
-    const trimmedResult = rawResult?.trim() ? String(rawResult).trim() : '';
-    /** Главное превью: сначала обложка, иначе пример результата (как в ленте не оставляем пустой блок). */
-    const effectiveVisual = trimmedPreview || trimmedResult || undefined;
+
     const showImage =
         mediaType !== 'text' ||
-        !!trimmedPreview ||
-        !!trimmedResult ||
+        !!(rawPreview && String(rawPreview).trim()) ||
+        !!(rawResult && String(rawResult).trim()) ||
         mediaType === 'text';
 
     const [imgSrc, setImgSrc] = useState(() =>
-        getFeedPreviewUrl(effectiveVisual, mediaType),
+        getFeedPreviewUrl(rawPreview, mediaType, rawResult),
     );
 
     useEffect(() => {
-        setImgSrc(getFeedPreviewUrl(effectiveVisual, mediaType));
-    }, [effectiveVisual, mediaType]);
+        setImgSrc(getFeedPreviewUrl(rawPreview, mediaType, rawResult));
+    }, [rawPreview, mediaType, rawResult]);
 
     const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
     const vkEmbed = getVkVideoEmbedFields(prompt);

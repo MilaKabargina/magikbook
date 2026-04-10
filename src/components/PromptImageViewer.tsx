@@ -15,6 +15,8 @@ export interface PromptImageViewerProps {
   mediaType?: string;
   /** Прямой URL (например result_image_url), через getImageUrl + fallback при ошибке. */
   directSrc?: string | null;
+  /** Если directSrc не задан — подставляется в общий resolver вместе с previewUrl. */
+  resultImageUrl?: string | null;
   vkVideoOwnerId?: number | null;
   vkVideoId?: number | null;
   vkVideoHash?: string | null;
@@ -27,6 +29,7 @@ export function PromptImageViewer({
   previewUrl,
   mediaType = 'image',
   directSrc,
+  resultImageUrl,
   vkVideoOwnerId,
   vkVideoId,
   vkVideoHash,
@@ -37,16 +40,16 @@ export function PromptImageViewer({
   const [imgSrc, setImgSrc] = useState(() =>
     directSrc != null && String(directSrc).trim() !== ''
       ? getImageUrl(directSrc)
-      : getFeedPreviewUrl(previewUrl, mediaType),
+      : getFeedPreviewUrl(previewUrl, mediaType, resultImageUrl),
   );
 
   useEffect(() => {
     const next =
       directSrc != null && String(directSrc).trim() !== ''
         ? getImageUrl(directSrc)
-        : getFeedPreviewUrl(previewUrl, mediaType);
+        : getFeedPreviewUrl(previewUrl, mediaType, resultImageUrl);
     setImgSrc(next);
-  }, [directSrc, previewUrl, mediaType]);
+  }, [directSrc, previewUrl, mediaType, resultImageUrl]);
 
   const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
 

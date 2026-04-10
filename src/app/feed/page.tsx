@@ -6,8 +6,8 @@ import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { FeedCard } from '@/components/FeedCard';
 import { BannerSlot } from '@/components/BannerSlot';
-import { imageOnlyCategories, popularImageSlugs } from '@/lib/categories';
-import { FeedItem } from '@/types';
+import { getCategoryBySlug, popularFeedRubricSlugs } from '@/lib/categories';
+import type { Category, FeedItem } from '@/types';
 import Link from 'next/link';
 import { BookDashed, Sparkles, X, ChevronDown, Flame, Clock, Star } from 'lucide-react';
 
@@ -36,7 +36,7 @@ const tabConfig = {
 export default function FeedPage() {
   const [activeTab, setActiveTab] = useState<FilterTab>('trending');
   const [mediaFilter, setMediaFilter] = useState<MediaFilter>('all');
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
 
   const [feedItems, setFeedItems] = useState<FeedItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,7 +48,61 @@ export default function FeedPage() {
   const [totalCount, setTotalCount] = useState(0);
 
 
-  const popularCategories = imageOnlyCategories.filter((cat) => popularImageSlugs.includes(cat.slug));
+  const feedRubricCategories: Category[] = popularFeedRubricSlugs
+    .map((slug) => getCategoryBySlug(slug))
+    .filter((c): c is Category => c != null);
+
+  function mapApiPromptToFeedItem(p: Record<string, unknown>): FeedItem {
+    const previewUrl = p.preview_url != null ? String(p.preview_url) : undefined;
+    const resultImage =
+      p.result_image_url != null
+        ? String(p.result_image_url)
+        : p.resultImageUrl != null
+          ? String(p.resultImageUrl)
+          : undefined;
+    const rawVkOwner = p.vkVideoOwnerId ?? p.vk_video_owner_id;
+    const rawVkId = p.vkVideoId ?? p.vk_video_id;
+    const vkOwner =
+      rawVkOwner != null && rawVkOwner !== ''
+        ? Number(rawVkOwner)
+        : null;
+    const vkVid =
+      rawVkId != null && rawVkId !== '' ? Number(rawVkId) : null;
+    const vkHash =
+      p.vkVideoHash != null
+        ? String(p.vkVideoHash)
+        : p.vk_video_hash != null
+          ? String(p.vk_video_hash)
+          : undefined;
+    const rawMediaType = p.media_type ?? p.mediaType;
+    const mediaTypeNorm =
+      rawMediaType === 'video'
+        ? 'video'
+        : rawMediaType === 'text'
+          ? 'text'
+          : 'image';
+
+    return {
+      id: String(p.id),
+      title: String(p.title ?? ''),
+      prompt_text: String(p.prompt_text ?? ''),
+      preview_url: previewUrl,
+      result_image_url: resultImage,
+      media_type: mediaTypeNorm,
+      category: String(p.category ?? ''),
+      categories: p.category ? [String(p.category)] : [],
+      targetModels: Array.isArray(p.targetModels) ? (p.targetModels as string[]) : [],
+      copies: Number(p.copies) || 0,
+      remixes: Number(p.remixes) || 0,
+      isTrending: Boolean(p.isTrending),
+      isNew: Boolean(p.isNew),
+      likes_count: Number(p.likes_count) || 0,
+      createdAt: p.createdAt != null ? String(p.createdAt) : undefined,
+      vkVideoOwnerId: vkOwner != null && !Number.isNaN(vkOwner) ? vkOwner : null,
+      vkVideoId: vkVid != null && !Number.isNaN(vkVid) ? vkVid : null,
+      vkVideoHash: vkHash ?? null,
+    };
+  }
 
   const fetchFeed = async (pageNum: number, isNewFilter: boolean = false) => {
     if (isNewFilter) {
@@ -64,29 +118,17 @@ export default function FeedPage() {
       queryParams.append('page_size', '20');
 
       if (mediaFilter !== 'all') queryParams.append('media_type', mediaFilter);
-      if (selectedCategory) queryParams.append('category', selectedCategory);
+      for (const slug of selectedCategories) {
+        queryParams.append('category', slug);
+      }
 
       const res = await fetch(`/api/feed?${queryParams.toString()}`);
       if (!res.ok) throw new Error('Failed to fetch');
 
       const data = await res.json();
-      const mappedItems: FeedItem[] = data.prompts.map((p: Record<string, unknown>) => ({
-        id: String(p.id),
-        title: String(p.title ?? ''),
-        prompt_text: String(p.prompt_text ?? ''),
-        preview_url: p.preview_url != null ? String(p.preview_url) : undefined,
-        media_type:
-          p.media_type === 'video' ? 'video' : p.media_type === 'text' ? 'text' : 'image',
-        category: String(p.category ?? ''),
-        categories: p.category ? [String(p.category)] : [],
-        targetModels: Array.isArray(p.targetModels) ? (p.targetModels as string[]) : [],
-        copies: Number(p.copies) || 0,
-        remixes: Number(p.remixes) || 0,
-        isTrending: Boolean(p.isTrending),
-        isNew: Boolean(p.isNew),
-        likes_count: Number(p.likes_count) || 0,
-        createdAt: p.createdAt != null ? String(p.createdAt) : undefined,
-      }));
+      const mappedItems: FeedItem[] = data.prompts.map((p: Record<string, unknown>) =>
+        mapApiPromptToFeedItem(p),
+      );
 
       // Shuffle items for random order
       const shuffledItems = mappedItems.sort(() => Math.random() - 0.5);
@@ -111,7 +153,7 @@ export default function FeedPage() {
 
   useEffect(() => {
     fetchFeed(1, true);
-  }, [activeTab, mediaFilter, selectedCategory]);
+  }, [activeTab, mediaFilter, selectedCategories]);
 
   const handleLoadMore = () => {
     if (hasMore && !loadingMore && !loading) {
@@ -179,37 +221,45 @@ export default function FeedPage() {
           <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-2">
             <motion.button
               onClick={() => {
-                setSelectedCategory(null);
+                setSelectedCategories([]);
                 setMediaFilter('all');
               }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${
-                !selectedCategory
+                selectedCategories.length === 0
                   ? 'bg-gradient-to-r from-[#b87333] to-[#d4944a] text-white shadow-lg'
                   : 'bg-[#1a0533]/80 border border-white/10 text-[#f3e8ff]/70 hover:text-white hover:border-white/20'
               }`}
             >
               Все
             </motion.button>
-            {popularCategories.map((cat) => (
-              <motion.button
-                key={cat.slug}
-                onClick={() => {
-                  setSelectedCategory(cat.slug);
-                  setMediaFilter('image');
-                }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${
-                  selectedCategory === cat.slug
-                    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/20'
-                    : 'bg-[#1a0533]/80 border border-white/10 text-[#f3e8ff]/70 hover:text-white hover:border-white/20'
-                }`}
-              >
-                {cat.emoji} {cat.title}
-              </motion.button>
-            ))}
+            {feedRubricCategories.map((cat) => {
+              const active = selectedCategories.includes(cat.slug);
+              return (
+                <motion.button
+                  key={cat.slug}
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategories((prev) =>
+                      prev.includes(cat.slug)
+                        ? prev.filter((s) => s !== cat.slug)
+                        : [...prev, cat.slug],
+                    );
+                    setMediaFilter('image');
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${
+                    active
+                      ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/20'
+                      : 'bg-[#1a0533]/80 border border-white/10 text-[#f3e8ff]/70 hover:text-white hover:border-white/20'
+                  }`}
+                >
+                  {cat.emoji} {cat.title}
+                </motion.button>
+              );
+            })}
             <Link
               href="/categories"
               className="px-4 py-1.5 rounded-full text-sm bg-[#1a0533]/80 border border-primary/30 text-primary hover:bg-primary/10 transition-all whitespace-nowrap"
@@ -219,24 +269,32 @@ export default function FeedPage() {
           </div>
 
           {/* Media type filters */}
-          <div className="flex items-center gap-2">
-            {(['all', 'image', 'video'] as MediaFilter[]).map((type) => (
-              <motion.button
-                key={type}
-                onClick={() => setMediaFilter(type)}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={`px-4 py-1.5 rounded-full text-sm transition-all ${
-                  mediaFilter === type
-                    ? 'bg-gradient-to-r from-primary/20 to-purple-500/20 text-white border border-primary/40 shadow-lg shadow-primary/10'
-                    : 'bg-[#1a0533]/80 text-[#f3e8ff]/50 hover:text-white border border-white/5'
-                }`}
-              >
-                {type === 'all' && '🎨 Все'}
-                {type === 'image' && '🖼 Фото'}
-                {type === 'video' && '🎬 Видео'}
-              </motion.button>
-            ))}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:flex-wrap sm:gap-2">
+            <div className="flex items-center gap-2">
+              {(['all', 'image', 'video'] as MediaFilter[]).map((type) => (
+                <motion.button
+                  key={type}
+                  type="button"
+                  onClick={() => setMediaFilter(type)}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`px-4 py-1.5 rounded-full text-sm transition-all ${
+                    mediaFilter === type
+                      ? 'bg-gradient-to-r from-primary/20 to-purple-500/20 text-white border border-primary/40 shadow-lg shadow-primary/10'
+                      : 'bg-[#1a0533]/80 text-[#f3e8ff]/50 hover:text-white border border-white/5'
+                  }`}
+                >
+                  {type === 'all' && '🎨 Все'}
+                  {type === 'image' && '🖼 Фото'}
+                  {type === 'video' && '🎬 Видео'}
+                </motion.button>
+              ))}
+            </div>
+            {mediaFilter !== 'all' && (
+              <p className="text-xs text-[#f3e8ff]/45 max-w-xl">
+                При фильтре «Фото» или «Видео» текстовые промпты скрыты — это нормально.
+              </p>
+            )}
           </div>
         </div>
 
@@ -336,7 +394,7 @@ export default function FeedPage() {
                 onClick={() => {
                   setActiveTab('trending');
                   setMediaFilter('all');
-                  setSelectedCategory(null);
+                  setSelectedCategories([]);
                 }}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}

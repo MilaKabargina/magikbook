@@ -79,10 +79,14 @@ export default async function HomePage() {
     id: p.id,
     title: p.title,
     preview_url: p.preview_url,
+    result_image_url: p.result_image_url ?? p.resultImageUrl,
     category: p.category,
     media_type: p.media_type,
     likes_count: p.likes_count || 0,
     copies: p.copies || 0,
+    vkVideoOwnerId: p.vkVideoOwnerId ?? p.vk_video_owner_id ?? null,
+    vkVideoId: p.vkVideoId ?? p.vk_video_id ?? null,
+    vkVideoHash: p.vkVideoHash ?? p.vk_video_hash ?? null,
   });
 
   const trendingTextPrompts = (data?.trending_text || []).map(mapToText);

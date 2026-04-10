@@ -53,19 +53,38 @@ const holidayCategories: Category[] = [
   { slug: 'birthday', emoji: '🎂', title: 'День рождения', type: 'text' },
 ];
 
+/** Виртуальная рубрика ленты: все праздники одним чипом (бэкенд slug `holidays`). */
+const virtualFeedCategories: Category[] = [
+  {
+    slug: 'holidays',
+    emoji: '🎉',
+    title: 'Праздники',
+    type: 'image',
+    description: '14 февраля, 23 февраля, 8 марта, Новый год, день рождения',
+  },
+];
+
 export const categoryGroups: CategoryGroup[] = [
   { name: 'Текстовые промпты', categories: textCategories },
   { name: 'Картинки и видео', categories: imageCategories },
   { name: 'Праздники', categories: holidayCategories },
 ];
 
-export const allCategories = [...textCategories, ...imageCategories, ...holidayCategories];
+export const allCategories = [
+  ...textCategories,
+  ...imageCategories,
+  ...holidayCategories,
+  ...virtualFeedCategories,
+];
 export const textOnlyCategories = textCategories;
 export const imageOnlyCategories = [...imageCategories, ...holidayCategories.filter(c => c.type === 'image')];
 
 // Popular slugs for quick access
 export const popularTextSlugs = ['excuses', 'pickup', 'resume', 'contracts', 'compliments', 'toasts', 'apologies', 'flirt'];
 export const popularImageSlugs = ['anime', 'cyberpunk', 'avatar', 'art', 'fantasy', '3d', 'stickers', 'portrait'];
+
+/** Чипы рубрик на странице ленты: популярные изображения + один «Праздники». */
+export const popularFeedRubricSlugs = [...popularImageSlugs, 'holidays'] as const;
 
 export function getCategoryBySlug(slug: string): Category | undefined {
   return allCategories.find((cat) => cat.slug === slug);

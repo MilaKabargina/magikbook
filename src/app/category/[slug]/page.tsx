@@ -70,22 +70,41 @@ export default async function CategoryPage({
 
   const mappedImageItems = items
     .filter((p: any) => p.media_type !== 'text')
-    .map((p: any) => ({
-      id: String(p.id),
-      title: p.title,
-      prompt_text: String(p.prompt_text ?? ''),
-      preview_url: p.preview_url != null ? String(p.preview_url) : undefined,
-      media_type: p.media_type === 'video' ? 'video' : 'image',
-      category: String(p.category ?? ''),
-      categories: p.category ? [String(p.category)] : [],
-      targetModels: Array.isArray(p.targetModels) ? p.targetModels : [],
-      copies: Number(p.copies) || 0,
-      remixes: Number(p.remixes) || 0,
-      likes_count: Number(p.likes_count) || 0,
-      isTrending: Boolean(p.isTrending),
-      isNew: Boolean(p.isNew),
-      createdAt: p.createdAt != null ? String(p.createdAt) : undefined,
-    }));
+    .map((p: any) => {
+      const rawVkOwner = p.vkVideoOwnerId ?? p.vk_video_owner_id;
+      const rawVkId = p.vkVideoId ?? p.vk_video_id;
+      return {
+        id: String(p.id),
+        title: p.title,
+        prompt_text: String(p.prompt_text ?? ''),
+        preview_url: p.preview_url != null ? String(p.preview_url) : undefined,
+        result_image_url:
+          p.result_image_url != null
+            ? String(p.result_image_url)
+            : p.resultImageUrl != null
+              ? String(p.resultImageUrl)
+              : undefined,
+        media_type: p.media_type === 'video' ? 'video' : 'image',
+        category: String(p.category ?? ''),
+        categories: p.category ? [String(p.category)] : [],
+        targetModels: Array.isArray(p.targetModels) ? p.targetModels : [],
+        copies: Number(p.copies) || 0,
+        remixes: Number(p.remixes) || 0,
+        likes_count: Number(p.likes_count) || 0,
+        isTrending: Boolean(p.isTrending),
+        isNew: Boolean(p.isNew),
+        createdAt: p.createdAt != null ? String(p.createdAt) : undefined,
+        vkVideoOwnerId:
+          rawVkOwner != null && rawVkOwner !== '' ? Number(rawVkOwner) : null,
+        vkVideoId: rawVkId != null && rawVkId !== '' ? Number(rawVkId) : null,
+        vkVideoHash:
+          p.vkVideoHash != null
+            ? String(p.vkVideoHash)
+            : p.vk_video_hash != null
+              ? String(p.vk_video_hash)
+              : null,
+      };
+    });
 
   const hasItems = mappedTextItems.length > 0 || mappedImageItems.length > 0;
 

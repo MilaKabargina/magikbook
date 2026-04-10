@@ -43,14 +43,14 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const [imgSrc, setImgSrc] = useState(() =>
-    getFeedPreviewUrl(item.preview_url, item.media_type),
+    getFeedPreviewUrl(item.preview_url, item.media_type, item.result_image_url),
   );
 
   useEffect(() => {
-    setImgSrc(getFeedPreviewUrl(item.preview_url, item.media_type));
-  }, [item.preview_url, item.media_type]);
+    setImgSrc(getFeedPreviewUrl(item.preview_url, item.media_type, item.result_image_url));
+  }, [item.preview_url, item.media_type, item.result_image_url]);
 
-  const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
+  const placeholderTile = isFeedBrainPlaceholder(imgSrc);
   const vkEmbed = getVkVideoEmbedFields(item);
   const categorySlugs = item.categories?.length ? item.categories : [item.category];
   const promptForGenerate = item.prompt_text?.trim() || item.title;
@@ -156,7 +156,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
               mediaType={item.media_type}
               alt={item.title}
               mediaClassName={`${
-                useBottomCrop ? 'object-cover object-bottom' : 'object-cover'
+                placeholderTile ? 'object-cover w-full h-full min-h-0' : 'object-cover'
               } transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.15]`}
               sizes="(max-width: 768px) 50vw, 25vw"
               videoLoop

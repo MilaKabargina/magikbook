@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
-import { TEXT_PROMPT_FEED_PLACEHOLDER } from '@/lib/images';
+import { TEXT_PROMPT_FEED_PLACEHOLDER, isFeedBrainPlaceholder } from '@/lib/images';
 import { buildVkVideoWatchUrl } from '@/lib/vkVideo';
 
 export interface VkVideoPreviewProps {
@@ -34,6 +34,7 @@ export function VkVideoPreview({
 }: VkVideoPreviewProps) {
   const [failed, setFailed] = useState(false);
   const src = failed ? TEXT_PROMPT_FEED_PLACEHOLDER : previewSrc;
+  const ph = isFeedBrainPlaceholder(src);
   const vkUrl = buildVkVideoWatchUrl(ownerId, videoId);
 
   const cta = (
@@ -66,7 +67,7 @@ export function VkVideoPreview({
             alt={alt}
             fill
             sizes={sizes ?? '(max-width: 768px) 50vw, 25vw'}
-            className={`object-cover ${mediaClassName ?? ''}`}
+            className={`object-cover ${ph ? 'min-h-full min-w-full object-center' : ''} ${mediaClassName ?? ''}`}
             unoptimized
             priority={priority}
             onError={() => setFailed(true)}
@@ -86,7 +87,7 @@ export function VkVideoPreview({
             alt={alt}
             fill
             sizes="(max-width: 768px) 90vw, 960px"
-            className="object-contain bg-black/50"
+            className={ph ? 'object-cover bg-black/50' : 'object-contain bg-black/50'}
             unoptimized
             priority={priority}
             onError={() => setFailed(true)}

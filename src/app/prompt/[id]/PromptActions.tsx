@@ -228,7 +228,7 @@ export function PromptActions({
                 <PromptSyntxCta
                     variant="actionRow"
                     promptText={promptText}
-                    className="!flex-none flex-initial w-full sm:w-auto min-w-0 shrink"
+                    className="!flex-none w-full sm:w-auto shrink-0"
                 />
                 <button
                     onClick={handleShare}

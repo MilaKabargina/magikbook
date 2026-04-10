@@ -14,6 +14,7 @@ interface MasonryItem {
   id: string;
   title: string;
   preview_url: string | null;
+  result_image_url?: string | null;
   category: string;
   media_type?: string;
   likes_count: number;
@@ -72,16 +73,16 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
   const [isHovered, setIsHovered] = useState(false);
   const mediaType = item.media_type ?? 'image';
   const [imgSrc, setImgSrc] = useState(() =>
-    getFeedPreviewUrl(item.preview_url, mediaType),
+    getFeedPreviewUrl(item.preview_url, mediaType, item.result_image_url),
   );
 
   useEffect(() => {
-    setImgSrc(getFeedPreviewUrl(item.preview_url, mediaType));
-  }, [item.preview_url, mediaType]);
+    setImgSrc(getFeedPreviewUrl(item.preview_url, mediaType, item.result_image_url));
+  }, [item.preview_url, mediaType, item.result_image_url]);
 
   const category = getCategoryBySlug(item.category);
   const gradientClass = getCategoryGradient(item.category);
-  const bottomBrain = isFeedBrainPlaceholder(imgSrc);
+  const placeholderTile = isFeedBrainPlaceholder(imgSrc);
   const vkEmbed = getVkVideoEmbedFields(item);
 
   const handleLike = async (e: React.MouseEvent) => {
@@ -136,7 +137,7 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
           mediaType={mediaType}
           alt={item.title}
           mediaClassName={`${
-            bottomBrain ? 'object-cover object-bottom' : 'object-cover'
+            placeholderTile ? 'object-cover w-full h-full min-h-0' : 'object-cover'
           } transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.12]`}
           sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
           videoLoop

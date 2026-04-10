@@ -2,11 +2,23 @@
 
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
-import { TEXT_PROMPT_FEED_PLACEHOLDER } from '@/lib/images';
+import { TEXT_PROMPT_FEED_PLACEHOLDER, isFeedBrainPlaceholder } from '@/lib/images';
 import { hasVkVideoEmbed } from '@/lib/vkVideo';
 import { VkVideoPreview } from '@/components/VkVideoPreview';
 
 export type FeedMediaVariant = 'fill' | 'intrinsic';
+
+/**
+ * Путь в URL похож на видеофайл, который корректно играет в {@code <video>}.
+ * Обложки jpg/png/webp/svg и заглушки — false (нужен {@code <img>}/next/image).
+ */
+function isLikelyVideoFileUrl(src: string): boolean {
+  if (!src || isFeedBrainPlaceholder(src)) {
+    return false;
+  }
+  const pathOnly = src.split('?')[0].split('#')[0].toLowerCase();
+  return /\.(mp4|webm|ogg|mov|m4v|m3u8)$/i.test(pathOnly);
+}
 
 export interface FeedMediaPreviewProps {
   /** URL превью (картинка или mp4/webm). */
@@ -32,7 +44,8 @@ export interface FeedMediaPreviewProps {
 }
 
 /**
- * В ленте для видео нужен {@code <video>}: mp4 в {@code <img>} не грузится → onError и заглушка «мозг».
+ * Для видео без VK: {@code <video>} только если {@code src} — видеофайл (mp4/webm/…).
+ * Растровая обложка из {@code result_image_url} рендерится через next/image, иначе пустой кадр.
  */
 export function FeedMediaPreview({
   src: initialSrc,
@@ -50,6 +63,7 @@ export function FeedMediaPreview({
 }: FeedMediaPreviewProps) {
   const [src, setSrc] = useState(initialSrc);
   const isVideo = mediaType === 'video';
+  const placeholderVisual = isFeedBrainPlaceholder(src);
 
   useEffect(() => {
     setSrc(initialSrc);
@@ -73,7 +87,7 @@ export function FeedMediaPreview({
     );
   }
 
-  if (isVideo) {
+  if (isVideo && isLikelyVideoFileUrl(src)) {
     const videoClasses =
       variant === 'fill'
         ? `absolute inset-0 w-full h-full object-cover ${mediaClassName ?? ''}`
@@ -115,6 +129,9 @@ export function FeedMediaPreview({
     );
   }
 
+  const imageFillClass =
+    `${mediaClassName ?? ''} ${placeholderVisual ? 'object-cover !object-center min-h-full min-w-full' : ''}`.trim();
+
   if (variant === 'fill') {
     return (
       <div className={`absolute inset-0 ${className ?? ''}`}>
@@ -123,7 +140,7 @@ export function FeedMediaPreview({
           alt={alt}
           fill
           sizes={sizes}
-          className={mediaClassName}
+          className={imageFillClass}
           unoptimized
           priority={priority}
           onError={onMediaError}
@@ -140,7 +157,7 @@ export function FeedMediaPreview({
         width={800}
         height={1200}
         sizes={sizes}
-        className={mediaClassName}
+        className={`${mediaClassName ?? ''} ${placeholderVisual ? 'w-full h-auto min-h-[12rem] object-cover object-center' : ''}`.trim()}
         unoptimized
         priority={priority}
         onError={onMediaError}

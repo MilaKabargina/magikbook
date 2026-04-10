@@ -285,6 +285,12 @@ function HeaderContent(props: {
 
               <nav className="hidden md:flex items-center gap-6">
                 <Link
+                  href="/feed"
+                  className="text-sm font-bold text-[#f3e8ff] hover:text-[#b87333] transition-colors uppercase tracking-wide"
+                >
+                  ЛЕНТА
+                </Link>
+                <Link
                   href="/my-prompt"
                   className="text-sm font-bold text-[#f3e8ff] hover:text-[#b87333] transition-colors uppercase tracking-wide"
                 >
@@ -344,6 +350,13 @@ function HeaderContent(props: {
                 className="md:hidden py-4 border-t border-[#b87333]/30"
               >
                 <div className="flex flex-col gap-2">
+                  <Link
+                    href="/feed"
+                    className="block w-full px-4 py-3 text-base font-bold text-[#f3e8ff] hover:bg-[#b87333]/20 transition-colors uppercase tracking-wide"
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    ЛЕНТА
+                  </Link>
                   {user ? (
                     <Link
                       href="/cabinet"
@@ -365,13 +378,6 @@ function HeaderContent(props: {
                       Войти в Гримуар
                     </button>
                   )}
-                  <Link
-                    href="/feed"
-                    className="block w-full px-4 py-3 text-base font-bold text-[#f3e8ff] hover:bg-[#b87333]/20 transition-colors"
-                    onClick={() => setMobileMenuOpen(false)}
-                  >
-                    🔥 Лента
-                  </Link>
                   <Link
                     href="/my-prompt"
                     className="block w-full px-4 py-3 text-base font-bold text-[#f3e8ff] hover:bg-[#b87333]/20 transition-colors"

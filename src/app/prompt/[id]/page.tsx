@@ -107,7 +107,6 @@ export default async function PromptPage({
   const rawResult = item.result_image_url || item.resultImageUrl;
   const trimmedPreview = previewUrl?.trim() ? String(previewUrl).trim() : '';
   const trimmedResult = rawResult?.trim() ? String(rawResult).trim() : '';
-  const effectiveVisual = trimmedPreview || trimmedResult || undefined;
   const mediaType = item.media_type || 'image';
   const vkEmbed = getVkVideoEmbedFields(item);
   const showMainImage =
@@ -134,7 +133,8 @@ export default async function PromptPage({
           {showMainImage && (
             <div className="w-full">
               <PromptImageViewer
-                previewUrl={effectiveVisual}
+                previewUrl={previewUrl}
+                resultImageUrl={rawResult}
                 mediaType={mediaType}
                 alt={title}
                 priority
