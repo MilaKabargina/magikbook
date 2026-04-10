@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { TEXT_PROMPT_FEED_PLACEHOLDER } from '@/lib/images';
-import { buildVkVideoEmbedUrl, hasVkVideoEmbed } from '@/lib/vkVideo';
+import { hasVkVideoEmbed } from '@/lib/vkVideo';
+import { VkVideoPreview } from '@/components/VkVideoPreview';
 
 export type FeedMediaVariant = 'fill' | 'intrinsic';
 
@@ -23,9 +24,10 @@ export interface FeedMediaPreviewProps {
   videoLoop?: boolean;
   /** Показать нативные controls (страница промпта); в ленте обычно false. */
   videoControls?: boolean;
-  /** Если заданы — показываем iframe ВК вместо &lt;video&gt; (как YouTube). */
+  /** Если заданы — превью + кнопка «Открыть в ВКонтакте» (без iframe). */
   vkVideoOwnerId?: number | null;
   vkVideoId?: number | null;
+  /** Зарезервировано (раньше для video_ext). */
   vkVideoHash?: string | null;
 }
 
@@ -45,7 +47,6 @@ export function FeedMediaPreview({
   videoControls = false,
   vkVideoOwnerId,
   vkVideoId,
-  vkVideoHash,
 }: FeedMediaPreviewProps) {
   const [src, setSrc] = useState(initialSrc);
   const isVideo = mediaType === 'video';
@@ -57,27 +58,18 @@ export function FeedMediaPreview({
   const onMediaError = () => setSrc(TEXT_PROMPT_FEED_PLACEHOLDER);
 
   if (hasVkVideoEmbed(mediaType, vkVideoOwnerId, vkVideoId)) {
-    const embedSrc = buildVkVideoEmbedUrl(
-      Number(vkVideoOwnerId),
-      Number(vkVideoId),
-      vkVideoHash,
-    );
-    const iframeClass =
-      variant === 'fill'
-        ? `absolute inset-0 w-full h-full border-0 ${mediaClassName ?? ''}`
-        : `w-full aspect-video rounded-xl border-0 ${mediaClassName ?? ''}`;
-
     return (
-      <div className={variant === 'fill' ? `absolute inset-0 ${className ?? ''}` : className}>
-        <iframe
-          src={embedSrc}
-          title={alt}
-          className={iframeClass.trim()}
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture"
-          allowFullScreen
-          loading="lazy"
-        />
-      </div>
+      <VkVideoPreview
+        previewSrc={src}
+        alt={alt}
+        ownerId={Number(vkVideoOwnerId)}
+        videoId={Number(vkVideoId)}
+        variant={variant === 'fill' ? 'fill' : 'intrinsic'}
+        className={className}
+        mediaClassName={mediaClassName}
+        sizes={sizes}
+        priority={priority}
+      />
     );
   }
 

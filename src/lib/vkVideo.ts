@@ -18,6 +18,14 @@ export function buildVkVideoEmbedUrl(
   return `https://vk.com/video_ext.php?${q.toString()}`;
 }
 
+/**
+ * Прямая ссылка на страницу видео VK (открывается в приложении или веб-плеере).
+ * Формат: `https://vk.com/video{owner_id}_{video_id}` (owner_id со знаком, например -221274380).
+ */
+export function buildVkVideoWatchUrl(ownerId: number, videoId: number): string {
+  return `https://vk.com/video${ownerId}_${videoId}`;
+}
+
 export function hasVkVideoEmbed(
   mediaType: string,
   ownerId?: number | null,

@@ -3,7 +3,8 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { useCallback, useEffect } from 'react';
-import { buildVkVideoEmbedUrl, hasVkVideoEmbed } from '@/lib/vkVideo';
+import { hasVkVideoEmbed } from '@/lib/vkVideo';
+import { VkVideoPreview } from '@/components/VkVideoPreview';
 
 export interface LightboxProps {
   isOpen: boolean;
@@ -12,7 +13,7 @@ export interface LightboxProps {
   alt: string;
   /** Для видео — рендер {@code <video controls>} вместо {@code <img>}. */
   mediaType?: string;
-  /** Встроенный плеер ВК (приоритет над {@code <video>}). */
+  /** Видео VK: превью + ссылка (без iframe). */
   vkVideoOwnerId?: number | null;
   vkVideoId?: number | null;
   vkVideoHash?: string | null;
@@ -28,7 +29,6 @@ export function Lightbox({
   mediaType,
   vkVideoOwnerId,
   vkVideoId,
-  vkVideoHash,
   overlayClassName = 'z-[100]',
 }: LightboxProps) {
   const vkLightbox = hasVkVideoEmbed(
@@ -81,16 +81,12 @@ export function Lightbox({
             onClick={(e) => e.stopPropagation()}
           >
             {vkLightbox && vkVideoOwnerId != null && vkVideoId != null ? (
-              <iframe
-                src={buildVkVideoEmbedUrl(
-                  Number(vkVideoOwnerId),
-                  Number(vkVideoId),
-                  vkVideoHash,
-                )}
-                title={alt}
-                className="w-[min(90vw,960px)] aspect-video max-h-[85vh] rounded-lg border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture"
-                allowFullScreen
+              <VkVideoPreview
+                previewSrc={src}
+                alt={alt}
+                ownerId={Number(vkVideoOwnerId)}
+                videoId={Number(vkVideoId)}
+                variant="lightbox"
               />
             ) : mediaType === 'video' ? (
               /* eslint-disable-next-line jsx-a11y/media-has-caption */
