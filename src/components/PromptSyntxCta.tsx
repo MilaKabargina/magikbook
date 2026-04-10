@@ -12,10 +12,15 @@ const HERO_BUTTON_CLASS =
    shadow-[0_0_28px_rgba(234,179,8,0.35),inset_0_1px_0_rgba(255,255,255,0.15)]
    hover:shadow-[0_0_40px_rgba(251,191,36,0.55)] transition-all duration-300 hover:scale-[1.02] active:scale-[0.98]`;
 
+/** Стили кнопки в одном ряду с «Скопировать» / «В Гримуар» (ненавязчивый партнёрский CTA). */
+const ACTION_ROW_BUTTON_CLASS =
+  'rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 border ' +
+  'border-[#b87333]/35 bg-[#1a0533]/80 hover:bg-[#b87333]/12 text-[#d4a574] hover:text-[#e8c4a0]';
+
 export interface PromptSyntxCtaProps {
   promptText?: string;
-  /** `hero` — крупная CTA в ряду (битва и т.д.). `featured` — та же стилистика, по центру блока (модалка / страница промпта). */
-  variant?: 'inline' | 'hero' | 'featured';
+  /** `hero` — крупная CTA (битва, my-prompt). `featured` — крупная по центру. `actionRow` — четвёртая кнопка в ряду действий. */
+  variant?: 'inline' | 'hero' | 'featured' | 'actionRow';
   className?: string;
 }
 
@@ -28,7 +33,32 @@ export function PromptSyntxCta({
 
   const isHero = variant === 'hero';
   const isFeatured = variant === 'featured';
+  const isActionRow = variant === 'actionRow';
   const isLargeCta = isHero || isFeatured;
+
+  if (isActionRow) {
+    return (
+      <>
+        <div className={`flex-1 min-w-0 md:flex-none ${className}`.trim()}>
+          <button
+            type="button"
+            onClick={() => setShowSyntxModal(true)}
+            className={`w-full ${ACTION_ROW_BUTTON_CLASS} py-3 px-4 sm:px-6`}
+          >
+            <span className="text-base leading-none opacity-90 shrink-0" aria-hidden>
+              ✨
+            </span>
+            <span className="text-center leading-tight sm:whitespace-nowrap">Создать в SYNTX</span>
+          </button>
+        </div>
+        <SyntxModal
+          isOpen={showSyntxModal}
+          onClose={() => setShowSyntxModal(false)}
+          promptText={promptText}
+        />
+      </>
+    );
+  }
 
   const wrapperClass = isFeatured
     ? `mt-6 flex w-full flex-col items-center justify-center ${className}`

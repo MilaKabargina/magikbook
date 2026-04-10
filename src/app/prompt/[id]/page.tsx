@@ -4,7 +4,6 @@ import { Footer } from '@/components/Footer';
 import { getCategoryBySlug } from '@/lib/categories';
 import { Metadata } from 'next';
 import { PromptActions } from './PromptActions';
-import { PromptSyntxCta } from '@/components/PromptSyntxCta';
 import { PromptImageViewer } from '@/components/PromptImageViewer';
 import { getVkVideoEmbedFields } from '@/lib/vkVideo';
 
@@ -141,8 +140,6 @@ export default async function PromptPage({
           <pre className="p-4 rounded-xl bg-[#0d0118] border-l-4 border-primary text-[#f3e8ff]/90 whitespace-pre-wrap w-full text-left mt-4">
             {promptText}
           </pre>
-
-          <PromptSyntxCta variant="featured" promptText={promptText} />
 
           {/* Пример результата */}
           {(item.result_image_url || item.result_example) && (

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Copy, BookOpen, Heart } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'sonner';
+import { PromptSyntxCta } from '@/components/PromptSyntxCta';
 
 interface PromptActionsProps {
     promptId: string;
@@ -224,6 +225,11 @@ export function PromptActions({
                     <BookOpen size={16} />
                     {saved ? '✓ Сохранено!' : 'В Гримуар'}
                 </button>
+                <PromptSyntxCta
+                    variant="actionRow"
+                    promptText={promptText}
+                    className="!flex-none flex-initial w-full sm:w-auto min-w-0 shrink"
+                />
                 <button
                     onClick={handleShare}
                     className="flex items-center gap-2 px-4 py-2 rounded-lg border border-green-500/30 text-green-400 text-sm hover:bg-green-500/10 transition-all"

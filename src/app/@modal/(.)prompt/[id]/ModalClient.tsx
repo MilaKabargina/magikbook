@@ -128,8 +128,6 @@ export default function ModalClient({ item }: { item: any }) {
                         </pre>
                     </div>
 
-                    <PromptSyntxCta variant="featured" promptText={processedText} />
-
                     {/* Variables Input UI */}
                     {variables.length > 0 && (
                         <div className="mb-6 p-4 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30 space-y-3 w-full text-left">
@@ -202,6 +200,8 @@ export default function ModalClient({ item }: { item: any }) {
                             <span>{saved ? '✓' : '⭐'}</span>
                             <span>{saved ? 'Сохранено!' : 'В Гримуар'}</span>
                         </button>
+
+                        <PromptSyntxCta variant="actionRow" promptText={processedText} />
                     </div>
 
                     <Link

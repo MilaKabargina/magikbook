@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from 'framer-motion';
 import { X } from 'lucide-react';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 /** Must match `postMessage` type in `public/cdn/magikbook-partner-banner.html`. */
 export const SYNTX_PARTNER_POSTMESSAGE_TYPE = 'syntx_partner_cta';
@@ -26,6 +27,11 @@ function fireSyntxMetrikaGoal(): void {
 }
 
 export function SyntxModal({ isOpen, onClose, promptText }: SyntxModalProps) {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   const iframeSrc = useMemo(() => {
     const base = '/cdn/magikbook-partner-banner.html?embed=1';
     if (!promptText?.trim()) return base;
@@ -55,7 +61,7 @@ export function SyntxModal({ isOpen, onClose, promptText }: SyntxModalProps) {
     return () => window.removeEventListener('message', handleMessage);
   }, [isOpen, handleMessage]);
 
-  return (
+  const overlay = (
     <AnimatePresence>
       {isOpen && (
         <motion.div
@@ -103,4 +109,10 @@ export function SyntxModal({ isOpen, onClose, promptText }: SyntxModalProps) {
       )}
     </AnimatePresence>
   );
+
+  if (!mounted) {
+    return null;
+  }
+
+  return createPortal(overlay, document.body);
 }
