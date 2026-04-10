@@ -18,10 +18,33 @@ export default function ModalClient({ item }: { item: any }) {
     const [copied, setCopied] = useState(false);
     const [saved, setSaved] = useState(false);
     const [varValues, setVarValues] = useState<Record<string, string>>({});
+    /** Дозагрузка с того же хоста (rewrite → API): актуальные preview_url и т.д. */
+    const [prompt, setPrompt] = useState(item);
 
-    const mediaType = item.media_type || 'image';
-    const rawPreview = item.previewUrl ?? item.preview_url;
-    const rawResult = item.result_image_url ?? item.resultImageUrl;
+    useEffect(() => {
+        setPrompt(item);
+    }, [item]);
+
+    useEffect(() => {
+        const id = item?.id;
+        if (!id) return;
+        let cancelled = false;
+        fetch(`/api/prompts/${id}`, { credentials: 'include' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+                if (data && !cancelled) {
+                    setPrompt((prev: any) => ({ ...prev, ...data }));
+                }
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [item?.id]);
+
+    const mediaType = prompt.media_type || 'image';
+    const rawPreview = prompt.previewUrl ?? prompt.preview_url;
+    const rawResult = prompt.result_image_url ?? prompt.resultImageUrl;
     const trimmedPreview = rawPreview?.trim() ? String(rawPreview).trim() : '';
     const trimmedResult = rawResult?.trim() ? String(rawResult).trim() : '';
     /** Главное превью: сначала обложка, иначе пример результата (как в ленте не оставляем пустой блок). */
@@ -41,17 +64,17 @@ export default function ModalClient({ item }: { item: any }) {
     }, [effectiveVisual, mediaType]);
 
     const useBottomCrop = isFeedBrainPlaceholder(imgSrc);
-    const vkEmbed = getVkVideoEmbedFields(item);
+    const vkEmbed = getVkVideoEmbedFields(prompt);
 
-    const category = getCategoryBySlug(item.category);
+    const category = getCategoryBySlug(prompt.category);
 
     // Variable extraction
     const variables = Array.from(new Set([
-        ...(item.variables || []),
-        ...((item.promptText || item.prompt_text || '').match(/\{([^}]+)\}/g) || []).map((m: string) => m.slice(1, -1))
+        ...(prompt.variables || []),
+        ...((prompt.promptText || prompt.prompt_text || '').match(/\{([^}]+)\}/g) || []).map((m: string) => m.slice(1, -1))
     ]));
 
-    const rawText = item.promptText || item.prompt_text || '';
+    const rawText = prompt.promptText || prompt.prompt_text || '';
     const processedText = rawText.replace(/\{([^}]+)\}/g, (match: string, v: string) => {
         return varValues[v] || match;
     });
@@ -61,7 +84,7 @@ export default function ModalClient({ item }: { item: any }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
         try {
-            await fetch(`/api/prompts/${item.id}/copy-count`, {
+            await fetch(`/api/prompts/${prompt.id}/copy-count`, {
                 method: 'POST',
                 headers: { 'X-Session-Token': getSessionToken() },
             });
@@ -93,12 +116,12 @@ export default function ModalClient({ item }: { item: any }) {
 
                 {/* Image: full frame in modal; плейсхолдер при битом URL или image без файла */}
                 {showImage ? (
-                    <div className="relative w-full flex justify-center bg-black/40 md:rounded-t-2xl shrink-0 overflow-hidden">
+                    <div className="relative w-full min-h-[min(28vh,320px)] flex justify-center items-center bg-black/40 md:rounded-t-2xl shrink-0 overflow-hidden">
                         <FeedMediaPreview
                             variant="intrinsic"
                             src={imgSrc}
                             mediaType={mediaType}
-                            alt={item.title}
+                            alt={prompt.title}
                             mediaClassName={`w-full h-auto max-h-[min(52vh,720px)] ${
                                 useBottomCrop ? 'object-contain object-bottom' : 'object-contain'
                             }`}
@@ -122,7 +145,7 @@ export default function ModalClient({ item }: { item: any }) {
                         )}
                     </div>
 
-                    <h2 className="text-2xl font-cinzel font-bold text-[#f3e8ff] mb-4 w-full">{item.title}</h2>
+                    <h2 className="text-2xl font-cinzel font-bold text-[#f3e8ff] mb-4 w-full">{prompt.title}</h2>
 
                     <div className="flex items-center justify-center gap-2 mb-3 w-full">
                         <Sparkles size={18} className="text-primary" />
@@ -171,10 +194,10 @@ export default function ModalClient({ item }: { item: any }) {
                         </button>
 
                         <Link
-                            href={`/my-prompt?remix=${item.id}`}
+                            href={`/my-prompt?remix=${prompt.id}`}
                             onClick={(e) => {
                                 e.preventDefault();
-                                window.location.assign(`/my-prompt?remix=${item.id}`);
+                                window.location.assign(`/my-prompt?remix=${prompt.id}`);
                             }}
                             className="flex-1 md:flex-none py-3 px-6 rounded-lg bg-white/10 hover:bg-white/20 text-[#f3e8ff] font-bold text-sm transition-all flex items-center justify-center gap-2 border border-border/50"
                         >
@@ -196,7 +219,7 @@ export default function ModalClient({ item }: { item: any }) {
                                             ...(token ? { Authorization: `Bearer ${token}` } : {}),
                                             'X-Session-Token': getSessionToken(),
                                         },
-                                        body: JSON.stringify({ prompt_id: item.id }),
+                                        body: JSON.stringify({ prompt_id: prompt.id }),
                                     });
                                 } catch { setSaved(false); }
                             }}
@@ -213,10 +236,10 @@ export default function ModalClient({ item }: { item: any }) {
                     </div>
 
                     <Link
-                        href={`/prompt/${item.id}`}
+                        href={`/prompt/${prompt.id}`}
                         onClick={(e) => {
                             e.preventDefault();
-                            window.location.assign(`/prompt/${item.id}`);
+                            window.location.assign(`/prompt/${prompt.id}`);
                         }}
                         className="block text-center text-sm text-primary hover:text-primary/80 transition-colors"
                     >

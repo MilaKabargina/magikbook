@@ -6,8 +6,8 @@
  * изображения с того же домена, а Next.js перенаправляет к API.
  */
 
-/** Заглушка для текстовых промптов и пустого превью в лентах (иллюстрация «мысль / ИИ»). */
-export const TEXT_PROMPT_FEED_PLACEHOLDER = '/images/text-prompt-placeholder.png';
+/** Заглушка для текстовых промптов и пустого превью (файл в `public/images/`). */
+export const TEXT_PROMPT_FEED_PLACEHOLDER = '/images/text-prompt-placeholder.svg';
 
 const FALLBACK_IMAGE = TEXT_PROMPT_FEED_PLACEHOLDER;
 
@@ -43,5 +43,8 @@ export function getFeedPreviewUrl(
 }
 
 export function isFeedBrainPlaceholder(src: string): boolean {
-  return src === TEXT_PROMPT_FEED_PLACEHOLDER;
+  return (
+    src === TEXT_PROMPT_FEED_PLACEHOLDER ||
+    src.includes('text-prompt-placeholder')
+  );
 }
