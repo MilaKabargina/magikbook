@@ -159,7 +159,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
               sizes="(max-width: 768px) 50vw, 25vw"
               className={`${
                 useBottomCrop ? 'object-cover object-bottom' : 'object-cover'
-              } transition-transform duration-500 group-hover:scale-110`}
+              } transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.15]`}
               unoptimized
               onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
             />
@@ -311,7 +311,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, margin: '-50px' }}
         transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
-        whileHover={{ y: -8, scale: 1.02 }}
+        whileHover={{ y: -6 }}
         className="group relative rounded-2xl overflow-hidden bg-[#1a0533]/50 shadow-2xl shadow-black/30"
       >
         <div className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none`} />
@@ -320,14 +320,14 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
           <button
             type="button"
             onClick={() => setLightboxOpen(true)}
-            className="relative z-0 block w-full text-left cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="relative z-0 block w-full overflow-hidden text-left cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <Image
               src={imgSrc}
               alt={item.title}
               width={800}
               height={1200}
-              className="w-full h-auto object-contain transition-all duration-700 group-hover:scale-[1.02] group-hover:brightness-110"
+              className="w-full h-auto object-contain transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.1] group-hover:brightness-105"
               unoptimized
               onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
             />

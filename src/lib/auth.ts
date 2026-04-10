@@ -5,6 +5,8 @@ export type AuthUser = {
   tokens: number;
   referral_code?: string;
   is_admin?: boolean;
+  /** Локальный URL (/uploads/...) или внешний (OAuth). */
+  avatar_url?: string | null;
 };
 
 const TOKEN_KEY = 'magikbook_token';
@@ -64,7 +66,9 @@ export async function verifyOtp(
   email: string,
   code: string,
   username?: string,
-): Promise<{ access_token: string } & AuthUser> {
+): Promise<
+  { access_token: string; is_admin?: boolean; avatar_url?: string | null } & AuthUser
+> {
   const res = await fetch('/api/auth/verify-otp', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

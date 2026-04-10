@@ -125,7 +125,7 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
           className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-300 z-10 pointer-events-none`}
         />
 
-        {/* Image */}
+        {/* Image — zoom внутри плитки как в карточке товара */}
         <Image
           src={imgSrc}
           alt={item.title}
@@ -133,7 +133,7 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
           sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 20vw"
           className={`${
             bottomBrain ? 'object-cover object-bottom' : 'object-cover'
-          } transition-transform duration-500 group-hover:scale-105`}
+          } transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.12]`}
           unoptimized
           onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
         />

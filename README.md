@@ -45,6 +45,8 @@ Next.js Server (RSC / route handlers)
 
 Использовать **`NEXT_PUBLIC_API_URL`** с внутренним хостом вроде `magikbook-api` в коде, который выполняется на сервере Next.js при запросах к API — для SSR всегда **`BACKEND_URL`**.
 
+Ленту на FastAPI запрашивать только как **`BACKEND_URL` + `/api/prompts/feed`**; путь **`/api/feed`** существует у Next.js (прокси для браузера), не у FastAPI.
+
 Краткая схема:
 
 ```

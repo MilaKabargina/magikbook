@@ -178,7 +178,10 @@ export default function FeedPage() {
           {/* Category chips with glass effect */}
           <div className="flex items-center gap-2 mb-4 overflow-x-auto pb-2">
             <motion.button
-              onClick={() => setSelectedCategory(null)}
+              onClick={() => {
+                setSelectedCategory(null);
+                setMediaFilter('all');
+              }}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${
@@ -192,7 +195,10 @@ export default function FeedPage() {
             {popularCategories.map((cat) => (
               <motion.button
                 key={cat.slug}
-                onClick={() => setSelectedCategory(cat.slug)}
+                onClick={() => {
+                  setSelectedCategory(cat.slug);
+                  setMediaFilter('image');
+                }}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${

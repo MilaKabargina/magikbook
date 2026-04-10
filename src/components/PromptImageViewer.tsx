@@ -69,7 +69,7 @@ export function PromptImageViewer({
           alt={alt}
           width={800}
           height={1200}
-          className={`w-full h-auto rounded-xl transition-transform duration-300 group-hover:scale-[1.01] ${
+          className={`w-full h-auto rounded-xl transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.08] ${
             useBottomCrop ? 'object-contain object-bottom' : 'object-contain'
           }`}
           sizes="(max-width: 768px) 100vw, 800px"

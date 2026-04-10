@@ -1,8 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useEffect, useState, useCallback, Suspense, useRef } from 'react';
+import { useEffect, useState, useCallback, Suspense, useRef, type Dispatch, type SetStateAction } from 'react';
 import { BookOpen, LogOut, Menu, Sparkles, X } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import {
@@ -11,6 +12,7 @@ import {
   verifyOtp,
   type AuthUser,
 } from '@/lib/auth';
+import { getImageUrl } from '@/lib/images';
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -47,7 +49,7 @@ function HeaderContent(props: {
   error: string;
   setError: (v: string) => void;
   user: AuthUser | null;
-  setUser: (v: AuthUser | null) => void;
+  setUser: Dispatch<SetStateAction<AuthUser | null>>;
 }) {
   const {
     mobileMenuOpen, setMobileMenuOpen,
@@ -73,6 +75,19 @@ function HeaderContent(props: {
     }
   }, [searchParams, setShowAuthModal]);
 
+  useEffect(() => {
+    const onAvatarUpdated = (ev: Event) => {
+      const d = (ev as CustomEvent<{ avatar_url?: string }>).detail;
+      if (d?.avatar_url) {
+        setUser((prev: AuthUser | null) =>
+          prev ? { ...prev, avatar_url: d.avatar_url } : prev,
+        );
+      }
+    };
+    window.addEventListener('magikbook-avatar-updated', onAvatarUpdated);
+    return () => window.removeEventListener('magikbook-avatar-updated', onAvatarUpdated);
+  }, [setUser]);
+
   // Load user data on mount
   useEffect(() => {
     // We try to fetch the user. The browser will send the HttpOnly cookie automatically.
@@ -90,6 +105,7 @@ function HeaderContent(props: {
             username: data.username,
             tokens: data.tokens,
             is_admin: Boolean(data.is_admin),
+            avatar_url: data.avatar_url ?? undefined,
           });
         }
       })
@@ -135,16 +151,39 @@ function HeaderContent(props: {
         const data = await verifyOtp(otpEmail, code, otpUsername.trim() || undefined);
         const meRes = await fetch('/api/auth/me', { credentials: 'include' });
         const me = meRes.ok ? await meRes.json() : null;
+        const isAdmin =
+          Boolean(data.is_admin) ||
+          Boolean(me?.is_admin);
+        const avatarUrl =
+          data.avatar_url ?? me?.avatar_url ?? undefined;
         setUser({
           user_id: data.user_id,
           email: data.email,
           username: data.username,
           tokens: data.tokens,
-          is_admin: Boolean(me?.is_admin),
+          is_admin: isAdmin,
+          avatar_url: avatarUrl === null || avatarUrl === undefined ? undefined : String(avatarUrl),
         });
         handleCloseAuthModal();
         const callback = searchParams.get('callbackUrl');
         if (callback) router.push(callback);
+        window.setTimeout(() => {
+          void fetch('/api/auth/me', { credentials: 'include' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((fresh: { id?: string; is_admin?: boolean; avatar_url?: string | null; tokens?: number } | null) => {
+              if (!fresh?.id) return;
+              setUser((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      is_admin: Boolean(fresh.is_admin),
+                      avatar_url: fresh.avatar_url ?? prev.avatar_url,
+                      tokens: typeof fresh.tokens === 'number' ? fresh.tokens : prev.tokens,
+                    }
+                  : prev,
+              );
+            });
+        }, 800);
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Код неверный');
         setOtpShake((k) => k + 1);
@@ -183,15 +222,38 @@ function HeaderContent(props: {
           <div className="flex h-16 md:h-18 items-center justify-between">
             {/* Left: Login button */}
             {user ? (
-              <div className="hidden md:flex items-center gap-3">
+              <div className="hidden md:flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
                 <Link
                   href="/cabinet"
                   className="text-sm text-[#f3e8ff] hover:text-primary transition-colors flex items-center gap-2 bg-[#1a0533] px-3 py-1.5 rounded-lg border border-primary/20"
                 >
-                  <BookOpen size={14} />
+                  {user.avatar_url ? (
+                    <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-primary/30">
+                      <Image
+                        src={getImageUrl(user.avatar_url)}
+                        alt=""
+                        width={32}
+                        height={32}
+                        className="w-full h-full object-cover"
+                        unoptimized
+                      />
+                    </span>
+                  ) : (
+                    <BookOpen size={14} />
+                  )}
                   <span>{user.username}</span>
                   <span className="text-[#b87333] font-bold">⚡ {user.tokens}</span>
                 </Link>
+                {user.is_admin ? (
+                  <Link
+                    href="/admin/moderation"
+                    title="Модерация"
+                    className="shrink-0 whitespace-nowrap text-xs sm:text-sm font-bold text-amber-400/90 hover:text-amber-300 transition-colors flex items-center gap-1 border border-amber-500/30 rounded-lg px-2 py-1.5"
+                  >
+                    <Sparkles size={14} className="shrink-0" />
+                    Модерация
+                  </Link>
+                ) : null}
                 <button
                   onClick={async () => {
                     await logout();
@@ -243,7 +305,7 @@ function HeaderContent(props: {
                 {user?.is_admin ? (
                   <Link
                     href="/admin/moderation"
-                    className="text-sm font-bold text-amber-400/90 hover:text-amber-300 transition-colors uppercase tracking-wide flex items-center gap-1"
+                    className="text-sm font-bold text-amber-400/90 hover:text-amber-300 transition-colors uppercase tracking-wide flex items-center gap-1 shrink-0"
                   >
                     <Sparkles size={14} className="shrink-0" />
                     Модерация

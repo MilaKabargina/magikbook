@@ -25,6 +25,7 @@ export async function GET(req: Request) {
         const response = await fetch(targetUrl, {
             method: 'GET',
             headers,
+            cache: 'no-store',
         });
 
         if (!response.ok) {

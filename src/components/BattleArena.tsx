@@ -40,14 +40,14 @@ function BattleFighterImage({
 
     return (
         <>
-            <div className="relative w-full h-full min-h-[min(40vh,400px)] md:min-h-[min(46vh,500px)]">
+            <div className="relative w-full h-full min-h-[min(40vh,400px)] md:min-h-[min(46vh,500px)] overflow-hidden">
                 <Image
                     src={imgSrc}
                     alt={title}
                     fill
                     unoptimized
                     onError={() => setImgSrc(TEXT_PROMPT_FEED_PLACEHOLDER)}
-                    className={`transition-transform duration-500 group-hover:scale-[1.02] object-contain ${
+                    className={`transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.08] object-contain ${
                         bottomBrain ? 'object-bottom' : 'object-center'
                     }`}
                     sizes="(max-width: 768px) 100vw, 50vw"

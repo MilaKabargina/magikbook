@@ -11,12 +11,15 @@ import { getImageUrl } from '@/lib/images';
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
 
+/** Без долгого кэша страницы: счётчики и блоки должны подтягивать актуальные данные с API. */
+export const dynamic = 'force-dynamic';
+
 // Data fetching helper (Server side)
 async function getHomepageData() {
   const baseUrl = process.env.BACKEND_URL || 'http://magikbook-api:8000';
   try {
     const res = await fetch(`${baseUrl}/api/prompts/homepage`, {
-      next: { revalidate: 60 } // Revalidate every minute
+      cache: 'no-store',
     });
     if (!res.ok) return null;
     return res.json();
@@ -43,7 +46,7 @@ async function getMoreImagesForGrid(limit: number = 25) {
   try {
     const res = await fetch(
       `${baseUrl}/api/prompts/feed?filter=trending&media_type=image&page_size=${limit}`,
-      { next: { revalidate: 60 } }
+      { cache: 'no-store' }
     );
     if (!res.ok) return [];
     const data = await res.json();

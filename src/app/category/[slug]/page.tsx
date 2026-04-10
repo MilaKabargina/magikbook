@@ -41,7 +41,9 @@ export default async function CategoryPage({
 
   let items: any[] = [];
   try {
-    const res = await fetch(`${baseUrl}/api/feed?category=${slug}`, { cache: 'no-store' });
+    const res = await fetch(`${baseUrl}/api/prompts/feed?category=${encodeURIComponent(slug)}`, {
+      cache: 'no-store',
+    });
     if (res.ok) {
       const data = await res.json();
       items = data.prompts || [];

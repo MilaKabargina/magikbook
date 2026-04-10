@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -13,19 +13,22 @@ import {
   FileText,
   Clock,
   CheckCircle,
-  XCircle,
   Bookmark,
   Share2,
   User,
   Loader2,
+  Camera,
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { getImageUrl } from '@/lib/images';
 
 interface OverviewTabProps {
   user: UserMe & { avatar_url?: string; can_claim_bonus: boolean };
   stats: CabinetStats;
   topPrompt: CabinetTopPrompt | null;
   onBonusClaimed: (newTokens: number) => void;
+  /** После успешной загрузки аватара обновить стейт кабинета и шапки. */
+  onAvatarUpdated?: (avatarUrl: string) => void;
 }
 
 const statCards = [
@@ -42,9 +45,55 @@ function formatNumber(num: number): string {
   return num.toString();
 }
 
-export function OverviewTab({ user, stats, topPrompt, onBonusClaimed }: OverviewTabProps) {
+export function OverviewTab({
+  user,
+  stats,
+  topPrompt,
+  onBonusClaimed,
+  onAvatarUpdated,
+}: OverviewTabProps) {
   const [claimingBonus, setClaimingBonus] = useState(false);
   const [bonusMessage, setBonusMessage] = useState('');
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  const handleAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error('Выберите файл изображения (JPEG, PNG, WebP или GIF)');
+      e.target.value = '';
+      return;
+    }
+    setAvatarUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await fetch('/api/cabinet/avatar', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      const data = (await res.json()) as { detail?: string; avatar_url?: string };
+      if (!res.ok) {
+        const msg =
+          typeof data.detail === 'string'
+            ? data.detail
+            : 'Не удалось загрузить аватар';
+        toast.error(msg);
+        return;
+      }
+      if (data.avatar_url) {
+        onAvatarUpdated?.(data.avatar_url);
+        toast.success('Аватар обновлён');
+      }
+    } catch {
+      toast.error('Ошибка сети');
+    } finally {
+      setAvatarUploading(false);
+      e.target.value = '';
+    }
+  };
 
   const handleClaimBonus = async () => {
     if (!user.can_claim_bonus || claimingBonus) return;
@@ -98,21 +147,51 @@ export function OverviewTab({ user, stats, topPrompt, onBonusClaimed }: Overview
       <div className="grid md:grid-cols-3 gap-6">
         {/* Profile Card */}
         <div className="md:col-span-1 rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-6 flex flex-col items-center text-center">
+          <input
+            ref={avatarInputRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            className="hidden"
+            onChange={handleAvatarFile}
+          />
           <div className="relative mb-4">
-            <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-primary to-[#b87333] flex items-center justify-center">
+            <div className="w-24 h-24 rounded-full overflow-hidden bg-gradient-to-br from-primary to-[#b87333] flex items-center justify-center ring-2 ring-primary/20">
               {user.avatar_url ? (
                 <Image
-                  src={user.avatar_url}
-                  alt={user.username}
+                  src={getImageUrl(user.avatar_url)}
+                  alt=""
                   width={96}
                   height={96}
                   className="object-cover w-full h-full"
+                  unoptimized
                 />
               ) : (
                 <User size={48} className="text-white" />
               )}
             </div>
+            <button
+              type="button"
+              disabled={avatarUploading}
+              onClick={() => avatarInputRef.current?.click()}
+              className="absolute -bottom-1 -right-1 flex h-9 w-9 items-center justify-center rounded-full border border-primary/40 bg-[#1a0533] text-primary shadow-lg hover:bg-primary/20 transition-colors disabled:opacity-50"
+              title="Загрузить аватар"
+            >
+              {avatarUploading ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Camera size={16} />
+              )}
+            </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => avatarInputRef.current?.click()}
+            disabled={avatarUploading}
+            className="mb-2 text-xs text-[#b87333] hover:text-[#d4a574] underline-offset-2 hover:underline disabled:opacity-50"
+          >
+            {avatarUploading ? 'Загрузка…' : 'Сменить фото'}
+          </button>
 
           <h2 className="text-xl font-bold text-[#f3e8ff] mb-1">{user.username}</h2>
           <p className="text-sm text-muted-foreground mb-4">{user.email}</p>

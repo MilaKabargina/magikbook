@@ -42,6 +42,15 @@ export function CabinetClient({ initialData }: CabinetClientProps) {
     setStats(prev => ({ ...prev, ...newStats }));
   };
 
+  const handleAvatarUpdated = (avatarUrl: string) => {
+    setUser((prev) => ({ ...prev, avatar_url: avatarUrl }));
+    window.dispatchEvent(
+      new CustomEvent<{ avatar_url: string }>('magikbook-avatar-updated', {
+        detail: { avatar_url: avatarUrl },
+      }),
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#0d0118] flex flex-col">
       <Header />
@@ -95,6 +104,7 @@ export function CabinetClient({ initialData }: CabinetClientProps) {
                 stats={stats}
                 topPrompt={topPrompt}
                 onBonusClaimed={handleBonusClaimed}
+                onAvatarUpdated={handleAvatarUpdated}
               />
             )}
             {activeTab === 'prompts' && (
