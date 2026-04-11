@@ -103,7 +103,7 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
 
           onStatsUpdate({
             submitted_count: data.prompts.length,
-            approved_count: approved,
+            approved_count: approved + published,
             pending_count: pending,
             rejected_count: rejected,
             total_likes: totalLikes,
