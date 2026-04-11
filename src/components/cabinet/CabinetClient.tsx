@@ -1,13 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { OverviewTab } from './OverviewTab';
 import { MyPromptsTab } from './MyPromptsTab';
 import { SavedTab } from './SavedTab';
-import { CabinetOverview, UserMe } from '@/types';
+import { CabinetOverview, CabinetStats, UserMe } from '@/types';
 import { LayoutDashboard, FileText, BookOpen } from 'lucide-react';
 
 interface CabinetClientProps {
@@ -38,9 +38,9 @@ export function CabinetClient({ initialData }: CabinetClientProps) {
     setUser(prev => ({ ...prev, tokens: newTokens, can_claim_bonus: false }));
   };
 
-  const handleStatsUpdate = (newStats: Partial<typeof stats>) => {
-    setStats(prev => ({ ...prev, ...newStats }));
-  };
+  const handleStatsUpdate = useCallback((newStats: Partial<CabinetStats>) => {
+    setStats((prev) => ({ ...prev, ...newStats }));
+  }, []);
 
   const handleAvatarUpdated = (avatarUrl: string) => {
     setUser((prev) => ({ ...prev, avatar_url: avatarUrl }));

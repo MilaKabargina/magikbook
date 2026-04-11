@@ -82,10 +82,14 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
         const res = await fetch('/api/prompts/my-uploads', {
           credentials: 'include',
         });
+        const data: { prompts?: MyUpload[]; total?: number; detail?: string } =
+          await res.json().catch(() => ({}));
+
         if (!res.ok) {
-          throw new Error('Не удалось загрузить промпты');
+          throw new Error(
+            typeof data.detail === 'string' ? data.detail : 'Не удалось загрузить промпты',
+          );
         }
-        const data = await res.json();
         setPrompts(data.prompts || []);
 
         // Update stats if callback provided

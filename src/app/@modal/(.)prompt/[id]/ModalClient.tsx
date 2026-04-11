@@ -8,13 +8,15 @@ import { getFeedPreviewUrl, isFeedBrainPlaceholder, isVideoFeedPlaceholder } fro
 import Link from 'next/link';
 import { FeedMediaPreview } from '@/components/FeedMediaPreview';
 import { getVkVideoEmbedFields } from '@/lib/vkVideo';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
+import { toast } from 'sonner';
 import { getSessionToken } from '@/lib/session';
 import { getToken } from '@/lib/auth';
 import { PromptSyntxCta } from '@/components/PromptSyntxCta';
 
 export default function ModalClient({ item }: { item: any }) {
     const router = useRouter();
+    const pathname = usePathname();
     const [copied, setCopied] = useState(false);
     const [saved, setSaved] = useState(false);
     const [varValues, setVarValues] = useState<Record<string, string>>({});
@@ -209,11 +211,11 @@ export default function ModalClient({ item }: { item: any }) {
                             onClick={async (e) => {
                                 e.preventDefault();
                                 if (saved) return;
-                                setSaved(true);
                                 try {
                                     const token = getToken();
-                                    await fetch('/api/grimoire', {
+                                    const res = await fetch('/api/grimoire', {
                                         method: 'POST',
+                                        credentials: 'include',
                                         headers: {
                                             'Content-Type': 'application/json',
                                             ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -221,7 +223,26 @@ export default function ModalClient({ item }: { item: any }) {
                                         },
                                         body: JSON.stringify({ prompt_id: prompt.id }),
                                     });
-                                } catch { setSaved(false); }
+                                    if (res.status === 401) {
+                                        router.push(
+                                            `/?login=true&callbackUrl=${encodeURIComponent(pathname)}`,
+                                        );
+                                        return;
+                                    }
+                                    if (res.ok) {
+                                        setSaved(true);
+                                        toast.success('Сохранено в Гримуар!');
+                                    } else {
+                                        const data = await res.json().catch(() => ({}));
+                                        toast.error(
+                                            typeof data.detail === 'string'
+                                                ? data.detail
+                                                : 'Не удалось сохранить',
+                                        );
+                                    }
+                                } catch {
+                                    toast.error('Ошибка сохранения');
+                                }
                             }}
                             className={`flex-1 md:flex-none py-3 px-6 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 border ${saved
                                 ? 'bg-green-500/20 text-green-400 border-green-500/30'

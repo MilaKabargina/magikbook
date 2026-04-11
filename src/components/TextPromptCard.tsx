@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 import type { TextPrompt } from '@/types';
 import { Copy, Heart, Sparkles, MessageSquare } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
@@ -16,6 +17,9 @@ interface TextPromptCardProps {
 }
 
 export function TextPromptCard({ prompt }: TextPromptCardProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+
   // Адаптер: нормализуем поля независимо от того, откуда пришли данные
   const promptText = prompt.promptText ?? prompt.prompt_text ?? '';
   const initialLikes = prompt.likes ?? prompt.likes_count ?? 0;
@@ -251,8 +255,9 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                   e.stopPropagation();
                   try {
                     const token = getToken();
-                    await fetch('/api/grimoire', {
+                    const res = await fetch('/api/grimoire', {
                       method: 'POST',
+                      credentials: 'include',
                       headers: {
                         'Content-Type': 'application/json',
                         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -260,8 +265,23 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                       },
                       body: JSON.stringify({ prompt_id: prompt.id }),
                     });
-                    toast.success('Сохранено в Гримуар!');
-                  } catch { toast.error('Ошибка сохранения'); }
+                    if (res.status === 401) {
+                      router.push(`/?login=true&callbackUrl=${encodeURIComponent(pathname)}`);
+                      return;
+                    }
+                    if (res.ok) {
+                      toast.success('Сохранено в Гримуар!');
+                    } else {
+                      const data = await res.json().catch(() => ({}));
+                      const msg =
+                        typeof data.detail === 'string'
+                          ? data.detail
+                          : 'Не удалось сохранить';
+                      toast.error(msg);
+                    }
+                  } catch {
+                    toast.error('Ошибка сохранения');
+                  }
                 }}
                 className="py-3 px-6 rounded-lg bg-[#3b1f6b] hover:bg-[#4b2f7b] text-[#f3e8ff] font-bold text-sm flex items-center justify-center gap-2 transition-all"
               >

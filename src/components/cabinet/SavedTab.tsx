@@ -46,11 +46,15 @@ export function SavedTab({ onStatsUpdate }: SavedTabProps) {
           },
         });
 
-        if (!response.ok) {
-          throw new Error('Не удалось загрузить Гримуар');
-        }
+        const data: GrimoireResponse & { detail?: string } = await response.json().catch(
+          () => ({}),
+        );
 
-        const data: GrimoireResponse = await response.json();
+        if (!response.ok) {
+          throw new Error(
+            typeof data.detail === 'string' ? data.detail : 'Не удалось загрузить Гримуар',
+          );
+        }
         setPrompts(data.prompts || []);
 
         // Update stats if callback provided
