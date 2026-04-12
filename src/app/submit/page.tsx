@@ -279,12 +279,12 @@ export default function SubmitPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0d0118] flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1 container mx-auto px-4 py-10">
         <div className="max-w-3xl mx-auto">
-          <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-[#f3e8ff] mb-3">Добавить промпт</h1>
-          <p className="text-[#f3e8ff]/70 mb-8">
+          <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-foreground mb-3">Добавить промпт</h1>
+          <p className="text-foreground/70 mb-8">
             Поделись своим заклинанием с сообществом. Лучшие промпты попадут в тренды!
           </p>
 
@@ -295,17 +295,17 @@ export default function SubmitPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-6 space-y-6">
+          <form onSubmit={handleSubmit} className="rounded-2xl border border-primary/30 bg-card/60 p-6 space-y-6">
             {/* Media Type Selection */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[#f3e8ff]/80">Тип контента</label>
+              <label className="text-sm font-medium text-foreground/80">Тип контента</label>
               <div className="grid grid-cols-3 gap-3">
                 <button
                   type="button"
                   onClick={() => handleMediaTypeChange('text')}
                   className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${mediaType === 'text'
                     ? 'bg-primary/20 border-primary text-primary'
-                    : 'bg-[#0d0118] border-primary/30 text-[#f3e8ff]/70 hover:border-primary/50'
+                    : 'bg-background border-primary/30 text-foreground/70 hover:border-primary/50'
                     }`}
                 >
                   <Type size={24} />
@@ -315,8 +315,8 @@ export default function SubmitPage() {
                   type="button"
                   onClick={() => handleMediaTypeChange('image')}
                   className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${mediaType === 'image'
-                    ? 'bg-[#b87333]/20 border-[#b87333] text-[#b87333]'
-                    : 'bg-[#0d0118] border-primary/30 text-[#f3e8ff]/70 hover:border-primary/50'
+                    ? 'bg-copper/20 border-copper text-copper'
+                    : 'bg-background border-primary/30 text-foreground/70 hover:border-primary/50'
                     }`}
                 >
                   <Image size={24} />
@@ -327,7 +327,7 @@ export default function SubmitPage() {
                   onClick={() => handleMediaTypeChange('video')}
                   className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all ${mediaType === 'video'
                     ? 'bg-purple-500/20 border-purple-500 text-purple-400'
-                    : 'bg-[#0d0118] border-primary/30 text-[#f3e8ff]/70 hover:border-primary/50'
+                    : 'bg-background border-primary/30 text-foreground/70 hover:border-primary/50'
                     }`}
                 >
                   <Video size={24} />
@@ -338,21 +338,21 @@ export default function SubmitPage() {
 
             {/* Title */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[#f3e8ff]/80">Название</label>
+              <label className="text-sm font-medium text-foreground/80">Название</label>
               <input
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Например: 'Отмазка от начальника про сроки'"
                 maxLength={120}
-                className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary transition-colors"
+                className="w-full px-4 py-3 rounded-lg bg-background border border-primary/30 text-foreground outline-none focus:border-primary transition-colors"
                 required
               />
-              <p className="text-xs text-[#f3e8ff]/40 mt-1 text-right">{title.length}/120</p>
+              <p className="text-xs text-foreground/40 mt-1 text-right">{title.length}/120</p>
             </div>
 
             {/* Category Selection */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[#f3e8ff]/80">Категория</label>
+              <label className="text-sm font-medium text-foreground/80">Категория</label>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-1">
                 {availableCategories.map((cat) => (
                   <button
@@ -361,7 +361,7 @@ export default function SubmitPage() {
                     onClick={() => setCategory(cat.slug)}
                     className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm transition-all text-left ${category === cat.slug
                       ? 'bg-primary/20 border border-primary text-primary'
-                      : 'bg-[#0d0118] border border-primary/20 text-[#f3e8ff]/80 hover:border-primary/40'
+                      : 'bg-background border border-primary/20 text-foreground/80 hover:border-primary/40'
                       }`}
                   >
                     <span>{cat.emoji}</span>
@@ -374,13 +374,13 @@ export default function SubmitPage() {
             {/* AI Model Selection - required for image/video */}
             {mediaType !== 'text' && (
               <div className="space-y-2">
-                <label className="text-sm font-medium text-[#f3e8ff]/80">
+                <label className="text-sm font-medium text-foreground/80">
                   Нейросеть <span className="text-red-400">*</span>
                 </label>
                 <select
                   value={aiModel}
                   onChange={(e) => setAiModel(e.target.value)}
-                  className="w-full max-w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary transition-colors appearance-none cursor-pointer"
+                  className="w-full max-w-full px-4 py-3 rounded-lg bg-background border border-primary/30 text-foreground outline-none focus:border-primary transition-colors appearance-none cursor-pointer"
                   required
                 >
                   <option value="" disabled>Выберите нейросеть...</option>
@@ -394,14 +394,14 @@ export default function SubmitPage() {
                     </optgroup>
                   ))}
                 </select>
-                <p className="text-xs text-[#f3e8ff]/50">Укажите, какой нейросетью был создан контент</p>
+                <p className="text-xs text-foreground/50">Укажите, какой нейросетью был создан контент</p>
               </div>
             )}
 
             {/* File Upload for image/video */}
             {mediaType !== 'text' && (
               <div className="space-y-2">
-                <label className="text-sm font-medium text-[#f3e8ff]/80">
+                <label className="text-sm font-medium text-foreground/80">
                   Загрузить файл <span className="text-red-400">*</span>
                 </label>
 
@@ -410,11 +410,11 @@ export default function SubmitPage() {
                     onClick={() => fileInputRef.current?.click()}
                     className="border-2 border-dashed border-primary/30 hover:border-primary/60 rounded-xl p-8 cursor-pointer transition-all text-center"
                   >
-                    <Upload size={32} className="mx-auto mb-3 text-[#f3e8ff]/50" />
-                    <p className="text-[#f3e8ff]/70 text-sm mb-1">
+                    <Upload size={32} className="mx-auto mb-3 text-foreground/50" />
+                    <p className="text-foreground/70 text-sm mb-1">
                       Нажмите или перетащите файл сюда
                     </p>
-                    <p className="text-[#f3e8ff]/40 text-xs">
+                    <p className="text-foreground/40 text-xs">
                       {mediaType === 'image' ? 'PNG, JPG, WebP, GIF (до 10MB)' : 'MP4, WebM (до 10MB)'}
                     </p>
                     <input
@@ -457,7 +457,7 @@ export default function SubmitPage() {
 
             {/* Prompt Text */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[#f3e8ff]/80">Текст промпта</label>
+              <label className="text-sm font-medium text-foreground/80">Текст промпта</label>
               <textarea
                 value={promptText}
                 onChange={(e) => setPromptText(e.target.value)}
@@ -467,17 +467,17 @@ export default function SubmitPage() {
                 }
                 rows={8}
                 maxLength={5000}
-                className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none resize-none focus:border-primary transition-colors font-mono text-sm"
+                className="w-full px-4 py-3 rounded-lg bg-background border border-primary/30 text-foreground outline-none resize-none focus:border-primary transition-colors font-mono text-sm"
                 required
               />
-              <p className="text-xs text-[#f3e8ff]/40 mt-1 text-right">{promptText.length}/5000</p>
+              <p className="text-xs text-foreground/40 mt-1 text-right">{promptText.length}/5000</p>
             </div>
 
             {/* Пример результата (опционально) */}
             <div className="space-y-2">
-              <label className="text-sm font-medium text-[#f3e8ff]/80">
+              <label className="text-sm font-medium text-foreground/80">
                 Пример результата
-                <span className="ml-2 text-xs text-[#f3e8ff]/40">(необязательно, но увеличивает шансы попасть в тренды)</span>
+                <span className="ml-2 text-xs text-foreground/40">(необязательно, но увеличивает шансы попасть в тренды)</span>
               </label>
               <textarea
                 value={resultExample}
@@ -489,26 +489,26 @@ export default function SubmitPage() {
                 }
                 rows={4}
                 maxLength={2000}
-                className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none resize-none focus:border-primary transition-colors text-sm"
+                className="w-full px-4 py-3 rounded-lg bg-background border border-primary/30 text-foreground outline-none resize-none focus:border-primary transition-colors text-sm"
               />
-              <p className="text-xs text-[#f3e8ff]/40 text-right">{resultExample.length}/2000</p>
+              <p className="text-xs text-foreground/40 text-right">{resultExample.length}/2000</p>
             </div>
 
             {/* URL изображения результата (для текстовых промптов) */}
             {mediaType === 'text' && (
               <div className="space-y-2">
-                <label className="text-sm font-medium text-[#f3e8ff]/80">
+                <label className="text-sm font-medium text-foreground/80">
                   Ссылка на скриншот результата
-                  <span className="ml-2 text-xs text-[#f3e8ff]/40">(необязательно)</span>
+                  <span className="ml-2 text-xs text-foreground/40">(необязательно)</span>
                 </label>
                 <input
                   value={resultImageUrl}
                   onChange={(e) => setResultImageUrl(e.target.value)}
                   placeholder="https://... (ссылка на скриншот ответа нейросети)"
                   type="url"
-                  className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary transition-colors"
+                  className="w-full px-4 py-3 rounded-lg bg-background border border-primary/30 text-foreground outline-none focus:border-primary transition-colors"
                 />
-                <p className="text-xs text-[#f3e8ff]/50">
+                <p className="text-xs text-foreground/50">
                   Промпты с примером результата в 3 раза чаще попадают в тренды ✨
                 </p>
               </div>
@@ -531,7 +531,7 @@ export default function SubmitPage() {
             >
               {loading ? (
                 <>
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  <div className="w-5 h-5 border-2 border-primary-foreground/35 border-t-primary-foreground rounded-full animate-spin" />
                   Отправляем...
                 </>
               ) : (

@@ -47,7 +47,7 @@ export function VkVideoPreview({
       target="_blank"
       rel="noopener noreferrer"
       onClick={(e) => e.stopPropagation()}
-      className="pointer-events-auto inline-flex items-center justify-center gap-2 rounded-xl border border-primary/55 bg-[#0d0118]/90 px-5 py-2.5 text-sm font-bold text-[#f3e8ff] shadow-[0_0_24px_rgba(139,92,246,0.35)] transition hover:border-primary hover:bg-primary/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="pointer-events-auto inline-flex items-center justify-center gap-2 rounded-xl border border-primary/55 bg-background/90 px-5 py-2.5 text-sm font-bold text-foreground shadow-lg shadow-primary/25 transition hover:border-primary hover:bg-primary/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       <span className="text-primary" aria-hidden>
         ▶

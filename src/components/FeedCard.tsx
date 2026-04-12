@@ -155,7 +155,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
           viewport={{ once: true }}
           transition={{ duration: 0.3 }}
           whileHover={{ y: -4, scale: 1.02 }}
-          className="group relative rounded-xl overflow-hidden cursor-pointer bg-[#1a0533] block shadow-lg shadow-black/20"
+          className="group relative rounded-xl overflow-hidden cursor-pointer bg-card block shadow-lg shadow-black/20"
         >
           {/* Animated border gradient */}
           <div className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-300`} />
@@ -213,7 +213,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(e) => e.stopPropagation()}
-                    className="pointer-events-auto inline-flex items-center justify-center rounded-full border border-primary/50 bg-[#0d0118]/90 px-3 py-1.5 text-[11px] font-bold text-[#f3e8ff] shadow-lg shadow-black/40 transition hover:border-primary hover:bg-primary/20"
+                    className="pointer-events-auto inline-flex items-center justify-center rounded-full border border-primary/50 bg-background/90 px-3 py-1.5 text-[11px] font-bold text-foreground shadow-lg shadow-black/40 transition hover:border-primary hover:bg-primary/20"
                   >
                     Открыть в VK
                   </a>
@@ -235,7 +235,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
 
           {/* Bottom bar - compact */}
           <div
-            className="relative flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 bg-[#0d0118] border-t border-white/5"
+            className="relative flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 bg-background border-t border-border/40 dark:border-white/5"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Like Button */}
@@ -244,7 +244,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               className={`flex items-center gap-1 transition-colors ${
-                liked ? 'text-pink-500' : 'text-[#f3e8ff]/60 hover:text-pink-400'
+                liked ? 'text-pink-500' : 'text-foreground/60 hover:text-pink-400'
               }`}
             >
               <div className="relative">
@@ -282,7 +282,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
             </motion.button>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1 text-[#f3e8ff]/40 text-xs">
+              <span className="flex items-center gap-1 text-foreground/40 text-xs">
                 <Copy size={12} />
                 <span className="tabular-nums">{item.copies}</span>
               </span>
@@ -294,9 +294,9 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
                   setShowSyntxModal(true);
                 }}
                 className="flex items-center gap-1 px-2 py-0.5 rounded-full
-                  bg-gradient-to-r from-[#b87333]/20 to-primary/20
-                  border border-[#b87333]/40 hover:border-[#b87333]/70
-                  text-[#b87333] text-[10px] font-bold transition-all hover:scale-105"
+                  bg-gradient-to-r from-copper/20 to-primary/20
+                  border border-copper/40 hover:border-copper/70
+                  text-copper text-[10px] font-bold transition-all hover:scale-105"
               >
                 <span>✨</span>
                 <span>СОЗДАТЬ СВОЮ</span>
@@ -310,7 +310,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
                 }}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="flex items-center gap-1 text-[#f3e8ff]/70 hover:text-primary transition-colors"
+                className="flex items-center gap-1 text-foreground/70 hover:text-primary transition-colors"
                 title="Создать с ИИ"
               >
                 <Sparkles size={14} />
@@ -348,11 +348,11 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
         viewport={{ once: true, margin: '-50px' }}
         transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         whileHover={{ y: -6 }}
-        className="group relative rounded-2xl overflow-hidden bg-[#1a0533]/50 shadow-2xl shadow-black/30"
+        className="group relative rounded-2xl overflow-hidden bg-card/50 shadow-2xl shadow-black/30"
       >
         <div className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none`} />
 
-        <div className="relative overflow-hidden bg-[#0d0118]">
+        <div className="relative overflow-hidden bg-background">
           <Link
             href={`/prompt/${item.id}`}
             className="relative z-0 block w-full overflow-hidden text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -392,7 +392,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={(e) => e.stopPropagation()}
-                  className="pointer-events-auto inline-flex items-center justify-center rounded-full border border-primary/50 bg-[#0d0118]/90 px-4 py-2 text-xs font-bold text-[#f3e8ff] shadow-lg transition hover:border-primary hover:bg-primary/20"
+                  className="pointer-events-auto inline-flex items-center justify-center rounded-full border border-primary/50 bg-background/90 px-4 py-2 text-xs font-bold text-foreground shadow-lg transition hover:border-primary hover:bg-primary/20"
                 >
                   Открыть в VK
                 </a>
@@ -437,7 +437,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
           </div>
         </div>
 
-        <div className="relative flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-[#0d0118]/90 backdrop-blur-md border-t border-white/5">
+        <div className="relative flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-background/90 backdrop-blur-md border-t border-border/40 dark:border-white/5">
           <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-sm">
             <motion.button
               type="button"
@@ -445,7 +445,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               className={`flex items-center gap-1.5 transition-colors ${
-                liked ? 'text-pink-500' : 'text-[#f3e8ff]/70 hover:text-pink-400'
+                liked ? 'text-pink-500' : 'text-foreground/70 hover:text-pink-400'
               }`}
             >
               <div className="relative">
@@ -491,7 +491,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
               </motion.span>
             </motion.button>
 
-            <span className="flex items-center gap-1.5 text-[#f3e8ff]/50">
+            <span className="flex items-center gap-1.5 text-foreground/50">
               <Copy size={16} />
               <span className="tabular-nums">{item.copies}</span>
             </span>
@@ -503,7 +503,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
                 e.stopPropagation();
                 setShowSyntxModal(true);
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-[#b87333]/20 to-primary/20 border border-[#b87333]/40 hover:border-[#b87333]/70 text-[#b87333] hover:text-[#b87333]/90 text-xs font-bold transition-all hover:scale-105"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-copper/20 to-primary/20 border border-copper/40 hover:border-copper/70 text-copper hover:text-copper/90 text-xs font-bold transition-all hover:scale-105"
             >
               <span>✨</span>
               <span>СОЗДАТЬ СВОЮ</span>
@@ -514,7 +514,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
               onClick={(e) => void openPartnerCreateModal(e)}
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
-              className="flex items-center gap-1.5 text-[#f3e8ff]/70 hover:text-primary transition-colors"
+              className="flex items-center gap-1.5 text-foreground/70 hover:text-primary transition-colors"
               title="Создать с ИИ"
             >
               <Sparkles size={16} />

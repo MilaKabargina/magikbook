@@ -17,11 +17,11 @@ export const metadata: Metadata = {
 
 export default function CategoriesPage() {
   return (
-    <div className="min-h-screen bg-[#0d0118] flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1 container mx-auto px-4 py-10">
-        <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-[#f3e8ff] mb-3">Все категории</h1>
-        <p className="text-[#f3e8ff]/70 mb-8">
+        <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-foreground mb-3">Все категории</h1>
+        <p className="text-foreground/70 mb-8">
           Выбери раздел и переходи к готовым заклинаниям. Каждая категория уже наполнена рабочими примерами.
         </p>
 
@@ -31,11 +31,11 @@ export default function CategoriesPage() {
               <Link
                 key={cat.slug}
                 href={`/category/${cat.slug}`}
-                className="rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-5 hover:border-primary/70 transition-colors"
+                className="rounded-2xl border border-primary/30 bg-card/60 p-5 hover:border-primary/70 transition-colors"
               >
                 <div className="text-2xl mb-2">{cat.emoji}</div>
-                <h2 className="text-xl font-bold text-[#f3e8ff] mb-1">{cat.title}</h2>
-                <p className="text-sm text-[#f3e8ff]/70 mb-3">{cat.description || 'Категория промптов и генераций'}</p>
+                <h2 className="text-xl font-bold text-foreground mb-1">{cat.title}</h2>
+                <p className="text-sm text-foreground/70 mb-3">{cat.description || 'Категория промптов и генераций'}</p>
                 <div className="text-xs text-primary">Перейти к материалам →</div>
               </Link>
             );

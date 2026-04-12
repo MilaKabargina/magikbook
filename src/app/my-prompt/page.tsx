@@ -307,7 +307,7 @@ function MyPromptPageInner() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0d0118] flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
       <main className="flex-1 container mx-auto px-4 py-12 md:py-16">
@@ -317,7 +317,7 @@ function MyPromptPageInner() {
           className="max-w-3xl mx-auto"
         >
           <div className="text-center mb-10">
-            <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-[#f3e8ff] mb-4">
+            <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-foreground mb-4">
               Создать свой ПРОМПТ
             </h1>
             <p className="text-lg text-muted-foreground">
@@ -325,12 +325,12 @@ function MyPromptPageInner() {
             </p>
           </div>
 
-          <div className="bg-[#1a0533] border border-primary/30 rounded-2xl p-6 md:p-8 mb-8 shadow-2xl shadow-primary/10">
+          <div className="bg-card border border-primary/30 rounded-2xl p-6 md:p-8 mb-8 shadow-2xl shadow-primary/10">
             <div className="space-y-6">
               <div>
-                <label className="block text-[#f3e8ff] mb-2 font-medium">Опиши свою задачу (о чем промпт?)</label>
+                <label className="block text-foreground mb-2 font-medium">Опиши свою задачу (о чем промпт?)</label>
                 <textarea
-                  className="w-full bg-[#0d0118] border border-border/50 rounded-xl p-4 text-[#f3e8ff] placeholder-muted-foreground focus:outline-none focus:border-primary/60 transition-colors resize-none"
+                  className="w-full bg-background border border-border/50 rounded-xl p-4 text-foreground placeholder-muted-foreground focus:outline-none focus:border-primary/60 transition-colors resize-none"
                   rows={4}
                   placeholder="Например: хочу написать письмо начальнику об отпуске, но чтобы звучало уважительно и с аргументами..."
                   value={topic}
@@ -340,9 +340,9 @@ function MyPromptPageInner() {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-[#f3e8ff]/80 text-sm mb-2">Категория</label>
+                  <label className="block text-foreground/80 text-sm mb-2">Категория</label>
                   <select
-                    className="w-full bg-[#0d0118] border border-border/50 rounded-xl p-3 text-[#f3e8ff] focus:outline-none focus:border-primary/60 appearance-none"
+                    className="w-full bg-background border border-border/50 rounded-xl p-3 text-foreground focus:outline-none focus:border-primary/60 appearance-none"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
                   >
@@ -353,9 +353,9 @@ function MyPromptPageInner() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#f3e8ff]/80 text-sm mb-2">Нейросеть</label>
+                  <label className="block text-foreground/80 text-sm mb-2">Нейросеть</label>
                   <select
-                    className="w-full bg-[#0d0118] border border-border/50 rounded-xl p-3 text-[#f3e8ff] focus:outline-none focus:border-primary/60 appearance-none"
+                    className="w-full bg-background border border-border/50 rounded-xl p-3 text-foreground focus:outline-none focus:border-primary/60 appearance-none"
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
                   >
@@ -364,9 +364,9 @@ function MyPromptPageInner() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[#f3e8ff]/80 text-sm mb-2">Стиль</label>
+                  <label className="block text-foreground/80 text-sm mb-2">Стиль</label>
                   <select
-                    className="w-full bg-[#0d0118] border border-border/50 rounded-xl p-3 text-[#f3e8ff] focus:outline-none focus:border-primary/60 appearance-none"
+                    className="w-full bg-background border border-border/50 rounded-xl p-3 text-foreground focus:outline-none focus:border-primary/60 appearance-none"
                     value={style}
                     onChange={(e) => setStyle(e.target.value)}
                   >
@@ -397,8 +397,8 @@ function MyPromptPageInner() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-[#1a0533]/95 to-[#0d0118]/90 border-2 border-[#b87333]/45 rounded-2xl p-6 mb-8 shadow-[0_0_32px_-8px_rgba(184,115,51,0.35)]">
-            <p className="text-sm sm:text-base text-[#f3e8ff]/85 mb-4 leading-relaxed">
+          <div className="bg-gradient-to-br from-card/95 to-background/90 border-2 border-copper/45 rounded-2xl p-6 mb-8 shadow-[0_0_32px_-8px_rgba(184,115,51,0.35)]">
+            <p className="text-sm sm:text-base text-foreground/85 mb-4 leading-relaxed">
               Сгенерировать изображение по идее — через партнёра SYNTX (не тратит токены MagikBook на картинки).
             </p>
             <PromptSyntxCta
@@ -413,16 +413,16 @@ function MyPromptPageInner() {
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
-              className="bg-gradient-to-br from-[#1a0533] to-[#2d0a52] border-2 border-primary/50 rounded-2xl p-6 relative overflow-hidden"
+              className="bg-gradient-to-br from-card to-secondary border-2 border-primary/50 rounded-2xl p-6 relative overflow-hidden"
             >
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-50" />
 
-              <h3 className="text-xl font-cinzel font-bold text-[#f3e8ff] mb-4 flex items-center gap-2">
+              <h3 className="text-xl font-cinzel font-bold text-foreground mb-4 flex items-center gap-2">
                 <Sparkles size={20} className="text-primary" />
                 Твой магический промпт готов:
               </h3>
 
-              <pre className="p-4 rounded-xl bg-[#0d0118] border-l-4 border-primary text-[#f3e8ff]/90 font-mono text-sm leading-relaxed whitespace-pre-wrap mb-6">
+              <pre className="p-4 rounded-xl bg-background border-l-4 border-primary text-foreground/90 font-mono text-sm leading-relaxed whitespace-pre-wrap mb-6">
                 {generatedPrompt}
               </pre>
 
@@ -440,7 +440,7 @@ function MyPromptPageInner() {
                   </button>
                   <button
                     onClick={handlePublishPrompt}
-                    className="flex items-center justify-center gap-2 py-2 px-6 rounded-lg font-bold text-sm transition-all bg-[#b87333]/20 text-[#b87333] border border-[#b87333]/40 hover:bg-[#b87333]/30"
+                    className="flex items-center justify-center gap-2 py-2 px-6 rounded-lg font-bold text-sm transition-all bg-copper/20 text-copper border border-copper/40 hover:bg-copper/30"
                   >
                     Опубликовать в Ленту
                   </button>
@@ -466,11 +466,11 @@ function MyPromptPageInner() {
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-md rounded-2xl bg-gradient-to-b from-[#1a0533] to-[#0d0118] border-2 border-primary/50 p-6 shadow-2xl shadow-primary/20"
+              className="relative w-full max-w-md rounded-2xl bg-gradient-to-b from-card to-background border-2 border-primary/50 p-6 shadow-2xl shadow-primary/20"
             >
               <button
                 onClick={() => setShowPaywall(false)}
-                className="absolute top-4 right-4 text-muted-foreground hover:text-white transition-colors"
+                className="absolute top-4 right-4 text-muted-foreground hover:text-foreground transition-colors"
               >
                 <X size={20} />
               </button>
@@ -479,10 +479,10 @@ function MyPromptPageInner() {
                 <div className="w-16 h-16 mx-auto bg-primary/20 rounded-full flex items-center justify-center mb-4 text-3xl">
                   🔋
                 </div>
-                <h2 className="text-2xl font-cinzel font-bold text-[#f3e8ff] mb-2">
+                <h2 className="text-2xl font-cinzel font-bold text-foreground mb-2">
                   Магия иссякла
                 </h2>
-                <p className="text-[#f3e8ff]/80">
+                <p className="text-foreground/80">
                   Баланс твоей маны на сегодня равен нулю. Она полностью восстановится завтра в 00:00.
                 </p>
               </div>
@@ -504,7 +504,7 @@ function MyPromptPageInner() {
                     <div className="flex items-center gap-3 w-full sm:w-auto">
                       <span className="text-2xl">🎁</span>
                       <div className="text-left">
-                        <p className="font-bold text-[#f3e8ff]">Бесплатная Мана</p>
+                        <p className="font-bold text-foreground">Бесплатная Мана</p>
                         <p className="text-xs text-muted-foreground">Войди через Telegram (+10)</p>
                       </div>
                     </div>
@@ -521,18 +521,18 @@ function MyPromptPageInner() {
                   </div>
                 )}
 
-                <div className="p-4 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30 flex items-center justify-between">
+                <div className="p-4 rounded-xl bg-copper/10 border border-copper/30 flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <Star className="text-[#b87333]" fill="currentColor" size={24} />
+                    <Star className="text-copper" fill="currentColor" size={24} />
                     <div className="text-left">
-                      <p className="font-bold text-[#f3e8ff]">Купить Ману</p>
+                      <p className="font-bold text-foreground">Купить Ману</p>
                       <p className="text-xs text-muted-foreground">Восстановить за 50 ⭐️</p>
                     </div>
                   </div>
                   <button
                     onClick={handleBuyWithStars}
                     disabled={isBuyingStars}
-                    className="px-4 py-2 bg-[#b87333] text-white text-sm font-bold rounded-lg hover:bg-[#b87333]/80 transition-colors disabled:opacity-50"
+                    className="px-4 py-2 bg-copper text-white text-sm font-bold rounded-lg hover:bg-copper/80 transition-colors disabled:opacity-50"
                   >
                     {isBuyingStars ? <Loader2 size={16} className="animate-spin" /> : 'Купить'}
                   </button>
@@ -542,7 +542,7 @@ function MyPromptPageInner() {
                   <div className="flex items-center gap-3">
                     <span className="text-2xl">📢</span>
                     <div className="text-left">
-                      <p className="font-bold text-[#f3e8ff]">Спонсорская Мана</p>
+                      <p className="font-bold text-foreground">Спонсорская Мана</p>
                       <p className="text-xs text-muted-foreground">Подпишись на канал (+10)</p>
                     </div>
                   </div>
@@ -569,7 +569,7 @@ function MyPromptPageInner() {
 
 export default function MyPromptPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#0d0118]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
       <MyPromptPageInner />
     </Suspense>
   );

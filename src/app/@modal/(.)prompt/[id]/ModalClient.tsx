@@ -106,7 +106,7 @@ export default function ModalClient({ item }: { item: any }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 100 }}
                 onClick={(e) => e.stopPropagation()}
-                className="relative w-full md:max-w-3xl md:mx-4 max-h-[90vh] overflow-y-auto rounded-t-3xl md:rounded-2xl bg-[#0d0118] border-t-2 md:border-2 border-primary/50 glow-purple flex flex-col"
+                className="relative w-full md:max-w-3xl md:mx-4 max-h-[90vh] overflow-y-auto rounded-t-3xl md:rounded-2xl bg-background border-t-2 md:border-2 border-primary/50 glow-purple flex flex-col"
             >
                 <button
                     onClick={closeModal}
@@ -141,40 +141,40 @@ export default function ModalClient({ item }: { item: any }) {
                     {/* Category badges */}
                     <div className="flex flex-wrap gap-2 mb-4 justify-center w-full">
                         {category && (
-                            <span className="px-3 py-1 rounded-full bg-[#b87333]/20 text-sm text-[#b87333] border border-[#b87333]/30">
+                            <span className="px-3 py-1 rounded-full bg-copper/20 text-sm text-copper border border-copper/30">
                                 {category.emoji} {category.title}
                             </span>
                         )}
                     </div>
 
-                    <h2 className="text-2xl font-cinzel font-bold text-[#f3e8ff] mb-4 w-full">{prompt.title}</h2>
+                    <h2 className="text-2xl font-cinzel font-bold text-foreground mb-4 w-full">{prompt.title}</h2>
 
                     <div className="flex items-center justify-center gap-2 mb-3 w-full">
                         <Sparkles size={18} className="text-primary" />
-                        <span className="font-bold text-[#f3e8ff]">Промпт:</span>
+                        <span className="font-bold text-foreground">Промпт:</span>
                     </div>
 
                     {/* Prompt text */}
                     <div className="relative mb-6 w-full">
-                        <pre className="p-4 rounded-xl bg-[#1a0533] border-l-4 border-primary text-[#f3e8ff]/90 font-mono text-sm leading-relaxed whitespace-pre-wrap overflow-x-auto text-left">
+                        <pre className="p-4 rounded-xl bg-card border-l-4 border-primary text-foreground/90 font-mono text-sm leading-relaxed whitespace-pre-wrap overflow-x-auto text-left">
                             {processedText}
                         </pre>
                     </div>
 
                     {/* Variables Input UI */}
                     {variables.length > 0 && (
-                        <div className="mb-6 p-4 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30 space-y-3 w-full text-left">
-                            <p className="text-sm text-[#b87333] font-bold">Настрой переменные:</p>
+                        <div className="mb-6 p-4 rounded-xl bg-copper/10 border border-copper/30 space-y-3 w-full text-left">
+                            <p className="text-sm text-copper font-bold">Настрой переменные:</p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {variables.map((v) => (
                                     <div key={v} className="flex flex-col gap-1">
-                                        <label className="text-xs text-[#b87333]/80 font-mono uppercase">{v}</label>
+                                        <label className="text-xs text-copper/80 font-mono uppercase">{v}</label>
                                         <input
                                             type="text"
                                             placeholder={`{${v}}`}
                                             value={varValues[v] || ''}
                                             onChange={(e) => setVarValues(prev => ({ ...prev, [v]: e.target.value }))}
-                                            className="w-full bg-[#0d0118] border border-[#b87333]/40 rounded-lg px-3 py-2 text-sm text-[#f3e8ff] focus:border-[#b87333] outline-none"
+                                            className="w-full bg-background border border-copper/40 rounded-lg px-3 py-2 text-sm text-foreground focus:border-copper outline-none"
                                         />
                                     </div>
                                 ))}
@@ -201,7 +201,7 @@ export default function ModalClient({ item }: { item: any }) {
                                 e.preventDefault();
                                 window.location.assign(`/my-prompt?remix=${prompt.id}`);
                             }}
-                            className="flex-1 md:flex-none py-3 px-6 rounded-lg bg-white/10 hover:bg-white/20 text-[#f3e8ff] font-bold text-sm transition-all flex items-center justify-center gap-2 border border-border/50"
+                            className="flex-1 md:flex-none py-3 px-6 rounded-lg bg-white/10 hover:bg-white/20 text-foreground font-bold text-sm transition-all flex items-center justify-center gap-2 border border-border/50"
                         >
                             <Shuffle size={16} />
                             <span>Использовать как ремикс</span>
@@ -246,7 +246,7 @@ export default function ModalClient({ item }: { item: any }) {
                             }}
                             className={`flex-1 md:flex-none py-3 px-6 rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 border ${saved
                                 ? 'bg-green-500/20 text-green-400 border-green-500/30'
-                                : 'bg-[#3b1f6b] hover:bg-[#4b2f7b] text-[#f3e8ff] border-primary/30'
+                                : 'bg-primary/40 hover:bg-primary/50 text-foreground border-primary/30'
                                 }`}
                         >
                             <span>{saved ? '✓' : '⭐'}</span>

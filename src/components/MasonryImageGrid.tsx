@@ -174,7 +174,7 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={(e) => e.stopPropagation()}
-                className="pointer-events-auto inline-flex items-center justify-center rounded-full border border-primary/50 bg-[#0d0118]/90 px-2.5 py-1 text-[10px] font-bold text-[#f3e8ff] shadow-md transition hover:border-primary hover:bg-primary/20"
+                className="pointer-events-auto inline-flex items-center justify-center rounded-full border border-primary/50 bg-background/90 px-2.5 py-1 text-[10px] font-bold text-foreground shadow-md transition hover:border-primary hover:bg-primary/20"
               >
                 Открыть в VK
               </a>

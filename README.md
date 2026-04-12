@@ -14,6 +14,7 @@
 - TypeScript
 - Tailwind CSS, framer-motion, sonner
 - Lucide React
+- Светлая/тёмная тема: `next-themes`, переключатель в шапке, ключ в `localStorage`: `magikbook-theme`
 
 ---
 

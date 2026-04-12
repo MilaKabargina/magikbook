@@ -163,7 +163,7 @@ export default function FeedPage() {
 
 
   return (
-    <div className="min-h-screen bg-[#0a0115]">
+    <div className="min-h-screen bg-background">
       <Header />
 
       <main className="container mx-auto px-4 py-8 md:py-12">
@@ -176,13 +176,13 @@ export default function FeedPage() {
           <h1 className="text-4xl md:text-6xl font-cinzel font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-cyan-500 bg-clip-text text-transparent mb-3">
             Лента заклинаний
           </h1>
-          <p className="text-lg text-[#f3e8ff]/60 font-crimson">
+          <p className="text-lg text-foreground/60 font-crimson">
             {totalCount.toLocaleString('ru-RU')} промптов готовы вдохновить тебя
           </p>
         </motion.div>
 
         {/* Filter bar with glass effect */}
-        <div className="sticky top-16 md:top-20 z-40 -mx-4 px-4 py-5 bg-[#0a0115]/80 backdrop-blur-xl border-y border-white/5 mb-10">
+        <div className="sticky top-16 md:top-20 z-40 -mx-4 px-4 py-5 bg-background/80 backdrop-blur-xl border-y border-border/50 dark:border-white/5 mb-10">
           {/* Main tabs with colorful gradients */}
           <div className="flex items-center gap-3 mb-5 overflow-x-auto pb-2">
             {(Object.keys(tabConfig) as FilterTab[]).map((tab) => {
@@ -199,7 +199,7 @@ export default function FeedPage() {
                   className={`relative px-6 py-2.5 rounded-xl font-bold text-sm transition-all whitespace-nowrap overflow-hidden ${
                     isActive
                       ? 'text-white shadow-lg shadow-pink-500/20'
-                      : 'bg-[#1a0533]/80 text-[#f3e8ff]/60 hover:text-white border border-white/10'
+                      : 'bg-card/80 text-foreground/60 hover:text-foreground border border-border/70 dark:border-white/10'
                   }`}
                 >
                   {isActive && (
@@ -228,8 +228,8 @@ export default function FeedPage() {
               whileTap={{ scale: 0.95 }}
               className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${
                 selectedCategories.length === 0
-                  ? 'bg-gradient-to-r from-[#b87333] to-[#d4944a] text-white shadow-lg'
-                  : 'bg-[#1a0533]/80 border border-white/10 text-[#f3e8ff]/70 hover:text-white hover:border-white/20'
+                  ? 'bg-gradient-to-r from-copper to-amber-500 text-white shadow-lg'
+                  : 'bg-card/80 border border-border/70 dark:border-white/10 text-foreground/70 hover:text-foreground hover:border-primary/40 dark:hover:border-white/20'
               }`}
             >
               Все
@@ -253,7 +253,7 @@ export default function FeedPage() {
                   className={`px-4 py-1.5 rounded-full text-sm transition-all whitespace-nowrap ${
                     active
                       ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-500/20'
-                      : 'bg-[#1a0533]/80 border border-white/10 text-[#f3e8ff]/70 hover:text-white hover:border-white/20'
+                      : 'bg-card/80 border border-border/70 dark:border-white/10 text-foreground/70 hover:text-foreground hover:border-primary/40 dark:hover:border-white/20'
                   }`}
                 >
                   {cat.emoji} {cat.title}
@@ -262,7 +262,7 @@ export default function FeedPage() {
             })}
             <Link
               href="/categories"
-              className="px-4 py-1.5 rounded-full text-sm bg-[#1a0533]/80 border border-primary/30 text-primary hover:bg-primary/10 transition-all whitespace-nowrap"
+              className="px-4 py-1.5 rounded-full text-sm bg-card/80 border border-primary/30 text-primary hover:bg-primary/10 transition-all whitespace-nowrap"
             >
               + Все категории
             </Link>
@@ -280,8 +280,8 @@ export default function FeedPage() {
                   whileTap={{ scale: 0.95 }}
                   className={`px-4 py-1.5 rounded-full text-sm transition-all ${
                     mediaFilter === type
-                      ? 'bg-gradient-to-r from-primary/20 to-purple-500/20 text-white border border-primary/40 shadow-lg shadow-primary/10'
-                      : 'bg-[#1a0533]/80 text-[#f3e8ff]/50 hover:text-white border border-white/5'
+                      ? 'bg-gradient-to-r from-primary/20 to-purple-500/20 text-foreground dark:text-white border border-primary/40 shadow-lg shadow-primary/10'
+                      : 'bg-card/80 text-foreground/50 hover:text-foreground border border-border/50 dark:border-white/5'
                   }`}
                 >
                   {type === 'all' && '🎨 Все'}
@@ -291,7 +291,7 @@ export default function FeedPage() {
               ))}
             </div>
             {mediaFilter !== 'all' && (
-              <p className="text-xs text-[#f3e8ff]/45 max-w-xl">
+              <p className="text-xs text-foreground/45 max-w-xl">
                 При фильтре «Фото» или «Видео» текстовые промпты скрыты — это нормально.
               </p>
             )}
@@ -302,8 +302,8 @@ export default function FeedPage() {
         {loading && (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-4">
             {Array.from({ length: 10 }).map((_, i) => (
-              <div key={i} className="rounded-xl bg-[#1a0533]/50 overflow-hidden animate-pulse">
-                <div className="aspect-square bg-gradient-to-br from-[#2d0a52]/40 to-[#1a0533]/40" />
+              <div key={i} className="rounded-xl bg-card/50 overflow-hidden animate-pulse">
+                <div className="aspect-square bg-gradient-to-br from-secondary/40 to-card/40" />
               </div>
             ))}
           </div>
@@ -314,7 +314,7 @@ export default function FeedPage() {
           <div className="text-center py-20 bg-gradient-to-br from-red-900/20 to-red-800/10 rounded-3xl border border-red-500/20 max-w-xl mx-auto my-8">
             <div className="text-5xl mb-4 animate-bounce">🌩️</div>
             <h3 className="text-2xl font-cinzel text-red-400 mb-2">Магия дала сбой</h3>
-            <p className="text-lg text-[#f3e8ff]/70 mb-6">{error}</p>
+            <p className="text-lg text-foreground/70 mb-6">{error}</p>
             <button
               onClick={() => fetchFeed(1, true)}
               className="px-8 py-3 rounded-xl bg-gradient-to-r from-red-500/30 to-red-600/30 hover:from-red-500/40 hover:to-red-600/40 text-red-300 font-bold border border-red-500/30 transition-all shadow-lg shadow-red-500/10"
@@ -358,7 +358,7 @@ export default function FeedPage() {
                 onClick={handleLoadMore}
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.98 }}
-                className="px-8 py-3 rounded-xl bg-gradient-to-r from-[#1a0533] to-[#2d0a52] hover:from-[#2d0a52] hover:to-[#3d1a62] border border-primary/40 text-[#f3e8ff] font-bold transition-all flex items-center gap-2 shadow-lg shadow-purple-500/10"
+                className="px-8 py-3 rounded-xl bg-gradient-to-r from-card to-secondary hover:from-secondary hover:to-primary/30 border border-primary/40 text-foreground font-bold transition-all flex items-center gap-2 shadow-lg shadow-purple-500/10"
               >
                 <ChevronDown size={18} className="animate-bounce" />
                 Загрузить еще...
@@ -372,20 +372,20 @@ export default function FeedPage() {
           <div className="flex flex-col items-center justify-center py-24 px-4 text-center">
             <div className="relative mb-8">
               <div className="absolute inset-0 bg-gradient-to-r from-purple-500/30 to-pink-500/30 blur-[60px] rounded-full" />
-              <div className="relative w-32 h-32 bg-gradient-to-br from-[#1a0533] to-[#2d0a52] border border-primary/30 rounded-full flex items-center justify-center shadow-2xl shadow-purple-500/20">
+              <div className="relative w-32 h-32 bg-gradient-to-br from-card to-secondary border border-primary/30 rounded-full flex items-center justify-center shadow-2xl shadow-purple-500/20">
                 <BookDashed size={48} className="text-primary/70" />
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
                   className="absolute -top-2 -right-2"
                 >
-                  <Sparkles size={24} className="text-[#b87333]" />
+                  <Sparkles size={24} className="text-copper" />
                 </motion.div>
               </div>
             </div>
 
-            <h3 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4">Лента пуста</h3>
-            <p className="text-lg text-[#f3e8ff]/70 mb-8 max-w-md">
+            <h3 className="text-3xl font-cinzel font-bold text-foreground mb-4">Лента пуста</h3>
+            <p className="text-lg text-foreground/70 mb-8 max-w-md">
               Мы не нашли заклинаний по вашим критериям. Попробуйте изменить фильтры или станьте первым!
             </p>
 
@@ -398,7 +398,7 @@ export default function FeedPage() {
                 }}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
-                className="px-6 py-3 rounded-xl border border-primary/40 bg-[#1a0533] hover:bg-[#2d0a52] text-[#f3e8ff] font-bold flex items-center justify-center gap-2 transition-all"
+                className="px-6 py-3 rounded-xl border border-primary/40 bg-card hover:bg-secondary text-foreground font-bold flex items-center justify-center gap-2 transition-all"
               >
                 <X size={18} />
                 Сбросить фильтры

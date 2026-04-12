@@ -52,7 +52,7 @@ export function CabinetClient({ initialData }: CabinetClientProps) {
   };
 
   return (
-    <div className="min-h-screen bg-[#0d0118] flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
 
       <main className="flex-1 container mx-auto px-4 py-12 md:py-16">
@@ -63,17 +63,17 @@ export function CabinetClient({ initialData }: CabinetClientProps) {
         >
           {/* Header */}
           <div className="text-center mb-10">
-            <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-[#f3e8ff] mb-4">
+            <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-foreground mb-4">
               Кабинет Мага
             </h1>
-            <p className="text-[#f3e8ff]/70 max-w-xl mx-auto">
+            <p className="text-foreground/70 max-w-xl mx-auto">
               Управляйте своими промптами, отслеживайте статистику и получайте награды
             </p>
           </div>
 
           {/* Tab Navigation */}
           <div className="flex justify-center mb-8">
-            <div className="inline-flex items-center gap-2 p-1.5 rounded-2xl bg-[#1a0533]/80 border border-primary/30">
+            <div className="inline-flex items-center gap-2 p-1.5 rounded-2xl bg-card/80 border border-primary/30">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -81,7 +81,7 @@ export function CabinetClient({ initialData }: CabinetClientProps) {
                   className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-medium transition-all ${
                     activeTab === tab.id
                       ? 'bg-primary/20 text-primary border border-primary/50'
-                      : 'text-[#f3e8ff]/70 hover:text-[#f3e8ff] hover:bg-primary/10'
+                      : 'text-foreground/70 hover:text-foreground hover:bg-primary/10'
                   }`}
                 >
                   {tab.icon}

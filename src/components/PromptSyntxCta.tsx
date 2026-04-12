@@ -6,7 +6,7 @@ import { SyntxModal } from '@/components/SyntxModal';
 const HERO_BUTTON_CLASS =
   `group relative flex items-center justify-center gap-3 rounded-2xl
    font-black uppercase tracking-wide
-   bg-gradient-to-r from-[#b87333]/40 via-[#a16207]/30 to-primary/40
+   bg-gradient-to-r from-copper/40 via-amber-800/30 to-primary/40
    border-2 border-amber-400/70 hover:border-amber-300
    text-amber-100 hover:text-white
    shadow-[0_0_28px_rgba(234,179,8,0.35),inset_0_1px_0_rgba(255,255,255,0.15)]
@@ -15,7 +15,7 @@ const HERO_BUTTON_CLASS =
 /** Стили кнопки в одном ряду с «Скопировать» / «В Гримуар» (ненавязчивый партнёрский CTA). */
 const ACTION_ROW_BUTTON_CLASS =
   'rounded-lg font-bold text-sm transition-all flex items-center justify-center gap-2 border ' +
-  'border-[#b87333]/35 bg-[#1a0533]/80 hover:bg-[#b87333]/12 text-[#d4a574] hover:text-[#e8c4a0]';
+  'border-copper/35 bg-card/80 hover:bg-copper/12 text-amber-700 dark:text-amber-200 hover:text-amber-600 dark:hover:text-amber-100';
 
 export interface PromptSyntxCtaProps {
   promptText?: string;
@@ -80,9 +80,9 @@ export function PromptSyntxCta({
             isLargeCta
               ? largeButtonClass
               : `flex items-center gap-1.5 px-3 py-1.5 rounded-full
-             bg-gradient-to-r from-[#b87333]/20 to-primary/20
-             border border-[#b87333]/40 hover:border-[#b87333]/70
-             text-[#b87333] hover:text-[#b87333]/90
+             bg-gradient-to-r from-copper/20 to-primary/20
+             border border-copper/40 hover:border-copper/70
+             text-copper hover:text-copper/90
              text-xs font-bold transition-all hover:scale-105`
           }
         >

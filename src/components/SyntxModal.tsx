@@ -81,7 +81,7 @@ export function SyntxModal({ isOpen, onClose, promptText }: SyntxModalProps) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="syntx-modal-title"
-            className="relative z-[111] max-w-lg w-full max-h-[90vh] rounded-2xl overflow-hidden border border-primary/40 shadow-2xl shadow-primary/20 bg-[#0a0a0a]"
+            className="relative z-[111] max-w-lg w-full max-h-[90vh] rounded-2xl overflow-hidden border border-primary/40 shadow-2xl shadow-primary/20 bg-card"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
@@ -94,7 +94,7 @@ export function SyntxModal({ isOpen, onClose, promptText }: SyntxModalProps) {
             <button
               type="button"
               onClick={onClose}
-              className="absolute top-3 right-3 z-20 p-2 rounded-full bg-black/50 text-[#f3e8ff] hover:bg-black/70 border border-white/10 transition-colors"
+              className="absolute top-3 right-3 z-20 p-2 rounded-full bg-black/50 text-foreground hover:bg-black/70 border border-white/10 transition-colors"
               aria-label="Закрыть окно"
             >
               <X size={20} />

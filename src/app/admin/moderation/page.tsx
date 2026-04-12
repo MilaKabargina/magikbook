@@ -222,12 +222,12 @@ export default function ModerationPage() {
 
   if (authChecked && !isAdmin) {
     return (
-      <div className="min-h-screen bg-[#0d0118]">
+      <div className="min-h-screen bg-background">
         <Header />
         <main className="container mx-auto px-4 py-16 text-center">
           <AlertTriangle className="mx-auto mb-4 text-amber-400" size={48} />
-          <h1 className="text-2xl font-cinzel text-[#f3e8ff] mb-2">Нет доступа</h1>
-          <p className="text-[#f3e8ff]/60 mb-6">{error || 'Нужны права администратора'}</p>
+          <h1 className="text-2xl font-cinzel text-foreground mb-2">Нет доступа</h1>
+          <p className="text-foreground/60 mb-6">{error || 'Нужны права администратора'}</p>
           <button
             type="button"
             onClick={() => router.push('/')}
@@ -242,17 +242,17 @@ export default function ModerationPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0d0118]">
+    <div className="min-h-screen bg-background">
       <Header />
 
       <main className="container mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-cinzel font-bold text-[#f3e8ff] flex items-center gap-3">
+            <h1 className="text-3xl font-cinzel font-bold text-foreground flex items-center gap-3">
               <Sparkles className="text-primary" />
               Панель модерации
             </h1>
-            <p className="text-[#f3e8ff]/60 mt-2">
+            <p className="text-foreground/60 mt-2">
               Проверка и одобрение пользовательского контента
             </p>
           </div>
@@ -261,7 +261,7 @@ export default function ModerationPage() {
             <button
               type="button"
               onClick={() => void fetchItems()}
-              className="p-2 rounded-lg bg-[#1a0533] hover:bg-[#2d0a52] border border-primary/30 transition-colors"
+              className="p-2 rounded-lg bg-card hover:bg-secondary border border-primary/30 transition-colors"
               aria-label="Обновить список"
             >
               <RefreshCw size={20} className="text-primary" />
@@ -271,7 +271,7 @@ export default function ModerationPage() {
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
           {[
-            { label: 'В списке', value: items.length, color: 'text-[#f3e8ff]' },
+            { label: 'В списке', value: items.length, color: 'text-foreground' },
             {
               label: 'На модерации',
               value: items.filter((i) => i.moderation_status === 'pending').length,
@@ -293,9 +293,9 @@ export default function ModerationPage() {
               color: 'text-red-400',
             },
           ].map((stat) => (
-            <div key={stat.label} className="p-4 rounded-xl bg-[#1a0533] border border-primary/20">
+            <div key={stat.label} className="p-4 rounded-xl bg-card border border-primary/20">
               <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
-              <p className="text-sm text-[#f3e8ff]/60">{stat.label}</p>
+              <p className="text-sm text-foreground/60">{stat.label}</p>
             </div>
           ))}
         </div>
@@ -317,7 +317,7 @@ export default function ModerationPage() {
               className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
                 filter === tab.key
                   ? 'bg-primary text-white'
-                  : 'bg-[#1a0533] text-[#f3e8ff]/70 hover:text-[#f3e8ff] border border-primary/30'
+                  : 'bg-card text-foreground/70 hover:text-foreground border border-primary/30'
               }`}
             >
               {tab.label}
@@ -341,10 +341,10 @@ export default function ModerationPage() {
         )}
 
         {!loading && !error && items.length === 0 && isAdmin && (
-          <div className="text-center py-20 bg-[#1a0533]/50 rounded-2xl border border-primary/20">
-            <Sparkles size={48} className="mx-auto mb-4 text-[#f3e8ff]/30" />
-            <h3 className="text-xl font-cinzel text-[#f3e8ff] mb-2">Нет материалов</h3>
-            <p className="text-[#f3e8ff]/60">
+          <div className="text-center py-20 bg-card/50 rounded-2xl border border-primary/20">
+            <Sparkles size={48} className="mx-auto mb-4 text-foreground/30" />
+            <h3 className="text-xl font-cinzel text-foreground mb-2">Нет материалов</h3>
+            <p className="text-foreground/60">
               {filter === 'pending'
                 ? 'Все материалы проверены! Новые появятся здесь.'
                 : 'Нет материалов в этой категории.'}
@@ -357,10 +357,10 @@ export default function ModerationPage() {
             {items.map((item) => (
               <div
                 key={item.id}
-                className="rounded-xl bg-[#1a0533] border border-primary/20 overflow-hidden hover:border-primary/40 transition-all"
+                className="rounded-xl bg-card border border-primary/20 overflow-hidden hover:border-primary/40 transition-all"
               >
                 {item.media_type !== 'text' && moderationPreviewSrc(item) ? (
-                  <div className="relative aspect-video bg-[#0d0118]">
+                  <div className="relative aspect-video bg-background">
                     {item.media_type === 'image' ? (
                       // eslint-disable-next-line @next/next/no-img-element -- same-origin cookie auth for moderation files
                       <img
@@ -382,12 +382,12 @@ export default function ModerationPage() {
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-lg shrink-0">{getMediaIcon(item.media_type)}</span>
-                      <h3 className="font-bold text-[#f3e8ff] line-clamp-1">{item.title}</h3>
+                      <h3 className="font-bold text-foreground line-clamp-1">{item.title}</h3>
                     </div>
                     {getStatusBadge(item.moderation_status)}
                   </div>
 
-                  <div className="text-xs text-[#f3e8ff]/50 mb-3">
+                  <div className="text-xs text-foreground/50 mb-3">
                     <span>автор: {item.author_id?.slice(0, 8) ?? '—'}…</span>
                     <span className="mx-2">•</span>
                     <span>{new Date(item.created_at).toLocaleDateString('ru-RU')}</span>
@@ -399,7 +399,7 @@ export default function ModerationPage() {
                     ) : null}
                   </div>
 
-                  <p className="text-xs text-[#f3e8ff]/70 line-clamp-3 mb-4 font-mono">
+                  <p className="text-xs text-foreground/70 line-clamp-3 mb-4 font-mono">
                     {item.prompt_text}
                   </p>
 

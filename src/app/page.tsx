@@ -127,7 +127,7 @@ export default async function HomePage() {
   const popularTextCategories = textOnlyCategories.filter((cat) => popularTextSlugs.includes(cat.slug)).slice(0, 8);
 
   return (
-    <div className="min-h-screen bg-[#0d0118]">
+    <div className="min-h-screen bg-background">
       <HomeSeoJsonLd />
       <Header />
 
@@ -141,16 +141,16 @@ export default async function HomePage() {
       {/* BATTLE */}
       <section
         id="categories"
-        className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-b from-[#0d0118] via-[#160828] to-[#1a0533]/50"
+        className="relative py-12 md:py-20 overflow-hidden bg-gradient-to-b from-background via-primary/10 to-card/50"
       >
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_60%_at_50%_0%,rgba(139,92,246,0.22),transparent_55%)]" />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_80%_80%,rgba(184,115,51,0.12),transparent)]" />
         <div className="container mx-auto px-4 relative z-[1]">
           <div className="text-center mb-8 md:mb-10">
-            <h2 className="text-2xl md:text-4xl font-cinzel font-bold text-[#f3e8ff] mb-2 drop-shadow-[0_0_24px_rgba(167,139,246,0.35)]">
+            <h2 className="text-2xl md:text-4xl font-cinzel font-bold text-foreground mb-2 drop-shadow-[0_0_24px_rgba(167,139,246,0.35)]">
               Битва визуализаций
             </h2>
-            <p className="text-[#f3e8ff]/65 text-sm md:text-base">Какая генерация эпичнее?</p>
+            <p className="text-foreground/65 text-sm md:text-base">Какая генерация эпичнее?</p>
           </div>
 
           <BattleArena initialPair={battlePair} />
@@ -158,10 +158,10 @@ export default async function HomePage() {
       </section>
 
       {/* IMAGE FEED - MASONRY GRID */}
-      <section className="py-12 md:py-16 bg-[#0d0118]">
+      <section className="py-12 md:py-16 bg-background">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl md:text-3xl font-cinzel font-bold text-[#f3e8ff]">
+            <h2 className="text-2xl md:text-3xl font-cinzel font-bold text-foreground">
               Картинки и видео
             </h2>
             <Link href="/feed" className="text-primary hover:text-primary/80 text-sm flex items-center gap-1">
@@ -174,7 +174,7 @@ export default async function HomePage() {
               const cat = getCategoryBySlug(slug);
               return cat ? (
                 <Link key={slug} href={`/category/${slug}`}>
-                  <div className="px-4 py-2 rounded-full bg-[#1a0533] border border-[#b87333]/30 hover:border-[#b87333]/60 transition-all whitespace-nowrap text-sm">
+                  <div className="px-4 py-2 rounded-full bg-card border border-copper/30 hover:border-copper/60 transition-all whitespace-nowrap text-sm">
                     {cat.emoji} {cat.title}
                   </div>
                 </Link>
@@ -187,10 +187,10 @@ export default async function HomePage() {
       </section>
 
       {/* TEXT CATEGORIES - MOVED BELOW IMAGES */}
-      <section className="py-12 md:py-16 bg-gradient-to-b from-[#0d0118] to-[#1a0533]/30">
+      <section className="py-12 md:py-16 bg-gradient-to-b from-background to-card/30">
         <div className="container mx-auto px-4">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl md:text-3xl font-cinzel font-bold text-[#f3e8ff]">
+            <h2 className="text-2xl md:text-3xl font-cinzel font-bold text-foreground">
               Текстовые промпты
             </h2>
             <Link href="/categories" className="text-primary hover:text-primary/80 text-sm flex items-center gap-1">
@@ -201,7 +201,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap gap-2 md:gap-3 mb-8">
             {popularTextCategories.map((cat) => (
               <Link key={cat.slug} href={`/category/${cat.slug}`}>
-                <div className="px-4 py-2 rounded-full bg-[#1a0533] border border-primary/30 hover:border-primary/60 hover:bg-primary/10 transition-all cursor-pointer">
+                <div className="px-4 py-2 rounded-full bg-card border border-primary/30 hover:border-primary/60 hover:bg-primary/10 transition-all cursor-pointer">
                   <span className="text-sm md:text-base">
                     {cat.emoji} {cat.title}
                   </span>
@@ -219,10 +219,10 @@ export default async function HomePage() {
       </section>
 
       {/* TEXT PROMPT OF THE DAY */}
-      <section id="how-it-works" className="py-12 md:py-16 bg-[#0d0118]">
+      <section id="how-it-works" className="py-12 md:py-16 bg-background">
         <div className="container mx-auto px-4">
           <div className="text-center mb-6">
-            <h2 className="text-2xl md:text-3xl font-cinzel font-bold text-[#f3e8ff] mb-2">
+            <h2 className="text-2xl md:text-3xl font-cinzel font-bold text-foreground mb-2">
               Заклинание дня
             </h2>
           </div>
@@ -239,10 +239,10 @@ export default async function HomePage() {
       </section>
 
       {/* HOW IT WORKS */}
-      <section className="py-12 md:py-16 bg-[#0d0118]">
+      <section className="py-12 md:py-16 bg-background">
         <div className="container mx-auto px-4">
           <div className="text-center mb-10">
-            <h2 className="text-2xl md:text-3xl font-cinzel font-bold text-[#f3e8ff] mb-2">
+            <h2 className="text-2xl md:text-3xl font-cinzel font-bold text-foreground mb-2">
               Ритуал
             </h2>
           </div>
@@ -276,7 +276,7 @@ export default async function HomePage() {
             ].map((step, index) => (
               <div
                 key={step.num}
-                className="p-5 rounded-2xl bg-gradient-to-br from-[#1a0533] to-[#2d0a52]/50 border border-primary/30"
+                className="p-5 rounded-2xl bg-gradient-to-br from-card to-secondary/50 border border-primary/30"
               >
                 <div className="flex items-start gap-4">
                   <div className="flex-shrink-0 w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center text-xl font-cinzel font-bold text-primary">
@@ -284,7 +284,7 @@ export default async function HomePage() {
                   </div>
                   <div>
                     <div className="text-2xl mb-2">{step.icon}</div>
-                    <h3 className="text-lg font-cinzel font-bold text-[#f3e8ff] mb-1">{step.title}</h3>
+                    <h3 className="text-lg font-cinzel font-bold text-foreground mb-1">{step.title}</h3>
                     <p className="text-sm text-muted-foreground leading-relaxed">{step.desc}</p>
                   </div>
                 </div>
@@ -303,17 +303,17 @@ export default async function HomePage() {
       </section>
 
       <section
-        className="py-12 md:py-16 bg-[#0d0118] border-t border-primary/15"
+        className="py-12 md:py-16 bg-background border-t border-primary/15"
         aria-labelledby="seo-prompt-library-heading"
       >
         <div className="container mx-auto px-4 max-w-3xl">
           <h2
             id="seo-prompt-library-heading"
-            className="text-xl md:text-2xl font-cinzel font-bold text-[#f3e8ff] mb-4 text-center"
+            className="text-xl md:text-2xl font-cinzel font-bold text-foreground mb-4 text-center"
           >
             Библиотека промптов и примеры для нейросети
           </h2>
-          <p className="text-[#f3e8ff]/75 text-sm md:text-base leading-relaxed text-center">
+          <p className="text-foreground/75 text-sm md:text-base leading-relaxed text-center">
             MagikBook — библиотека промптов с примерами для нейросети и ИИ: примеры промптов для фото, генерации
             изображений и картинок, промпт-инжиниринг и few-shot формулировки. Ищешь пример промпта для создания фото или
             фотографии — открой ленту и категории, копируй готовый промпт для ИИ (Midjourney, ChatGPT и др.) и подстраивай

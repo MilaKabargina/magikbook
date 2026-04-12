@@ -84,14 +84,14 @@ export default async function PromptPage({
 
   if (!item) {
     return (
-      <div className="min-h-screen bg-[#0d0118] flex flex-col">
+      <div className="min-h-screen bg-background flex flex-col">
         <Header />
         <main className="flex-1 container mx-auto px-4 py-12">
-          <h1 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4">Промпт не найден</h1>
-          <p className="text-[#f3e8ff]/70 mb-6">Этот материал был удален или ссылка устарела.</p>
+          <h1 className="text-3xl font-cinzel font-bold text-foreground mb-4">Промпт не найден</h1>
+          <p className="text-foreground/70 mb-6">Этот материал был удален или ссылка устарела.</p>
           <div className="flex gap-3">
             <Link href="/feed" className="px-4 py-2 rounded-lg bg-primary text-white font-bold">В ленту</Link>
-            <Link href="/categories" className="px-4 py-2 rounded-lg border border-primary/40 text-[#f3e8ff]">В категории</Link>
+            <Link href="/categories" className="px-4 py-2 rounded-lg border border-primary/40 text-foreground">В категории</Link>
           </div>
         </main>
         <Footer />
@@ -116,20 +116,20 @@ export default async function PromptPage({
     mediaType === 'text';
 
   return (
-    <div className="min-h-screen bg-[#0d0118] flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1 container mx-auto px-4 py-10">
         <Link href="/feed" className="text-sm text-primary hover:text-primary/80">← Назад в ленту</Link>
-        <article className="max-w-3xl mt-4 rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-6 overflow-visible flex flex-col items-center text-center">
+        <article className="max-w-3xl mt-4 rounded-2xl border border-primary/30 bg-card/60 p-6 overflow-visible flex flex-col items-center text-center">
           {category && (
             <div className="w-full flex justify-center mb-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#b87333]/20 text-[#b87333] text-sm">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-copper/20 text-copper text-sm">
                 <span>{category.emoji}</span>
                 <span>{category.title}</span>
               </div>
             </div>
           )}
-          <h1 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4 w-full">{title}</h1>
+          <h1 className="text-3xl font-cinzel font-bold text-foreground mb-4 w-full">{title}</h1>
           {showMainImage && (
             <div className="w-full">
               <PromptImageViewer
@@ -144,7 +144,7 @@ export default async function PromptPage({
               />
             </div>
           )}
-          <pre className="p-4 rounded-xl bg-[#0d0118] border-l-4 border-primary text-[#f3e8ff]/90 whitespace-pre-wrap w-full text-left mt-4">
+          <pre className="p-4 rounded-xl bg-background border-l-4 border-primary text-foreground/90 whitespace-pre-wrap w-full text-left mt-4">
             {promptText}
           </pre>
 
@@ -169,8 +169,8 @@ export default async function PromptPage({
 
           {/* Партнёрские ссылки */}
           {item.affiliate_links && Object.keys(item.affiliate_links).length > 0 && (
-            <div className="mt-4 p-4 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30 w-full text-left">
-              <p className="text-sm font-bold text-[#b87333] mb-3">Попробуй промпт в нейросети:</p>
+            <div className="mt-4 p-4 rounded-xl bg-copper/10 border border-copper/30 w-full text-left">
+              <p className="text-sm font-bold text-copper mb-3">Попробуй промпт в нейросети:</p>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(item.affiliate_links as Record<string, string>).map(([name, url]) => (
                   <a
@@ -178,7 +178,7 @@ export default async function PromptPage({
                     href={url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-lg bg-[#b87333]/20 text-[#b87333] text-sm font-bold hover:bg-[#b87333]/30 transition-colors flex items-center gap-2"
+                    className="px-4 py-2 rounded-lg bg-copper/20 text-copper text-sm font-bold hover:bg-copper/30 transition-colors flex items-center gap-2"
                   >
                     <span>→</span>
                     <span className="capitalize">{name}</span>

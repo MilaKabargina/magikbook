@@ -65,7 +65,7 @@ export function Lightbox({
           <motion.button
             type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 text-[#f3e8ff] hover:bg-white/20 border border-white/20 transition-colors"
+            className="absolute top-4 right-4 z-10 p-2 rounded-full bg-white/10 text-foreground hover:bg-white/20 border border-white/20 transition-colors"
             aria-label="Закрыть"
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}

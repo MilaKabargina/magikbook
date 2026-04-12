@@ -4,7 +4,7 @@ const alchemySymbols = ['♄', '♃', '♀', '♂'];
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#b87333]/20 bg-[#0d0118]">
+    <footer className="border-t border-copper/20 bg-background">
       <div className="container mx-auto px-4 py-12">
         {/* Alchemy line */}
         <div className="alchemy-line mb-8">
@@ -31,19 +31,19 @@ export function Footer() {
           <nav className="flex flex-wrap items-center justify-center gap-6 md:gap-8">
             <Link
               href="/generate"
-              className="text-sm text-[#f3e8ff]/70 hover:text-[#b87333] transition-colors"
+              className="text-sm text-foreground/70 hover:text-copper transition-colors"
             >
               Генератор
             </Link>
             <Link
               href="/categories"
-              className="text-sm text-[#f3e8ff]/70 hover:text-[#b87333] transition-colors"
+              className="text-sm text-foreground/70 hover:text-copper transition-colors"
             >
               Категории
             </Link>
             <Link
               href="/ritual"
-              className="text-sm text-[#f3e8ff]/70 hover:text-[#b87333] transition-colors"
+              className="text-sm text-foreground/70 hover:text-copper transition-colors"
             >
               О проекте
             </Link>
@@ -51,7 +51,7 @@ export function Footer() {
               href="https://kamorka.online"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-[#b87333] hover:text-[#da9a5b] transition-colors"
+              className="text-sm text-copper hover:text-copper/80 transition-colors"
             >
               Каморка
             </Link>
@@ -59,25 +59,25 @@ export function Footer() {
         </div>
 
         {/* Dashed separator */}
-        <div className="my-8 border-t border-dashed border-[#b87333]/30" />
+        <div className="my-8 border-t border-dashed border-copper/30" />
 
         {/* Legal links */}
         <div className="flex flex-wrap items-center justify-center gap-6 md:gap-8 mb-6">
           <Link
             href="/privacy"
-            className="text-xs text-[#f3e8ff]/50 hover:text-[#b87333] transition-colors"
+            className="text-xs text-foreground/50 hover:text-copper transition-colors"
           >
             Политика конфиденциальности
           </Link>
           <Link
             href="/cookies"
-            className="text-xs text-[#f3e8ff]/50 hover:text-[#b87333] transition-colors"
+            className="text-xs text-foreground/50 hover:text-copper transition-colors"
           >
             Использование Cookie
           </Link>
           <Link
             href="/personal-data"
-            className="text-xs text-[#f3e8ff]/50 hover:text-[#b87333] transition-colors"
+            className="text-xs text-foreground/50 hover:text-copper transition-colors"
           >
             Обработка персональных данных
           </Link>
@@ -88,7 +88,7 @@ export function Footer() {
           <p className="text-xs text-muted-foreground font-crimson italic">
             Все промпты генерируются ИИ по методике VibeCraft
           </p>
-          <p className="text-xs text-[#b87333]/60">
+          <p className="text-xs text-copper/60">
             © 2026 Вайбкрафт & Каморка • magikbook.ru
           </p>
           <p className="text-xs text-muted-foreground/50 font-crimson italic">

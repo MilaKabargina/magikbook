@@ -13,6 +13,7 @@ import {
   type AuthUser,
 } from '@/lib/auth';
 import { getImageUrl } from '@/lib/images';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -22,7 +23,7 @@ export function Header() {
   const [user, setUser] = useState<AuthUser | null>(null);
 
   return (
-    <Suspense fallback={<div className="h-16 md:h-18 border-b border-[#b87333]/30 bg-[#0d0118]/95" />}>
+    <Suspense fallback={<div className="h-16 md:h-18 border-b border-copper/30 bg-background/95" />}>
       <HeaderContent
         mobileMenuOpen={mobileMenuOpen}
         setMobileMenuOpen={setMobileMenuOpen}
@@ -217,7 +218,7 @@ function HeaderContent(props: {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full border-b border-[#b87333]/30 bg-[#0d0118]/95 backdrop-blur-xl">
+      <header className="sticky top-0 z-50 w-full border-b border-copper/30 bg-background/95 backdrop-blur-xl">
         <div className="container mx-auto px-4">
           <div className="flex h-16 md:h-18 items-center justify-between">
             {/* Left: Login button */}
@@ -225,7 +226,7 @@ function HeaderContent(props: {
               <div className="hidden md:flex items-center gap-2 sm:gap-3 flex-wrap min-w-0">
                 <Link
                   href="/cabinet"
-                  className="text-sm text-[#f3e8ff] hover:text-primary transition-colors flex items-center gap-2 bg-[#1a0533] px-3 py-1.5 rounded-lg border border-primary/20"
+                  className="text-sm text-foreground hover:text-primary transition-colors flex items-center gap-2 bg-card px-3 py-1.5 rounded-lg border border-primary/20"
                 >
                   {user.avatar_url ? (
                     <span className="relative h-8 w-8 shrink-0 overflow-hidden rounded-full border border-primary/30">
@@ -242,7 +243,7 @@ function HeaderContent(props: {
                     <BookOpen size={14} />
                   )}
                   <span>{user.username}</span>
-                  <span className="text-[#b87333] font-bold">⚡ {user.tokens}</span>
+                  <span className="text-copper font-bold">⚡ {user.tokens}</span>
                 </Link>
                 {user.is_admin ? (
                   <Link
@@ -260,7 +261,7 @@ function HeaderContent(props: {
                     setUser(null);
                     window.location.reload();
                   }}
-                  className="text-sm text-[#f3e8ff]/70 hover:text-[#f3e8ff] transition-colors"
+                  className="text-sm text-foreground/70 hover:text-foreground transition-colors"
                 >
                   <LogOut size={16} />
                 </button>
@@ -268,7 +269,7 @@ function HeaderContent(props: {
             ) : (
               <button
                 onClick={handleOpenAuthModal}
-                className="text-sm text-[#f3e8ff]/70 hover:text-[#f3e8ff] transition-colors hidden md:block"
+                className="text-sm text-foreground/70 hover:text-foreground transition-colors hidden md:block"
               >
                 Войти / Кабинет
               </button>
@@ -286,25 +287,25 @@ function HeaderContent(props: {
               <nav className="hidden md:flex items-center gap-6">
                 <Link
                   href="/feed"
-                  className="text-sm font-bold text-[#f3e8ff] hover:text-[#b87333] transition-colors uppercase tracking-wide"
+                  className="text-sm font-bold text-foreground hover:text-copper transition-colors uppercase tracking-wide"
                 >
                   ЛЕНТА
                 </Link>
                 <Link
                   href="/my-prompt"
-                  className="text-sm font-bold text-[#f3e8ff] hover:text-[#b87333] transition-colors uppercase tracking-wide"
+                  className="text-sm font-bold text-foreground hover:text-copper transition-colors uppercase tracking-wide"
                 >
                   Свой ПРОМПТ
                 </Link>
                 <Link
                   href="/categories"
-                  className="text-sm font-bold text-[#f3e8ff] hover:text-[#b87333] transition-colors uppercase tracking-wide"
+                  className="text-sm font-bold text-foreground hover:text-copper transition-colors uppercase tracking-wide"
                 >
                   Категории
                 </Link>
                 <Link
                   href="/ritual"
-                  className="text-sm font-bold text-[#f3e8ff] hover:text-[#b87333] transition-colors uppercase tracking-wide"
+                  className="text-sm font-bold text-foreground hover:text-copper transition-colors uppercase tracking-wide"
                 >
                   Ритуал
                 </Link>
@@ -329,10 +330,12 @@ function HeaderContent(props: {
                 + Добавить промпт
               </Link>
 
+              <ThemeToggle />
+
               {/* Mobile menu button */}
               <button
                 type="button"
-                className="md:hidden p-2 text-[#f3e8ff] hover:text-[#b87333] bg-[#1a0533] rounded-lg"
+                className="md:hidden p-2 text-foreground hover:text-copper bg-card rounded-lg"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               >
                 {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
@@ -347,12 +350,12 @@ function HeaderContent(props: {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
                 exit={{ opacity: 0, height: 0 }}
-                className="md:hidden py-4 border-t border-[#b87333]/30"
+                className="md:hidden py-4 border-t border-copper/30"
               >
                 <div className="flex flex-col gap-2">
                   <Link
                     href="/feed"
-                    className="block w-full px-4 py-3 text-base font-bold text-[#f3e8ff] hover:bg-[#b87333]/20 transition-colors uppercase tracking-wide"
+                    className="block w-full px-4 py-3 text-base font-bold text-foreground hover:bg-copper/20 transition-colors uppercase tracking-wide"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     ЛЕНТА
@@ -360,12 +363,12 @@ function HeaderContent(props: {
                   {user ? (
                     <Link
                       href="/cabinet"
-                      className="px-4 py-3 text-base text-[#f3e8ff] hover:bg-[#b87333]/20 rounded-lg transition-colors text-left flex items-center gap-2"
+                      className="px-4 py-3 text-base text-foreground hover:bg-copper/20 rounded-lg transition-colors text-left flex items-center gap-2"
                       onClick={() => setMobileMenuOpen(false)}
                     >
                       <BookOpen size={16} />
                       Кабинет: {user.username}
-                      <span className="text-[#b87333] font-bold ml-auto">⚡ {user.tokens}</span>
+                      <span className="text-copper font-bold ml-auto">⚡ {user.tokens}</span>
                     </Link>
                   ) : (
                     <button
@@ -380,28 +383,28 @@ function HeaderContent(props: {
                   )}
                   <Link
                     href="/my-prompt"
-                    className="block w-full px-4 py-3 text-base font-bold text-[#f3e8ff] hover:bg-[#b87333]/20 transition-colors"
+                    className="block w-full px-4 py-3 text-base font-bold text-foreground hover:bg-copper/20 transition-colors"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Свой ПРОМПТ
                   </Link>
                   <Link
                     href="/categories"
-                    className="block w-full px-4 py-3 text-base font-bold text-[#f3e8ff] hover:bg-[#b87333]/20 transition-colors"
+                    className="block w-full px-4 py-3 text-base font-bold text-foreground hover:bg-copper/20 transition-colors"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Категории
                   </Link>
                   <Link
                     href="/grimoire"
-                    className="block w-full px-4 py-3 text-base font-bold text-[#f3e8ff] hover:bg-[#b87333]/20 transition-colors"
+                    className="block w-full px-4 py-3 text-base font-bold text-foreground hover:bg-copper/20 transition-colors"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     📖 Мой Гримуар
                   </Link>
                   <Link
                     href="/ritual"
-                    className="block w-full px-4 py-3 text-base font-bold text-[#f3e8ff] hover:bg-[#b87333]/20 transition-colors"
+                    className="block w-full px-4 py-3 text-base font-bold text-foreground hover:bg-copper/20 transition-colors"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     Ритуал
@@ -418,7 +421,7 @@ function HeaderContent(props: {
                   ) : null}
                   <Link
                     href="/submit"
-                    className="mx-4 mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-primary/50 text-[#f3e8ff] font-bold text-base transition-all hover:bg-primary/10"
+                    className="mx-4 mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg border border-primary/50 text-foreground font-bold text-base transition-all hover:bg-primary/10"
                     onClick={() => setMobileMenuOpen(false)}
                   >
                     + Добавить промпт
@@ -430,7 +433,7 @@ function HeaderContent(props: {
                         setUser(null);
                         setMobileMenuOpen(false);
                       }}
-                      className="mx-4 mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-[#1a0533] text-white font-bold text-base transition-all border border-primary/40"
+                      className="mx-4 mt-2 flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-card text-card-foreground font-bold text-base transition-all border border-primary/40"
                     >
                       <LogOut size={16} />
                       Выйти
@@ -453,18 +456,18 @@ function HeaderContent(props: {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md mx-4 p-8 rounded-2xl bg-gradient-to-br from-[#1a0533] to-[#2d0a52] border-2 border-primary/50 glow-purple"
+            className="relative w-full max-w-md mx-4 p-8 rounded-2xl bg-gradient-to-br from-card to-secondary border-2 border-primary/50 glow-purple"
           >
             <button
               onClick={handleCloseAuthModal}
-              className="absolute top-4 right-4 text-[#f3e8ff]/50 hover:text-[#f3e8ff]"
+              className="absolute top-4 right-4 text-foreground/50 hover:text-foreground"
             >
               <X size={24} />
             </button>
 
             <div className="text-center mb-6">
               <span className="text-5xl mb-4 inline-block">📖</span>
-              <h2 className="text-2xl font-cinzel font-bold text-[#f3e8ff] mb-2">
+              <h2 className="text-2xl font-cinzel font-bold text-foreground mb-2">
                 Вход в Гримуар
               </h2>
               <p className="text-muted-foreground font-crimson">
@@ -480,13 +483,13 @@ function HeaderContent(props: {
                     onChange={(e) => setOtpEmail(e.target.value)}
                     placeholder="Email"
                     type="email"
-                    className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary"
+                    className="w-full px-4 py-3 rounded-lg bg-background border border-primary/30 text-foreground outline-none focus:border-primary"
                   />
                   <input
                     value={otpUsername}
                     onChange={(e) => setOtpUsername(e.target.value)}
                     placeholder="Имя (если новый аккаунт)"
-                    className="w-full px-4 py-3 rounded-lg bg-[#0d0118] border border-primary/30 text-[#f3e8ff] outline-none focus:border-primary"
+                    className="w-full px-4 py-3 rounded-lg bg-background border border-primary/30 text-foreground outline-none focus:border-primary"
                   />
                   {error && <p className="text-sm text-red-400">{error}</p>}
                   <button
@@ -502,10 +505,10 @@ function HeaderContent(props: {
 
               {otpStep === 2 && (
                 <>
-                  <p className="text-sm text-center text-[#f3e8ff]/70">
+                  <p className="text-sm text-center text-foreground/70">
                     Код отправлен на <span className="text-primary font-bold">{otpEmail}</span>
                   </p>
-                  <p className="text-xs text-center text-[#f3e8ff]/50">Введите 6-значный код из письма</p>
+                  <p className="text-xs text-center text-foreground/50">Введите 6-значный код из письма</p>
                   {error && <p className="text-sm text-red-400 text-center">{error}</p>}
                   <motion.div
                     key={otpShake}
@@ -525,7 +528,7 @@ function HeaderContent(props: {
                       autoComplete="one-time-code"
                       placeholder="••••••"
                       disabled={loading}
-                      className="w-full px-4 py-4 rounded-xl bg-[#0d0118] border border-primary/40 text-[#f3e8ff] text-center text-2xl font-mono tracking-[0.4em] outline-none focus:border-primary"
+                      className="w-full px-4 py-4 rounded-xl bg-background border border-primary/40 text-foreground text-center text-2xl font-mono tracking-[0.4em] outline-none focus:border-primary"
                     />
                   </motion.div>
                   <button
@@ -543,7 +546,7 @@ function HeaderContent(props: {
                     type="button"
                     onClick={() => void handleSendOtp()}
                     disabled={loading || otpResendIn > 0}
-                    className="w-full py-2 text-sm text-[#f3e8ff]/70 hover:text-[#f3e8ff] disabled:opacity-40"
+                    className="w-full py-2 text-sm text-foreground/70 hover:text-foreground disabled:opacity-40"
                   >
                     {otpResendIn > 0 ? `Отправить снова через ${otpResendIn} с` : 'Отправить код повторно'}
                   </button>

@@ -14,7 +14,7 @@ export function BannerSlot({ id }: BannerSlotProps) {
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-[#2d0a52] to-[#1a0533] border border-primary/30"
+      className="w-full py-4 px-6 rounded-xl bg-gradient-to-r from-secondary to-card border border-primary/30"
     >
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -22,7 +22,7 @@ export function BannerSlot({ id }: BannerSlotProps) {
             <Bot size={24} className="text-primary" />
           </div>
           <div>
-            <p className="font-semibold text-[#f3e8ff] text-sm md:text-base">
+            <p className="font-semibold text-foreground text-sm md:text-base">
               🤖 Нужен умный бот для бизнеса?
             </p>
             <p className="text-xs md:text-sm text-muted-foreground">

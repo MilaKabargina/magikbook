@@ -41,18 +41,18 @@ export function HeroSection({ totalCount, textCount, imageCount }: HeroSectionPr
       {/* Ambient glows */}
       <div className="absolute inset-0 opacity-30 z-0 pointer-events-none">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/30 rounded-full blur-[128px]" />
-        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-[#b87333]/20 rounded-full blur-[100px]" />
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-copper/20 rounded-full blur-[100px]" />
       </div>
 
       {/* Content — left-aligned */}
       <div className="relative container mx-auto px-4 py-16 md:py-24 z-10">
         <div className="max-w-2xl text-left">
-          <h1 className="font-cinzel text-4xl md:text-6xl lg:text-7xl font-bold text-[#f3e8ff] leading-tight mb-6">
+          <h1 className="font-cinzel text-4xl md:text-6xl lg:text-7xl font-bold text-foreground leading-tight mb-6">
             <span className="block">Магическая книга промптов</span>
             <span className="block text-gradient-gold">на все случаи жизни</span>
           </h1>
 
-          <p className="text-lg md:text-xl text-[#f3e8ff]/80 mb-8 max-w-xl font-crimson">
+          <p className="text-lg md:text-xl text-foreground/80 mb-8 max-w-xl font-crimson">
             Отмазки, пикап, резюме, договоры, картинки и видео — готовые примеры промптов для нейросети и любой ситуации.
           </p>
 
@@ -71,7 +71,7 @@ export function HeroSection({ totalCount, textCount, imageCount }: HeroSectionPr
               <span>{textCount > 0 ? textCount.toLocaleString('ru-RU') : '2 500+'} текстовых</span>
             </span>
             <span className="flex items-center gap-2">
-              <ImageIcon size={16} className="text-[#b87333]" />
+              <ImageIcon size={16} className="text-copper" />
               <span>{imageCount > 0 ? imageCount.toLocaleString('ru-RU') : '1 300+'} картинок</span>
             </span>
           </div>

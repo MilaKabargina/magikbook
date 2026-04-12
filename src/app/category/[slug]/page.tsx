@@ -109,7 +109,7 @@ export default async function CategoryPage({
   const hasItems = mappedTextItems.length > 0 || mappedImageItems.length > 0;
 
   return (
-    <div className="min-h-screen bg-[#0d0118] flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1 container mx-auto px-4 py-10">
         <div className="mb-6">
@@ -118,10 +118,10 @@ export default async function CategoryPage({
           </Link>
         </div>
 
-        <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-[#f3e8ff] mb-3">
+        <h1 className="text-3xl md:text-5xl font-cinzel font-bold text-foreground mb-3">
           {category.emoji} {category.title}
         </h1>
-        <p className="text-[#f3e8ff]/70 mb-8">
+        <p className="text-foreground/70 mb-8">
           {category.description || 'Подборка рабочих промптов и генераций по выбранной теме.'}
         </p>
 
@@ -140,7 +140,7 @@ export default async function CategoryPage({
         )}
 
         {!hasItems && (
-          <div className="rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-6 text-[#f3e8ff]/80 mb-8">
+          <div className="rounded-2xl border border-primary/30 bg-card/60 p-6 text-foreground/80 mb-8">
             В этой категории пока нет карточек. Создай свой вариант и добавь его в ленту.
             <div className="mt-4">
               <Link href="/my-prompt" className="px-4 py-2 rounded-lg bg-primary text-white font-bold">
@@ -152,7 +152,7 @@ export default async function CategoryPage({
 
         {mappedTextItems.length > 0 && (
           <>
-            <h2 className="text-2xl font-bold text-[#f3e8ff] mb-4">Текстовые промпты</h2>
+            <h2 className="text-2xl font-bold text-foreground mb-4">Текстовые промпты</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
               {mappedTextItems.map((item: any) => (
                 <TextPromptCard key={item.id} prompt={item} />
@@ -163,7 +163,7 @@ export default async function CategoryPage({
 
         {mappedImageItems.length > 0 && (
           <>
-            <h2 className="text-2xl font-bold text-[#f3e8ff] mb-4">Картинки и видео</h2>
+            <h2 className="text-2xl font-bold text-foreground mb-4">Картинки и видео</h2>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {mappedImageItems.map((item: any) => (
                 <FeedCard key={item.id} item={item} />

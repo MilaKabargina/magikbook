@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import ClientBody from "./ClientBody";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeToaster } from "@/components/ThemeToaster";
 import { Cinzel, Crimson_Text, Inter, JetBrains_Mono } from "next/font/google";
-import { Toaster } from "sonner";
 import Script from "next/script";
 
 const cinzel = Cinzel({
@@ -94,14 +95,17 @@ export default function RootLayout({
   modal: React.ReactNode;
 }>) {
   return (
-    <html lang="ru" className={`${cinzel.variable} ${crimsonText.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
-      <body suppressHydrationWarning className="antialiased bg-[#0d0118]">
-        <ClientBody>
-          {children}
-          {modal}
-          <Toaster theme="dark" position="bottom-right" richColors toastOptions={{
-            style: { background: '#1a0533', borderColor: '#b87333', color: '#f3e8ff' }
-          }} />
+    <html
+      lang="ru"
+      suppressHydrationWarning
+      className={`${cinzel.variable} ${crimsonText.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
+      <body suppressHydrationWarning className="antialiased bg-background text-foreground">
+        <ThemeProvider>
+          <ClientBody>
+            {children}
+            {modal}
+            <ThemeToaster />
           <Script id="yandex-metrika" strategy="afterInteractive">
             {`
               (function(m,e,t,r,i,k,a){
@@ -119,7 +123,8 @@ export default function RootLayout({
               <img src="https://mc.yandex.ru/watch/87561050" style={{ position: "absolute", left: "-9999px" }} alt="" />
             </div>
           </noscript>
-        </ClientBody>
+          </ClientBody>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -124,16 +124,16 @@ export function SavedTab({ onStatsUpdate }: SavedTabProps) {
       <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
         <div className="relative mb-8">
           <div className="absolute inset-0 bg-primary/20 blur-[50px] rounded-full" />
-          <div className="relative w-32 h-32 bg-[#1a0533] border border-primary/30 rounded-full flex items-center justify-center shadow-2xl shadow-primary/20">
-            <BookDashed size={48} className="text-[#f3e8ff]/50" />
+          <div className="relative w-32 h-32 bg-card border border-primary/30 rounded-full flex items-center justify-center shadow-2xl shadow-primary/20">
+            <BookDashed size={48} className="text-foreground/50" />
             <Sparkles size={24} className="text-primary absolute -bottom-2 -left-2 animate-pulse" />
           </div>
         </div>
 
-        <h3 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4">
+        <h3 className="text-3xl font-cinzel font-bold text-foreground mb-4">
           Гримуар пуст
         </h3>
-        <p className="text-lg text-[#f3e8ff]/70 mb-8 max-w-md">
+        <p className="text-lg text-foreground/70 mb-8 max-w-md">
           Сохраняйте промпты, которые вам понравились, чтобы они всегда были под рукой!
         </p>
 
@@ -147,7 +147,7 @@ export function SavedTab({ onStatsUpdate }: SavedTabProps) {
           </Link>
           <Link
             href="/"
-            className="px-6 py-3 rounded-lg border border-primary/40 bg-[#1a0533] hover:bg-[#2d0a52] text-[#f3e8ff] font-bold flex items-center justify-center transition-all"
+            className="px-6 py-3 rounded-lg border border-primary/40 bg-card hover:bg-secondary text-foreground font-bold flex items-center justify-center transition-all"
           >
             На главную
           </Link>
@@ -161,7 +161,7 @@ export function SavedTab({ onStatsUpdate }: SavedTabProps) {
       {/* Header with count */}
       <div className="flex items-center justify-between">
         <p className="text-sm text-muted-foreground">
-          Всего сохранено: <span className="text-[#f3e8ff] font-medium">{prompts.length}</span>
+          Всего сохранено: <span className="text-foreground font-medium">{prompts.length}</span>
         </p>
       </div>
 
@@ -176,7 +176,7 @@ export function SavedTab({ onStatsUpdate }: SavedTabProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
-              className="group relative rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-5 hover:border-primary/60 transition-all"
+              className="group relative rounded-2xl border border-primary/30 bg-card/60 p-5 hover:border-primary/60 transition-all"
             >
               {/* Remove Button */}
               <button
@@ -194,7 +194,7 @@ export function SavedTab({ onStatsUpdate }: SavedTabProps) {
 
               {/* Category Badge */}
               {category && (
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#b87333]/20 text-[#b87333] text-xs mb-3">
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-copper/20 text-copper text-xs mb-3">
                   <span>{category.emoji}</span>
                   <span>{category.title}</span>
                 </div>
@@ -202,13 +202,13 @@ export function SavedTab({ onStatsUpdate }: SavedTabProps) {
 
               {/* Title */}
               <Link href={`/prompt/${prompt.id}`}>
-                <h3 className="text-lg font-bold text-[#f3e8ff] mb-2 group-hover:text-primary transition-colors line-clamp-2 pr-10">
+                <h3 className="text-lg font-bold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2 pr-10">
                   {prompt.title}
                 </h3>
               </Link>
 
               {/* Preview Text */}
-              <p className="text-sm text-[#f3e8ff]/60 line-clamp-3 mb-4">
+              <p className="text-sm text-foreground/60 line-clamp-3 mb-4">
                 {prompt.prompt_text}
               </p>
 

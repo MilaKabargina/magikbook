@@ -183,7 +183,7 @@ export function PromptActions({
                                     placeholder={`{${v}}`}
                                     value={varValues[v] || ''}
                                     onChange={(e) => setVarValues(prev => ({ ...prev, [v]: e.target.value }))}
-                                    className="w-full bg-[#0d0118] border border-primary/40 rounded-lg px-3 py-2 text-sm text-[#f3e8ff] focus:border-primary outline-none"
+                                    className="w-full bg-background border border-primary/40 rounded-lg px-3 py-2 text-sm text-foreground focus:border-primary outline-none"
                                 />
                             </div>
                         ))}
@@ -206,7 +206,7 @@ export function PromptActions({
                     disabled={likeLoading}
                     className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all ${liked
                         ? 'bg-red-500/20 text-red-400 border border-red-500/30'
-                        : 'bg-[#3b1f6b] hover:bg-[#4b2f7b] text-[#f3e8ff] border border-primary/30'
+                        : 'bg-primary/40 hover:bg-primary/50 text-foreground border border-primary/30'
                         }`}
                 >
                     <Heart size={16} fill={liked ? 'currentColor' : 'none'} />
@@ -219,7 +219,7 @@ export function PromptActions({
                     onClick={handleSaveToGrimoire}
                     className={`flex items-center gap-2 px-4 py-2 rounded-lg font-bold transition-all ${saved
                         ? 'bg-green-500/20 text-green-400 border border-green-500/30'
-                        : 'bg-[#3b1f6b] hover:bg-[#4b2f7b] text-[#f3e8ff] border border-primary/30'
+                        : 'bg-primary/40 hover:bg-primary/50 text-foreground border border-primary/30'
                         }`}
                 >
                     <BookOpen size={16} />

@@ -27,7 +27,7 @@ export function HeroActions() {
                 <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    className="px-8 py-4 rounded-xl border-2 border-[#b87333]/50 text-[#f3e8ff] font-semibold text-lg hover:border-[#b87333] hover:bg-[#b87333]/10 transition-all duration-300"
+                    className="px-8 py-4 rounded-xl border-2 border-copper/50 text-foreground font-semibold text-lg hover:border-copper hover:bg-copper/10 transition-all duration-300"
                 >
                     Лента ПРОМПТОВ
                 </motion.button>

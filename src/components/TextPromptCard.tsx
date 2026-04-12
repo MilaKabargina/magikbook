@@ -105,29 +105,29 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         onClick={() => setExpanded(true)}
-        className="group relative p-5 rounded-2xl bg-gradient-to-br from-[#1a0533] to-[#2d0a52]/50 border border-primary/30 hover:border-primary/60 cursor-pointer transition-all duration-300 hover:shadow-lg hover:shadow-primary/20"
+        className="group relative p-5 rounded-2xl bg-gradient-to-br from-card to-secondary/50 border border-primary/30 hover:border-primary/60 cursor-pointer transition-all duration-300 hover:shadow-lg hover:shadow-primary/20"
       >
         {/* Category badge */}
         {category && (
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#b87333]/20 text-[#b87333] text-sm mb-3">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-copper/20 text-copper text-sm mb-3">
             <span>{category.emoji}</span>
             <span>{category.title}</span>
           </div>
         )}
 
         {/* Title */}
-        <h3 className="text-lg font-bold text-[#f3e8ff] mb-2 group-hover:text-primary transition-colors">
+        <h3 className="text-lg font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
           {prompt.title}
         </h3>
 
         {/* Preview of prompt */}
-        <p className="text-sm text-[#f3e8ff]/70 line-clamp-2 mb-4">
+        <p className="text-sm text-foreground/70 line-clamp-2 mb-4">
           {promptText.substring(0, 100)}...
         </p>
 
         {/* Bottom bar */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3 text-sm text-[#f3e8ff]/50">
+          <div className="flex items-center gap-3 text-sm text-foreground/50">
             <button onClick={handleLike} className="flex items-center gap-1 hover:text-primary transition-colors">
               <Heart size={14} fill={liked ? 'currentColor' : 'none'} />
               {likes}
@@ -138,7 +138,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
             </span>
           </div>
 
-          <div className="flex items-center gap-1 text-xs text-[#f3e8ff]/50">
+          <div className="flex items-center gap-1 text-xs text-foreground/50">
             <MessageSquare size={12} />
             <span>{(prompt.targetModels || []).join(', ')}</span>
           </div>
@@ -162,31 +162,31 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-gradient-to-br from-[#1a0533] to-[#0d0118] border-2 border-primary/50 p-6"
+            className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-gradient-to-br from-card to-background border-2 border-primary/50 p-6"
           >
             {/* Category */}
             {category && (
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#b87333]/20 text-[#b87333] mb-4">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-copper/20 text-copper mb-4">
                 <span className="text-xl">{category.emoji}</span>
                 <span className="font-bold">{category.title}</span>
               </div>
             )}
 
             {/* Title */}
-            <h2 className="text-2xl font-cinzel font-bold text-[#f3e8ff] mb-4">
+            <h2 className="text-2xl font-cinzel font-bold text-foreground mb-4">
               {prompt.title}
             </h2>
 
             {/* Prompt label */}
             <div className="flex items-center gap-2 mb-3">
               <Sparkles size={18} className="text-primary" />
-              <span className="font-bold text-[#f3e8ff]">Промпт:</span>
+              <span className="font-bold text-foreground">Промпт:</span>
             </div>
 
             {/* Prompt text with highlighted variables */}
             <div className="relative mb-6">
               <pre
-                className="p-4 rounded-xl bg-[#0d0118] border-l-4 border-primary text-[#f3e8ff]/90 font-mono text-sm leading-relaxed whitespace-pre-wrap"
+                className="p-4 rounded-xl bg-background border-l-4 border-primary text-foreground/90 font-mono text-sm leading-relaxed whitespace-pre-wrap"
               >
                 {highlightVariables(processedText)}
               </pre>
@@ -218,18 +218,18 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
 
             {/* Variable Inputs */}
             {variables.length > 0 && (
-              <div className="mb-6 p-4 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30">
-                <p className="text-sm text-[#b87333] mb-3 font-bold">Заполни переменные перед копированием:</p>
+              <div className="mb-6 p-4 rounded-xl bg-copper/10 border border-copper/30">
+                <p className="text-sm text-copper mb-3 font-bold">Заполни переменные перед копированием:</p>
                 <div className="space-y-3">
                   {variables.map((v) => (
                     <div key={v} className="flex flex-col gap-1">
-                      <label className="text-xs text-[#b87333]/80 font-mono uppercase">{v}</label>
+                      <label className="text-xs text-copper/80 font-mono uppercase">{v}</label>
                       <input
                         type="text"
                         placeholder={`{${v}}`}
                         value={varValues[v] || ''}
                         onChange={(e) => setVarValues(prev => ({ ...prev, [v]: e.target.value }))}
-                        className="w-full bg-[#0d0118] border border-[#b87333]/40 rounded-lg px-3 py-2 text-sm text-[#f3e8ff] focus:border-[#b87333] outline-none"
+                        className="w-full bg-background border border-copper/40 rounded-lg px-3 py-2 text-sm text-foreground focus:border-copper outline-none"
                       />
                     </div>
                   ))}
@@ -283,7 +283,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                     toast.error('Ошибка сохранения');
                   }
                 }}
-                className="py-3 px-6 rounded-lg bg-[#3b1f6b] hover:bg-[#4b2f7b] text-[#f3e8ff] font-bold text-sm flex items-center justify-center gap-2 transition-all"
+                className="py-3 px-6 rounded-lg bg-primary/40 hover:bg-primary/50 text-foreground font-bold text-sm flex items-center justify-center gap-2 transition-all"
               >
                 <span>⭐</span>
                 <span>Сохранить в книгу</span>
@@ -296,9 +296,9 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                   setShowSyntxModal(true);
                 }}
                 className="flex items-center gap-2 py-3 px-6 rounded-lg font-bold text-xs transition-all
-                  bg-gradient-to-r from-[#b87333]/20 to-primary/20
-                  border border-[#b87333]/40 hover:border-[#b87333]/70
-                  text-[#b87333] hover:text-[#b87333]/90 hover:scale-[1.02]"
+                  bg-gradient-to-r from-copper/20 to-primary/20
+                  border border-copper/40 hover:border-copper/70
+                  text-copper hover:text-copper/90 hover:scale-[1.02]"
               >
                 <span>✨</span>
                 <span>СОЗДАТЬ СВОЮ</span>
@@ -316,7 +316,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                   }
                   setShowSyntxModal(true);
                 }}
-                className="py-3 px-4 sm:px-6 rounded-lg border border-primary/30 hover:border-primary/60 text-[#f3e8ff] font-bold text-sm flex items-center justify-center gap-2 transition-all hover:bg-primary/10"
+                className="py-3 px-4 sm:px-6 rounded-lg border border-primary/30 hover:border-primary/60 text-foreground font-bold text-sm flex items-center justify-center gap-2 transition-all hover:bg-primary/10"
                 title="Сгенерировать картинку (партнёр)"
               >
                 <Sparkles size={18} className="text-primary shrink-0" />
@@ -343,7 +343,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                     // пользователь отменил — не показываем ошибку
                   }
                 }}
-                className="py-3 px-4 rounded-lg bg-[#1a3a2a] hover:bg-[#2a4a3a] text-green-400 font-bold text-sm flex items-center justify-center gap-2 transition-all border border-green-500/30"
+                className="py-3 px-4 rounded-lg bg-green-950/40 hover:bg-green-900/40 text-green-400 font-bold text-sm flex items-center justify-center gap-2 transition-all border border-green-500/30"
               >
                 <span>🔗</span>
                 <span>Поделиться</span>
@@ -352,8 +352,8 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
 
             {/* Партнёрские ссылки */}
             {prompt.affiliate_links && Object.keys(prompt.affiliate_links).length > 0 && (
-              <div className="mt-4 p-3 rounded-xl bg-[#b87333]/10 border border-[#b87333]/30">
-                <p className="text-xs text-[#b87333]/80 mb-2 font-bold uppercase tracking-wide">
+              <div className="mt-4 p-3 rounded-xl bg-copper/10 border border-copper/30">
+                <p className="text-xs text-copper/80 mb-2 font-bold uppercase tracking-wide">
                   Попробуй в нейросети:
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -364,7 +364,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => e.stopPropagation()}
-                      className="px-3 py-1.5 rounded-lg bg-[#b87333]/20 text-[#b87333] text-xs font-bold hover:bg-[#b87333]/30 transition-colors flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-lg bg-copper/20 text-copper text-xs font-bold hover:bg-copper/30 transition-colors flex items-center gap-1"
                     >
                       <span>→</span>
                       <span className="capitalize">{name}</span>
@@ -375,7 +375,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
             )}
 
             {/* Stats */}
-            <div className="mt-6 pt-4 border-t border-border/30 flex items-center justify-between text-sm text-[#f3e8ff]/50">
+            <div className="mt-6 pt-4 border-t border-border/30 flex items-center justify-between text-sm text-foreground/50">
               <div className="flex items-center gap-4">
                 <span className="flex items-center gap-1">
                   <Heart size={14} />

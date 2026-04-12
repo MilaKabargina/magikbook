@@ -3,7 +3,56 @@
 @tailwind utilities;
 
 @layer base {
+  /* Light theme (default when <html> has no .dark) */
   :root {
+    --background: 40 35% 97%;
+    --foreground: 270 45% 14%;
+    --card: 0 0% 100%;
+    --card-foreground: 270 40% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 270 40% 16%;
+    --primary: 271 75% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 270 25% 93%;
+    --secondary-foreground: 270 35% 22%;
+    --muted: 270 20% 94%;
+    --muted-foreground: 270 12% 42%;
+    --accent: 40 90% 48%;
+    --accent-foreground: 30 60% 12%;
+    --destructive: 0 72% 48%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 270 18% 86%;
+    --input: 270 20% 90%;
+    --ring: 271 75% 48%;
+    --radius: 1rem;
+    --copper: 30 42% 42%;
+    --chart-1: 271 75% 48%;
+    --chart-2: 30 42% 42%;
+    --chart-3: 270 40% 55%;
+    --chart-4: 40 90% 48%;
+    --chart-5: 276 50% 40%;
+    --gradient-magic: radial-gradient(
+      ellipse at top,
+      hsl(270 35% 94%) 0%,
+      hsl(270 25% 96%) 40%,
+      hsl(40 35% 97%) 100%
+    );
+    --gradient-card-magic: linear-gradient(
+      135deg,
+      hsl(0 0% 100%) 0%,
+      hsl(270 22% 96%) 100%
+    );
+    --scrollbar-track: 270 20% 92%;
+    --scrollbar-thumb-start: 271 55% 48%;
+    --scrollbar-thumb-end: 30 42% 42%;
+    --scrollbar-thumb-hover: 271 75% 48%;
+    --selection-bg: 30 45% 45%;
+    --selection-fg: 270 40% 12%;
+    color-scheme: light;
+  }
+
+  /* Dark theme (matches previous single-theme look; add class "dark" on <html>) */
+  .dark {
     --background: 276 100% 4%;
     --foreground: 270 100% 96%;
     --card: 276 78% 11%;
@@ -23,7 +72,26 @@
     --border: 271 55% 27%;
     --input: 276 60% 18%;
     --ring: 271 91% 65%;
-    --radius: 1rem;
+    --copper: 30 45% 46%;
+    --chart-1: 271 91% 65%;
+    --chart-2: 30 45% 46%;
+    --chart-3: 276 78% 55%;
+    --chart-4: 45 93% 58%;
+    --chart-5: 276 60% 40%;
+    --gradient-magic: radial-gradient(
+      ellipse at top,
+      #2d0a52 0%,
+      #1a0533 40%,
+      #0d0118 100%
+    );
+    --gradient-card-magic: linear-gradient(135deg, #1a0533 0%, #2d0a52 100%);
+    --scrollbar-track: 276 100% 4%;
+    --scrollbar-thumb-start: 271 45% 35%;
+    --scrollbar-thumb-end: 30 45% 46%;
+    --scrollbar-thumb-hover: 271 91% 65%;
+    --selection-bg: 30 45% 46%;
+    --selection-fg: 270 100% 96%;
+    color-scheme: dark;
   }
 }
 
@@ -72,28 +140,37 @@
     background-clip: text;
   }
   .text-copper {
-    color: #b87333;
+    color: hsl(var(--copper));
   }
   .glow-purple {
-    box-shadow: 0 0 20px rgba(168, 85, 247, 0.3), 0 0 40px rgba(168, 85, 247, 0.1);
+    box-shadow:
+      0 0 20px hsl(var(--primary) / 0.28),
+      0 0 40px hsl(var(--primary) / 0.12);
   }
   .glow-purple-lg {
-    box-shadow: 0 0 30px rgba(168, 85, 247, 0.4), 0 0 60px rgba(168, 85, 247, 0.2), 0 0 100px rgba(168, 85, 247, 0.1);
+    box-shadow:
+      0 0 30px hsl(var(--primary) / 0.35),
+      0 0 60px hsl(var(--primary) / 0.18),
+      0 0 100px hsl(var(--primary) / 0.08);
   }
   .glow-gold {
-    box-shadow: 0 0 20px rgba(251, 191, 36, 0.3), 0 0 40px rgba(251, 191, 36, 0.1);
+    box-shadow:
+      0 0 20px hsl(var(--accent) / 0.35),
+      0 0 40px hsl(var(--accent) / 0.15);
   }
   .glow-copper {
-    box-shadow: 0 0 20px rgba(184, 115, 51, 0.3), 0 0 40px rgba(184, 115, 51, 0.15);
+    box-shadow:
+      0 0 20px hsl(var(--copper) / 0.35),
+      0 0 40px hsl(var(--copper) / 0.18);
   }
   .bg-magic-gradient {
-    background: radial-gradient(ellipse at top, #2d0a52 0%, #1a0533 40%, #0d0118 100%);
+    background: var(--gradient-magic);
   }
   .bg-card-magic {
-    background: linear-gradient(135deg, #1a0533 0%, #2d0a52 100%);
+    background: var(--gradient-card-magic);
   }
   .border-glow {
-    border-color: rgba(168, 85, 247, 0.5);
+    border-color: hsl(var(--primary) / 0.45);
   }
 }
 
@@ -102,7 +179,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  color: rgba(184, 115, 51, 0.7);
+  color: hsl(var(--copper) / 0.75);
 }
 .alchemy-line::before,
 .alchemy-line::after {
@@ -110,22 +187,26 @@
   flex: 1;
   max-width: 150px;
   height: 0;
-  border-top: 1px dashed rgba(184, 115, 51, 0.4);
+  border-top: 1px dashed hsl(var(--copper) / 0.45);
 }
 
 .roman-numeral {
   font-family: 'Crimson Text', serif;
   font-size: 1.25rem;
-  color: #b87333;
+  color: hsl(var(--copper));
   padding: 0.5rem 0.75rem;
-  background: rgba(184, 115, 51, 0.15);
-  border-left: 3px solid #b87333;
+  background: hsl(var(--copper) / 0.15);
+  border-left: 3px solid hsl(var(--copper));
 }
 
 .card-alchemy {
   position: relative;
-  background: linear-gradient(135deg, rgba(26, 5, 51, 0.9) 0%, rgba(45, 10, 82, 0.7) 100%);
-  border: 1px solid rgba(184, 115, 51, 0.3);
+  background: linear-gradient(
+    135deg,
+    hsl(var(--card) / 0.95) 0%,
+    hsl(var(--secondary) / 0.85) 100%
+  );
+  border: 1px solid hsl(var(--border));
   border-radius: 0.5rem;
 }
 .card-alchemy::before {
@@ -135,7 +216,12 @@
   left: 20%;
   right: 20%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, #b87333, transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--copper)),
+    transparent
+  );
 }
 
 .stars-bg {
@@ -147,15 +233,24 @@
   position: absolute;
   inset: 0;
   background-image:
+    radial-gradient(2px 2px at 20px 30px, hsl(var(--primary) / 0.55), transparent),
+    radial-gradient(2px 2px at 40px 70px, hsl(var(--copper) / 0.45), transparent),
+    radial-gradient(1px 1px at 90px 40px, hsl(0 0% 100% / 0.45), transparent),
+    radial-gradient(2px 2px at 130px 80px, hsl(var(--primary) / 0.4), transparent),
+    radial-gradient(1px 1px at 160px 120px, hsl(var(--copper) / 0.35), transparent);
+  background-size: 250px 200px;
+  animation: twinkle 4s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.dark .stars-bg::before {
+  background-image:
     radial-gradient(2px 2px at 20px 30px, rgba(168, 85, 247, 0.8), transparent),
     radial-gradient(2px 2px at 40px 70px, rgba(184, 115, 51, 0.6), transparent),
     radial-gradient(1px 1px at 90px 40px, rgba(255, 255, 255, 0.6), transparent),
     radial-gradient(2px 2px at 130px 80px, rgba(168, 85, 247, 0.5), transparent),
     radial-gradient(1px 1px at 160px 120px, rgba(184, 115, 51, 0.4), transparent);
-  background-size: 250px 200px;
-  animation: twinkle 4s ease-in-out infinite alternate;
-  pointer-events: none;
-  z-index: 0;
 }
 
 @keyframes twinkle {
@@ -163,8 +258,8 @@
   100% { opacity: 1; }
 }
 @keyframes glow-pulse {
-  0%, 100% { box-shadow: 0 0 20px rgba(168, 85, 247, 0.3), 0 0 40px rgba(168, 85, 247, 0.1); }
-  50% { box-shadow: 0 0 30px rgba(168, 85, 247, 0.5), 0 0 60px rgba(168, 85, 247, 0.2); }
+  0%, 100% { box-shadow: 0 0 20px hsl(var(--primary) / 0.3), 0 0 40px hsl(var(--primary) / 0.1); }
+  50% { box-shadow: 0 0 30px hsl(var(--primary) / 0.45), 0 0 60px hsl(var(--primary) / 0.2); }
 }
 .animate-glow-pulse {
   animation: glow-pulse 3s ease-in-out infinite;
@@ -177,9 +272,25 @@
   animation: float 6s ease-in-out infinite;
 }
 
-::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-track { background: #0d0118; }
-::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #3b1f6b 0%, #b87333 100%); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: #a855f7; }
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: hsl(var(--scrollbar-track));
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    hsl(var(--scrollbar-thumb-start)) 0%,
+    hsl(var(--scrollbar-thumb-end)) 100%
+  );
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--scrollbar-thumb-hover));
+}
 
-::selection { background: rgba(184, 115, 51, 0.4); color: #f3e8ff; }
+::selection {
+  background: hsl(var(--selection-bg) / 0.4);
+  color: hsl(var(--selection-fg));
+}

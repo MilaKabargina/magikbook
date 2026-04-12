@@ -127,7 +127,7 @@ function ArenaBetweenFighters({
     if (showResults && results && battleVote) {
         return (
             <>
-                <div className="flex md:hidden flex-col gap-3 py-4 px-4 shrink-0 bg-gradient-to-b from-[#12081f] to-[#050208] border-y border-amber-500/15">
+                <div className="flex md:hidden flex-col gap-3 py-4 px-4 shrink-0 bg-gradient-to-b from-background to-background border-y border-amber-500/15">
                     <div className="flex justify-center gap-6">
                         {(['left', 'right'] as const).map((side) => {
                             const isLeft = side === 'left';
@@ -139,12 +139,12 @@ function ArenaBetweenFighters({
                                     <div className="flex items-center gap-1 min-h-[18px]">
                                         {won ? <Crown size={16} className="text-amber-400 shrink-0" /> : null}
                                         <span
-                                            className={`text-[10px] text-center leading-tight ${won ? 'text-amber-200/90' : 'text-[#f3e8ff]/45'}`}
+                                            className={`text-[10px] text-center leading-tight ${won ? 'text-amber-200/90' : 'text-foreground/45'}`}
                                         >
                                             {part} в битвах
                                         </span>
                                     </div>
-                                    <div className="w-full h-2.5 rounded-full bg-[#1a0533] overflow-hidden border border-white/10">
+                                    <div className="w-full h-2.5 rounded-full bg-card overflow-hidden border border-border/60 dark:border-white/10">
                                         <motion.div
                                             initial={{ width: 0 }}
                                             animate={{ width: `${pct}%` }}
@@ -157,7 +157,7 @@ function ArenaBetweenFighters({
                                         />
                                     </div>
                                     <span
-                                        className={`text-sm font-black font-cinzel tabular-nums ${won ? 'text-amber-400' : 'text-[#f3e8ff]/55'}`}
+                                        className={`text-sm font-black font-cinzel tabular-nums ${won ? 'text-amber-400' : 'text-foreground/55'}`}
                                     >
                                         {pct}%
                                     </span>
@@ -166,7 +166,7 @@ function ArenaBetweenFighters({
                         })}
                     </div>
                 </div>
-                <div className="hidden md:flex w-16 lg:w-20 shrink-0 items-stretch justify-center gap-2 px-2 py-6 bg-gradient-to-b from-[#12081f]/95 to-[#050208] border-x border-amber-500/20">
+                <div className="hidden md:flex w-16 lg:w-20 shrink-0 items-stretch justify-center gap-2 px-2 py-6 bg-gradient-to-b from-background/95 to-background border-x border-amber-500/20">
                     {(['left', 'right'] as const).map((side) => {
                         const isLeft = side === 'left';
                         const pct = isLeft ? results.left_pct : results.right_pct;
@@ -178,7 +178,7 @@ function ArenaBetweenFighters({
                                 className="flex flex-col items-center gap-2 flex-1 max-w-[3rem] min-h-[min(42vh,400px)]"
                             >
                                 <span
-                                    className={`text-[9px] text-center leading-tight px-0.5 ${won ? 'text-amber-200/85' : 'text-[#f3e8ff]/40'}`}
+                                    className={`text-[9px] text-center leading-tight px-0.5 ${won ? 'text-amber-200/85' : 'text-foreground/40'}`}
                                 >
                                     {part}
                                     <br />
@@ -186,7 +186,7 @@ function ArenaBetweenFighters({
                                 </span>
                                 {won ? <Crown size={18} className="text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.6)]" /> : <span className="h-[18px]" />}
                                 <div className="flex-1 w-full flex items-end justify-center min-h-[100px] max-h-[min(32vh,280px)]">
-                                    <div className="w-3 sm:w-3.5 h-full max-h-[min(32vh,280px)] rounded-full bg-[#1a0533] border border-white/10 overflow-hidden flex flex-col justify-end">
+                                    <div className="w-3 sm:w-3.5 h-full max-h-[min(32vh,280px)] rounded-full bg-card border border-border/60 dark:border-white/10 overflow-hidden flex flex-col justify-end">
                                         <motion.div
                                             initial={{ height: 0 }}
                                             animate={{ height: `${pct}%` }}
@@ -200,7 +200,7 @@ function ArenaBetweenFighters({
                                     </div>
                                 </div>
                                 <span
-                                    className={`text-xs font-black font-cinzel tabular-nums ${won ? 'text-amber-400' : 'text-[#f3e8ff]/55'}`}
+                                    className={`text-xs font-black font-cinzel tabular-nums ${won ? 'text-amber-400' : 'text-foreground/55'}`}
                                 >
                                     {pct}%
                                 </span>
@@ -216,18 +216,18 @@ function ArenaBetweenFighters({
         <>
             <div className="flex md:hidden items-center justify-center py-3 px-4 relative shrink-0" aria-hidden>
                 <div className="absolute left-6 right-6 top-1/2 -translate-y-1/2 h-px bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
-                <div className="relative z-10 px-6 py-1.5 rounded-full bg-[#0d0118] border border-primary/40 text-xs font-black tracking-[0.35em] text-[#f3e8ff] shadow-md shadow-primary/15">
+                <div className="relative z-10 px-6 py-1.5 rounded-full bg-background border border-primary/40 text-xs font-black tracking-[0.35em] text-foreground shadow-md shadow-primary/15">
                     VS
                 </div>
             </div>
             <div
-                className="hidden md:flex w-12 lg:w-14 shrink-0 flex-col items-center justify-center relative bg-[#050208]/80 border-x border-white/[0.06]"
+                className="hidden md:flex w-12 lg:w-14 shrink-0 flex-col items-center justify-center relative bg-background/80 border-x border-border/40 dark:border-white/[0.06]"
                 aria-hidden
             >
                 <div className="absolute inset-y-6 left-1/2 -translate-x-1/2 w-[3px] rounded-full bg-gradient-to-b from-transparent via-primary/80 to-transparent shadow-[0_0_12px_rgba(167,139,246,0.5)]" />
-                <div className="relative z-10 flex flex-col items-center gap-0.5 py-4 px-2 rounded-xl bg-[#0d0118]/95 border border-primary/35 shadow-lg shadow-primary/20">
-                    <span className="font-black text-[11px] leading-none text-[#f3e8ff] tracking-[0.2em]">V</span>
-                    <span className="font-black text-[11px] leading-none text-[#b87333] tracking-[0.2em]">S</span>
+                <div className="relative z-10 flex flex-col items-center gap-0.5 py-4 px-2 rounded-xl bg-background/95 border border-primary/35 shadow-lg shadow-primary/20">
+                    <span className="font-black text-[11px] leading-none text-foreground tracking-[0.2em]">V</span>
+                    <span className="font-black text-[11px] leading-none text-copper tracking-[0.2em]">S</span>
                 </div>
             </div>
         </>
@@ -455,10 +455,10 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
     if (battlePair.length < 2 || isLoading) {
         return (
             <div className="max-w-6xl mx-auto px-1 sm:px-0">
-                <div className="rounded-2xl border border-primary/20 bg-gradient-to-b from-[#1a0a2e]/30 to-[#080410] overflow-hidden flex flex-col md:flex-row animate-pulse">
-                    <div className="flex-1 min-h-[min(48vh,480px)] bg-gradient-to-br from-[#2d0a52]/30 to-[#0d0118]/60" />
-                    <div className="hidden md:block w-12 shrink-0 bg-[#050208]/60 border-x border-white/5" />
-                    <div className="flex-1 min-h-[min(48vh,480px)] bg-gradient-to-br from-[#2d0a52]/30 to-[#0d0118]/60" />
+                <div className="rounded-2xl border border-primary/20 bg-gradient-to-b from-primary/20/30 to-background overflow-hidden flex flex-col md:flex-row animate-pulse">
+                    <div className="flex-1 min-h-[min(48vh,480px)] bg-gradient-to-br from-secondary/30 to-background/60" />
+                    <div className="hidden md:block w-12 shrink-0 bg-background/60 border-x border-border/40 dark:border-white/5" />
+                    <div className="flex-1 min-h-[min(48vh,480px)] bg-gradient-to-br from-secondary/30 to-background/60" />
                 </div>
             </div>
         );
@@ -487,7 +487,7 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                               : 'hover:ring-1 md:hover:ring-inset hover:ring-primary/40'
                     }`}
                 >
-                    <div className="relative w-full flex-1 min-h-[min(42vh,440px)] md:min-h-[min(48vh,520px)] flex items-center justify-center p-2 sm:p-3 bg-gradient-to-b from-black/55 via-[#080512] to-[#0d0118] border-b border-white/[0.06] md:border-b-0">
+                    <div className="relative w-full flex-1 min-h-[min(42vh,440px)] md:min-h-[min(48vh,520px)] flex items-center justify-center p-2 sm:p-3 bg-gradient-to-b from-black/55 via-background to-background border-b border-border/30 dark:border-white/[0.06] md:border-b-0">
                         <BattleFighterImage
                             previewUrl={prompt.preview_url}
                             title={prompt.title}
@@ -529,19 +529,19 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                                 className={`absolute z-10 px-3 py-1.5 rounded-full font-bold text-sm shadow-lg ${
                                     isVoted
                                         ? 'bottom-2 left-2 sm:bottom-3 sm:left-3 bg-gradient-to-r from-primary to-purple-600 text-white'
-                                        : 'top-2 left-2 sm:top-3 sm:left-3 bg-white/90 text-[#1a0533]'
+                                        : 'top-2 left-2 sm:top-3 sm:left-3 bg-white/90 text-card'
                                 }`}
                             >
                                 {side === 'left' ? battleResults!.left_pct : battleResults!.right_pct}%
                             </motion.div>
                         )}
                     </div>
-                    <p className="px-3 py-2 text-center text-[11px] sm:text-xs text-[#f3e8ff]/45 line-clamp-2 bg-[#0a0512]/90 border-t border-white/5 md:rounded-none">
+                    <p className="px-3 py-2 text-center text-[11px] sm:text-xs text-foreground/45 line-clamp-2 bg-background/90 border-t border-border/40 dark:border-white/5 md:rounded-none">
                         {prompt.title}
                     </p>
                 </motion.div>
                 {!battleVote && showBattleHints && (
-                    <p className="md:hidden text-center text-[11px] text-[#f3e8ff]/45 mt-1.5 mb-0.5 px-2">
+                    <p className="md:hidden text-center text-[11px] text-foreground/45 mt-1.5 mb-0.5 px-2">
                         Нажми на картинку, чтобы выбрать
                     </p>
                 )}
@@ -555,7 +555,7 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                 <motion.div
                     initial={{ opacity: 0, y: -20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="text-center mb-4 flex items-center justify-center gap-2 text-[#f3e8ff]/60"
+                    className="text-center mb-4 flex items-center justify-center gap-2 text-foreground/60"
                 >
                     <Users size={18} />
                     <span className="text-sm">Всего голосов: <b className="text-primary">{battleResults.total_votes}</b></span>
@@ -563,7 +563,7 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
             )}
 
             <div
-                className="relative mb-6 rounded-2xl border border-primary/40 bg-gradient-to-br from-[#2d1050]/55 via-[#14082a]/90 to-[#06020e] shadow-[0_0_60px_-12px_rgba(184,115,51,0.25),0_0_48px_-16px_rgba(139,92,246,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden ring-1 ring-amber-500/10"
+                className="relative mb-6 rounded-2xl border border-primary/40 bg-gradient-to-br from-primary/30/55 via-secondary/90 to-background shadow-[0_0_60px_-12px_rgba(184,115,51,0.25),0_0_48px_-16px_rgba(139,92,246,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden ring-1 ring-amber-500/10"
             >
                 <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(167,139,246,0.18),transparent)] pointer-events-none" />
                 <div className="relative flex flex-col md:flex-row md:items-stretch">
@@ -578,8 +578,8 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
             </div>
 
             {battleVote && battleResults && battlePair.length >= 2 && (
-                <div className="mb-6 rounded-2xl border border-[#b87333]/35 bg-gradient-to-br from-[#1a0533]/70 to-[#0d0118]/90 p-4 sm:p-5 shadow-lg shadow-[#b87333]/10">
-                    <p className="text-sm text-[#f3e8ff]/80 mb-3 text-center sm:text-left">
+                <div className="mb-6 rounded-2xl border border-copper/35 bg-gradient-to-br from-card/70 to-background/90 p-4 sm:p-5 shadow-lg shadow-primary/10">
+                    <p className="text-sm text-foreground/80 mb-3 text-center sm:text-left">
                         Сгенерировать картинку в духе победителя — через партнёра SYNTX (не тратит токены MagikBook).
                     </p>
                     <PromptSyntxCta
@@ -629,18 +629,18 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                                 </linearGradient>
                             </defs>
                         </svg>
-                        <span className="absolute inset-0 flex items-center justify-center text-[#f3e8ff] font-bold text-lg font-cinzel">
+                        <span className="absolute inset-0 flex items-center justify-center text-foreground font-bold text-lg font-cinzel">
                             {countdown}
                         </span>
                     </div>
 
                     <div className="text-center sm:text-left">
-                        <p className="text-[#f3e8ff]/80 text-sm font-bold">
+                        <p className="text-foreground/80 text-sm font-bold">
                             {countdownPhase === 'rate_limit'
                                 ? 'Следующий голос'
                                 : 'Следующая битва'}
                         </p>
-                        <p className="text-[#f3e8ff]/40 text-xs">через {countdown} сек</p>
+                        <p className="text-foreground/40 text-xs">через {countdown} сек</p>
                     </div>
 
                     {countdownPhase === 'next_pair' && (
@@ -649,7 +649,7 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                             onClick={handleSkipCountdown}
                             whileHover={{ scale: 1.05 }}
                             whileTap={{ scale: 0.95 }}
-                            className="px-4 py-2 rounded-full border border-primary/40 hover:border-primary text-[#f3e8ff]/70 hover:text-[#f3e8ff] text-sm transition-all"
+                            className="px-4 py-2 rounded-full border border-primary/40 hover:border-primary text-foreground/70 hover:text-foreground text-sm transition-all"
                         >
                             Пропустить →
                         </motion.button>
@@ -665,12 +665,12 @@ export function BattleArena({ initialPair }: BattleArenaProps) {
                         exit={{ opacity: 0, y: 50, x: 50 }}
                         className="fixed bottom-6 right-6 z-50"
                     >
-                        <div className="bg-gradient-to-r from-[#1a0533] to-[#2d0a52] border border-primary/50 text-[#f3e8ff] px-6 py-4 rounded-xl shadow-xl shadow-primary/20 font-bold flex items-center gap-3 backdrop-blur-md">
+                        <div className="bg-gradient-to-r from-card to-secondary border border-primary/50 text-foreground px-6 py-4 rounded-xl shadow-xl shadow-primary/20 font-bold flex items-center gap-3 backdrop-blur-md">
                             <span className="text-2xl">✨</span>
                             <div>
                                 <div>{toastMessage}</div>
                                 {countdown !== null && (
-                                    <div className="text-xs text-[#f3e8ff]/60 mt-1 font-normal font-cinzel">
+                                    <div className="text-xs text-foreground/60 mt-1 font-normal font-cinzel">
                                         {countdownPhase === 'rate_limit'
                                             ? `Следующий голос через ${countdown} сек...`
                                             : `Следующая битва через ${countdown} сек...`}

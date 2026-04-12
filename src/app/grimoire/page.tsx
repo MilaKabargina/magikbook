@@ -70,16 +70,16 @@ export default function GrimoirePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0d0118] flex flex-col">
+    <div className="min-h-screen bg-background flex flex-col">
       <Header />
       <main className="flex-1 container mx-auto px-4 py-10">
-        <h1 className="text-3xl md:text-4xl font-cinzel font-bold text-[#f3e8ff] mb-4">Мой Гримуар</h1>
+        <h1 className="text-3xl md:text-4xl font-cinzel font-bold text-foreground mb-4">Мой Гримуар</h1>
         {!authorized && loading && (
-          <div className="rounded-xl border border-primary/30 bg-[#1a0533]/60 p-5 text-[#f3e8ff]/80 mb-6">
+          <div className="rounded-xl border border-primary/30 bg-card/60 p-5 text-foreground/80 mb-6">
             Проверка авторизации...
           </div>
         )}
-        {loading && authorized && <p className="text-[#f3e8ff]/70">Загружаем заклинания...</p>}
+        {loading && authorized && <p className="text-foreground/70">Загружаем заклинания...</p>}
         {error && <p className="text-red-400">{error}</p>}
         {!loading && !error && (
           <>
@@ -87,14 +87,14 @@ export default function GrimoirePage() {
               <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
                 <div className="relative mb-8">
                   <div className="absolute inset-0 bg-primary/20 blur-[50px] rounded-full" />
-                  <div className="relative w-32 h-32 bg-[#1a0533] border border-primary/30 rounded-full flex items-center justify-center shadow-2xl shadow-primary/20">
-                    <BookDashed size={48} className="text-[#f3e8ff]/50" />
+                  <div className="relative w-32 h-32 bg-card border border-primary/30 rounded-full flex items-center justify-center shadow-2xl shadow-primary/20">
+                    <BookDashed size={48} className="text-foreground/50" />
                     <Sparkles size={24} className="text-primary absolute -bottom-2 -left-2 animate-pulse" />
                   </div>
                 </div>
 
-                <h3 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4">Гримуар пуст</h3>
-                <p className="text-lg text-[#f3e8ff]/70 mb-8 max-w-md">
+                <h3 className="text-3xl font-cinzel font-bold text-foreground mb-4">Гримуар пуст</h3>
+                <p className="text-lg text-foreground/70 mb-8 max-w-md">
                   Здесь пока нет заклинаний. Сохраняйте лучшие промпты из Ленты или создавайте свои, чтобы они всегда были под рукой!
                 </p>
 
@@ -103,7 +103,7 @@ export default function GrimoirePage() {
                     <Wand2 size={18} />
                     В Ленту Магии
                   </Link>
-                  <Link href="/categories" className="px-6 py-3 rounded-lg border border-primary/40 bg-[#1a0533] hover:bg-[#2d0a52] text-[#f3e8ff] font-bold flex items-center justify-center transition-all">
+                  <Link href="/categories" className="px-6 py-3 rounded-lg border border-primary/40 bg-card hover:bg-secondary text-foreground font-bold flex items-center justify-center transition-all">
                     Все категории
                   </Link>
                 </div>
@@ -111,7 +111,7 @@ export default function GrimoirePage() {
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {prompts.map((prompt) => (
-                  <div key={prompt.id} className="rounded-xl border border-primary/30 bg-[#1a0533]/60 p-4 relative group">
+                  <div key={prompt.id} className="rounded-xl border border-primary/30 bg-card/60 p-4 relative group">
                     <button
                       onClick={() => deleteFromGrimoire(prompt.id)}
                       className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity text-red-400 hover:text-red-300"
@@ -119,9 +119,9 @@ export default function GrimoirePage() {
                     >
                       <Trash2 size={16} />
                     </button>
-                    <h3 className="text-lg font-bold text-[#f3e8ff] mb-2 pr-6">{prompt.title}</h3>
-                    <p className="text-xs text-[#b87333] mb-2">{prompt.category}</p>
-                    <pre className="text-sm text-[#f3e8ff]/80 whitespace-pre-wrap line-clamp-5">{prompt.prompt_text}</pre>
+                    <h3 className="text-lg font-bold text-foreground mb-2 pr-6">{prompt.title}</h3>
+                    <p className="text-xs text-copper mb-2">{prompt.category}</p>
+                    <pre className="text-sm text-foreground/80 whitespace-pre-wrap line-clamp-5">{prompt.prompt_text}</pre>
                   </div>
 
                 ))}

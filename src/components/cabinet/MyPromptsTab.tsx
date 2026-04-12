@@ -153,15 +153,15 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
       <div className="flex flex-col items-center justify-center py-20 px-4 text-center">
         <div className="relative mb-8">
           <div className="absolute inset-0 bg-primary/20 blur-[50px] rounded-full" />
-          <div className="relative w-32 h-32 bg-[#1a0533] border border-primary/30 rounded-full flex items-center justify-center shadow-2xl shadow-primary/20">
-            <FileText size={48} className="text-[#f3e8ff]/50" />
+          <div className="relative w-32 h-32 bg-card border border-primary/30 rounded-full flex items-center justify-center shadow-2xl shadow-primary/20">
+            <FileText size={48} className="text-foreground/50" />
           </div>
         </div>
 
-        <h3 className="text-3xl font-cinzel font-bold text-[#f3e8ff] mb-4">
+        <h3 className="text-3xl font-cinzel font-bold text-foreground mb-4">
           Нет промптов
         </h3>
-        <p className="text-lg text-[#f3e8ff]/70 mb-8 max-w-md">
+        <p className="text-lg text-foreground/70 mb-8 max-w-md">
           Вы ещё не отправляли промпты. Создайте свой первый промпт и поделитесь им с сообществом!
         </p>
 
@@ -188,7 +188,7 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
             className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
               filter === btn.key
                 ? 'bg-primary/20 text-primary border border-primary/50'
-                : 'bg-[#1a0533]/60 text-[#f3e8ff]/70 border border-primary/20 hover:border-primary/40'
+                : 'bg-card/60 text-foreground/70 border border-primary/20 hover:border-primary/40'
             }`}
           >
             {btn.label}
@@ -212,11 +212,11 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
               transition={{ delay: index * 0.05 }}
             >
               <Link href={`/prompt/${prompt.id}`}>
-                <div className="group rounded-2xl border border-primary/30 bg-[#1a0533]/60 p-5 hover:border-primary/60 transition-all h-full">
+                <div className="group rounded-2xl border border-primary/30 bg-card/60 p-5 hover:border-primary/60 transition-all h-full">
                   {/* Header with status */}
                   <div className="flex items-start justify-between mb-3">
                     {category && (
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#b87333]/20 text-[#b87333] text-xs">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-copper/20 text-copper text-xs">
                         <span>{category.emoji}</span>
                         <span className="truncate max-w-[120px]">{category.title}</span>
                       </div>
@@ -228,7 +228,7 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-lg font-bold text-[#f3e8ff] mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                  <h3 className="text-lg font-bold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
                     {prompt.title}
                   </h3>
 
@@ -263,7 +263,7 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
 
       {filteredPrompts.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-[#f3e8ff]/50">Нет промптов с выбранным статусом</p>
+          <p className="text-foreground/50">Нет промптов с выбранным статусом</p>
         </div>
       )}
     </div>
