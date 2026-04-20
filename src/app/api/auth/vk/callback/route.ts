@@ -33,15 +33,17 @@ export async function GET(req: NextRequest) {
 
     const backendUrl = process.env.BACKEND_URL || 'http://localhost:8000';
 
+    // Forward ALL query params to backend (code, state, device_id, etc.)
+    const allParams = new URL(req.url).search;
     const response = await fetch(
-      `${backendUrl}/api/auth/vk/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
+      `${backendUrl}/api/auth/vk/callback${allParams}`,
       {
         headers: { Cookie: req.headers.get('cookie') || '' },
         redirect: 'manual',
       }
     );
 
-    // Backend returns 302 with Set-Cookie on success
+    // Backend returns 302 with Set-Cookie on normal login success
     if (response.status === 302 || response.status === 307) {
       // Forward all Set-Cookie headers from backend
       const setCookies = response.headers.getSetCookie();
@@ -72,6 +74,15 @@ export async function GET(req: NextRequest) {
       }
 
       return res;
+    }
+
+    // Publish-token flow returns HTML directly from backend.
+    if (response.ok) {
+      const html = await response.text();
+      const contentType = response.headers.get('content-type') || 'text/html';
+      return new NextResponse(html, {
+        headers: { 'Content-Type': contentType },
+      });
     }
 
     const errorData = await response.json().catch(() => ({ detail: 'OAuth failed' }));

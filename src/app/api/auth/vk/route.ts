@@ -7,8 +7,9 @@ import { NextRequest, NextResponse } from 'next/server';
  */
 export async function GET(req: NextRequest) {
   const backendUrl = process.env.BACKEND_URL || 'http://localhost:8000';
+  const search = req.nextUrl.search || '';
 
-  const response = await fetch(`${backendUrl}/api/auth/vk`, {
+  const response = await fetch(`${backendUrl}/api/auth/vk${search}`, {
     redirect: 'manual',
   });
 
@@ -18,7 +19,14 @@ export async function GET(req: NextRequest) {
   }
 
   const redirectRes = NextResponse.redirect(location);
-  const setCookie = response.headers.get('set-cookie');
-  if (setCookie) redirectRes.headers.set('set-cookie', setCookie);
+
+  // Forward ALL Set-Cookie headers (oauth_state + oauth_pkce)
+  const setCookies = response.headers.getSetCookie();
+  if (setCookies && setCookies.length > 0) {
+    setCookies.forEach((cookie) => {
+      redirectRes.headers.append('set-cookie', cookie);
+    });
+  }
+
   return redirectRes;
 }
