@@ -14,6 +14,7 @@ import {
 } from '@/lib/auth';
 import { getImageUrl } from '@/lib/images';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { VkIdLoginWidget } from '@/components/VkIdLoginWidget';
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -166,8 +167,12 @@ function HeaderContent(props: {
           avatar_url: avatarUrl === null || avatarUrl === undefined ? undefined : String(avatarUrl),
         });
         handleCloseAuthModal();
-        const callback = searchParams.get('callbackUrl');
-        if (callback) router.push(callback);
+        const callbackArr = searchParams.get('callbackUrl');
+        if (callbackArr) {
+          window.location.href = callbackArr;
+        } else {
+          window.location.reload();
+        }
         window.setTimeout(() => {
           void fetch('/api/auth/me', { credentials: 'include' })
             .then((r) => (r.ok ? r.json() : null))
@@ -473,9 +478,13 @@ function HeaderContent(props: {
               <p className="text-muted-foreground font-crimson">
                 Код на email — без пароля. Новый аккаунт создаётся после подтверждения почты.
               </p>
+              <p className="text-xs text-muted-foreground/80 mt-3">
+                Публикация в группу VK для админов — отдельно на странице «Модерация» (токен со scope
+                для стены).
+              </p>
             </div>
 
-            <div className="space-y-3">
+            <div className="space-y-3 mt-5">
               {otpStep === 1 && (
                 <>
                   <input
@@ -553,6 +562,51 @@ function HeaderContent(props: {
                 </>
               )}
             </div>
+
+            <div className="my-5 flex items-center gap-3">
+              <span className="h-px flex-1 bg-primary/25" />
+              <span className="text-xs text-foreground/50 uppercase tracking-wide">или войти через</span>
+              <span className="h-px flex-1 bg-primary/25" />
+            </div>
+
+            {/* key сбрасывает состояние SDK при каждом открытии/закрытии модалки */}
+            <VkIdLoginWidget
+              key={showAuthModal ? 'open' : 'closed'}
+              onLoggedIn={async () => {
+                const meRes = await fetch('/api/auth/me', { credentials: 'include' });
+                if (!meRes.ok) {
+                  setError('Вошли через VK, но не удалось загрузить профиль');
+                  return;
+                }
+                const me = (await meRes.json()) as {
+                  id?: string;
+                  email?: string | null;
+                  username?: string;
+                  tokens?: number;
+                  is_admin?: boolean;
+                  avatar_url?: string | null;
+                };
+                if (!me.id) {
+                  setError('Некорректный ответ профиля');
+                  return;
+                }
+                setUser({
+                  user_id: me.id,
+                  email: me.email || '',
+                  username: me.username || '',
+                  tokens: typeof me.tokens === 'number' ? me.tokens : 0,
+                  is_admin: Boolean(me.is_admin),
+                  avatar_url: me.avatar_url ?? undefined,
+                });
+                handleCloseAuthModal();
+                const callbackArr = searchParams.get('callbackUrl');
+                if (callbackArr) {
+                  window.location.href = callbackArr;
+                } else {
+                  window.location.reload();
+                }
+              }}
+            />
           </motion.div>
         </div>
       )}
