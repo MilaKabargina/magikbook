@@ -1,169 +1,101 @@
-# MagikBook Frontend
+# MagikBook ✨
 
-Клиентское приложение **MagikBook** на **Next.js 15** (App Router, React 18): лента промптов, карточки, битва, кабинет, загрузка на модерацию, генерация через SSE, OAuth и email OTP. Запросы к бэкенду идут через прокси Next.js или SSR с внутренним `BACKEND_URL`.
+**Библиотека заклинаний для нейросетей.**
 
-**Продакшен:** [docs/PRODUCTION.md](docs/PRODUCTION.md). Полный чеклист деплоя (API + фронт): в репозитории `magikbook-api` — файл `PRODUCTION_CHECKLIST.md`.
+MagikBook — это русскоязычное сообщество промптов, где творчество встречается с инженерией. Здесь люди находят готовые формулировки для Midjourney, ChatGPT, Kandinsky и других моделей, копируют их в один клик, публикуют собственные, участвуют в битвах и хранят любимое в личном гримуаре.
 
-**Разработка и CI:** [CONTRIBUTING.md](CONTRIBUTING.md) — ветки, PR, проверки Actions, автор коммитов.
+> Магия — в правильных словах. Мы просто помогаем их найти.
 
----
+## Что это
 
-## Стек
+MagikBook делает промпт-инжиниринг доступным: вместо долгих поисков по чатам и документации вы получаете каталог проверенных промптов с превью, категориями и примерами результатов. Для авторов — это площадка для портфолио, для искателей — быстрый путь от идеи до генерации.
 
-- Next.js 15 (App Router, Server Components где уместно)
-- TypeScript
-- Tailwind CSS, framer-motion, sonner
-- Lucide React
-- Светлая/тёмная тема: `next-themes`, переключатель в шапке, ключ в `localStorage`: `magikbook-theme`
+## Возможности
 
----
+- 📚 **Лента и категории** — листайте промпты в masonry-сетке, фильтруйте по типу и популярности.
+- ⚔️ **Битва промптов** — голосуйте за лучший вариант из двух.
+- 🪄 **Гримуар** — сохраняйте любимые промпты в личную коллекцию.
+- 🧑‍🎨 **Профиль и портфолио** — страница автора с его публикациями.
+- 🤖 **Генерация через SSE** — живой поток результата прямо в интерфейсе.
+- 🔐 **Авторизация** — Telegram, VK, Google или email OTP через HttpOnly cookie.
+- 🌗 **Светлая и тёмная тема** — переключается в шапке, запоминается в `magikbook-theme`.
 
-## Архитектура запросов (важно)
-
-### Клиент (браузер)
-
-```
-Browser
-   → fetch("/api/...")  // относительный URL
-   → Next.js rewrites в next.config.js
-   → BACKEND_URL + /api/...
-   → FastAPI
-```
-
-Все пути **`/api/*`** и **`/uploads/*`** проксируются на `BACKEND_URL` (см. [`next.config.js`](next.config.js)).
-
-### SSR (сервер Next.js)
-
-```
-Next.js Server (RSC / route handlers)
-   → fetch(process.env.BACKEND_URL + "/api/...")
-   → FastAPI
-```
-
-Используйте **`BACKEND_URL`** (внутреннее имя Docker, например `http://magikbook-api:8000`). **Не** подставляйте `NEXT_PUBLIC_*` с Docker hostname для серверных `fetch` — это не то же самое, что браузер.
-
-### Запрещено для SSR
-
-Использовать **`NEXT_PUBLIC_API_URL`** с внутренним хостом вроде `magikbook-api` в коде, который выполняется на сервере Next.js при запросах к API — для SSR всегда **`BACKEND_URL`**.
-
-Ленту на FastAPI запрашивать только как **`BACKEND_URL` + `/api/prompts/feed`**; путь **`/api/feed`** существует у Next.js (прокси для браузера), не у FastAPI.
-
-Краткая схема:
-
-```
-┌─────────────┐     /api/* rewrite      ┌─────────────────────────────┐
-│   Browser   │ ───────────────────────►│ Next.js :3000               │
-└─────────────┘                           │  → proxy → BACKEND_URL     │
-       │                                  └─────────────┬─────────────┘
-       │ SSR / RSC fetch(BACKEND_URL)                     │
-       └────────────────────────────────────────────────►│ FastAPI :8000 │
-                                                         └───────────────┘
-```
-
----
-
-## Страницы `src/app/`
-
-| Путь | Назначение |
-|------|------------|
-| `page.tsx` | Главная |
-| `layout.tsx` | Корневой layout, провайдеры |
-| `feed/page.tsx` | Лента промптов |
-| `submit/page.tsx` | Отправка промпта / загрузка |
-| `prompt/[id]/page.tsx` | Страница промпта |
-| `@modal/(.)prompt/[id]/` | Перехват модалки для промпта |
-| `category/[slug]/page.tsx` | Лента по категории |
-| `categories/page.tsx` | Список категорий |
-| `generate/page.tsx` | Генерация промпта (SSE) |
-| `cabinet/page.tsx` | Личный кабинет |
-| `grimoire/page.tsx` | Сохранённые промпты (гримуар) |
-| `my-prompt/page.tsx` | Мои загрузки |
-| `admin/moderation/page.tsx` | Админ: очередь модерации |
-| `admin/layout.tsx` | Проверка `is_admin` через `/api/auth/me` |
-| `ritual/page.tsx`, `cookies/page.tsx`, `privacy/page.tsx`, `personal-data/page.tsx` | Юридические / инфо страницы |
-| `sitemap.ts`, `robots.txt` | SEO |
-| `api/**/route.ts` | Route Handlers — прокси или тонкая обёртка над бэкендом |
-
----
-
-## Ключевые компоненты `src/components/`
-
-| Компонент / группа | Назначение |
-|--------------------|------------|
-| `Header.tsx` | Шапка, навигация, вход |
-| `Footer.tsx` | Подвал |
-| `FeedCard.tsx`, `MasonryImageGrid.tsx`, `HorizontalImageFeed.tsx` | Лента и сетка |
-| `BattleArena.tsx` | UI битвы двух промптов |
-| `HeroSection.tsx`, `HeroActions.tsx` | Блок героя главной |
-| `Lightbox.tsx`, `PromptImageViewer.tsx` | Просмотр изображений |
-| `TelegramLoginWidget.tsx` | Виджет входа Telegram |
-| `DailyPromptMagic.tsx` | Блок дня |
-| `TextPromptCard.tsx` | Карточка текстового промпта |
-| `CopyButton.tsx` | Копирование в буфер |
-| `PromptSyntxCta.tsx`, `SyntxModal.tsx` | CTA и модалки SYNTX |
-| `SplashCursor.tsx`, `BannerSlot.tsx` | Оформление / рекламный слот |
-| `cabinet/*` | Вкладки кабинета: обзор, сохранённые, мои промпты |
-
----
-
-## Переменные окружения
-
-Файл [`.env.example`](.env.example):
-
-| Переменная | Обязательно | Описание |
-|------------|-------------|----------|
-| `BACKEND_URL` | Да | URL FastAPI для SSR и для `rewrites` (Docker: `http://magikbook-api:8000`) |
-| `NEXT_PUBLIC_API_URL` | Нет | Публичный URL API только если клиентский JS ходит напрямую на внешний API; при текущей схеме часто пусто |
-| `PORT` | Нет | Порт Next (по умолчанию 3000) |
-
----
-
-## Локальная разработка
+## Быстрый старт
 
 ```bash
+# Клонировать репозиторий
+git clone git@github.com:Shugar86/magikbook.git
+cd magikbook
+
+# Установить зависимости
 npm install
+
+# Подготовить окружение
 cp .env.example .env
-# Указать BACKEND_URL=http://127.0.0.1:8000 при локальном API
+# Для локальной разработки: BACKEND_URL=http://127.0.0.1:8000
+
+# Запустить dev-сервер
 npm run dev
 ```
 
-Сборка: `npm run build` → `npm start`.
+Сборка для продакшена:
 
----
+```bash
+npx tsc --noEmit
+npm run build
+npm start -- -p 3002
+```
 
-## Потоки авторизации
+> Полный чеклист деплоя API + фронта — в репозитории `magikbook-api`, файл `PRODUCTION_CHECKLIST.md`. Чеклист фронта — в [`docs/PRODUCTION.md`](docs/PRODUCTION.md).
 
-1. **Telegram Login Widget** — данные с виджета отправляются на бэкенд (проксируется как `/api/auth/telegram`), выставляется HttpOnly cookie `access_token`.
+## Архитектура / стек
 
-2. **Google / VK OAuth** — редирект или popup на стороне фронта, callback-роуты под `/api/auth/google|vk/...`, в итоге cookie `access_token`.
+| Область | Технология |
+|---------|------------|
+| Язык | TypeScript |
+| Фреймворк | Next.js 15 (App Router), React 18 |
+| Стили | Tailwind CSS 3, `tailwindcss-animate`, CSS variables |
+| UI/UX | framer-motion, lucide-react, sonner, next-themes |
+| Качество | ESLint, Biome, Playwright |
+| Инфра | Docker, Nginx, GitHub Actions |
+| Бэкенд | FastAPI (отдельный репозиторий `magikbook-api`) |
 
-3. **Email OTP** — `send-otp` / `verify-otp` через прокси, затем сессия в cookie.
+### Как ходят запросы
 
-Во всех случаях сессия хранится в **HttpOnly cookie `access_token`** (см. бэкенд `auth`).
+**Браузер → Next.js → FastAPI:**
 
----
+```
+Browser → /api/*  →  Next.js rewrites  →  BACKEND_URL + /api/*  →  FastAPI
+```
 
-## Админка
+**SSR / RSC:**
 
-- Флаг **`is_admin`** задаётся в БД в таблице `users` (поле `is_admin`) или через **`POST /api/admin/grant/{user_id}`** с аккаунта существующего админа.
-- Маршрут **`/admin/moderation`** защищён [`src/app/admin/layout.tsx`](src/app/admin/layout.tsx): без cookie — редирект на главную с `login`; при `is_admin === false` — редирект на `/`.
-- [`src/middleware.ts`](src/middleware.ts) дополнительно требует cookie для путей `/submit`, `/cabinet`, `/grimoire`, `/my-prompt`, `/admin`.
+```
+Next.js Server → fetch(BACKEND_URL + "/api/...") → FastAPI
+```
 
----
+Правило: клиентский JS всегда использует относительные `/api/*`, а сервер Next.js — `BACKEND_URL`. Никогда не используйте `NEXT_PUBLIC_*` с Docker-hostname в серверном коде.
 
-## Docker
+## Структура проекта
 
-Пример см. в конце этого файла в истории; для Compose задайте `BACKEND_URL=http://magikbook-api:8000` у сервиса фронтенда.
+```text
+magikbook/
+├── src/
+│   ├── app/              # Страницы и Route Handlers
+│   ├── components/       # UI-компоненты
+│   ├── lib/              # Утилиты
+│   └── types/            # Общие TypeScript-типы
+├── docs/                 # Дополнительная документация
+├── public/               # Статика
+├── next.config.js        # Rewrites на бэкенд
+├── Dockerfile
+└── .env.example
+```
 
----
+## Участие
 
-## Известные проблемы
-
-- **`ERR_NAME_NOT_RESOLVED magikbook-api`** — в клиентский бандл попал Docker hostname через `NEXT_PUBLIC_*`. Решение: клиент ходит на `/api/*`, SSR использует только `BACKEND_URL`.
-- Картинки: проверьте rewrite **`/uploads/*`** в [`next.config.js`](next.config.js).
-
----
+Хотите помочь? См. [`CONTRIBUTING.md`](CONTRIBUTING.md). Мы используем ветки `feature/*` / `fix/*`, PR в `main` и зелёный CI.
 
 ## Лицензия
 
-MIT
+MIT — см. [LICENSE](./LICENSE).

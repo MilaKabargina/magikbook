@@ -6,7 +6,7 @@ import type { FeedItem } from '@/types';
 import { Heart, Copy, Video as VideoIcon, Maximize2, Sparkles } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
 import { getSessionToken } from '@/lib/session';
-import { getFeedPreviewUrl, isFeedBrainPlaceholder, isVideoFeedPlaceholder } from '@/lib/images';
+import { getFeedPreviewUrl, getImageUrl, isFeedBrainPlaceholder, isVideoFeedPlaceholder } from '@/lib/images';
 import { buildVkVideoWatchUrl, getVkVideoEmbedFields } from '@/lib/vkVideo';
 import Link from 'next/link';
 import { SyntxModal } from '@/components/SyntxModal';
@@ -144,22 +144,40 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
   const mainCategory = categoryTags[0];
   const gradientClass = mainCategory ? getCategoryColor(mainCategory.slug) : 'from-purple-500 via-pink-500 to-rose-500';
 
+  const authorChip = item.author_username ? (
+    <Link
+      href={`/u/${item.author_username}`}
+      onClick={(e) => e.stopPropagation()}
+      className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground max-w-[140px]"
+    >
+      {item.author_avatar_url ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={getImageUrl(item.author_avatar_url)}
+          alt={`Аватар ${item.author_username}`}
+          className="w-4 h-4 rounded-full object-cover border border-border/40 shrink-0"
+        />
+      ) : null}
+      <span className="truncate">{item.author_username}</span>
+    </Link>
+  ) : null;
+
   if (compact) {
     // Compact version for grid layout
     return (
       <>
-      <Link href={`/prompt/${item.id}`}>
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.3 }}
-          whileHover={{ y: -4, scale: 1.02 }}
-          className="group relative rounded-xl overflow-hidden cursor-pointer bg-card block shadow-lg shadow-black/20"
-        >
-          {/* Animated border gradient */}
-          <div className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-300`} />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.3 }}
+        whileHover={{ y: -4, scale: 1.02 }}
+        className="group relative rounded-xl overflow-hidden cursor-pointer bg-card block shadow-lg shadow-black/20 card-shadow-light"
+      >
+        {/* Animated border gradient */}
+        <div className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-30 transition-opacity duration-300`} />
 
+        <Link href={`/prompt/${item.id}`} className="block">
           {/* Square Image */}
           <div className="relative aspect-square overflow-hidden">
             <FeedMediaPreview
@@ -232,12 +250,14 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
               </h3>
             </div>
           </div>
+        </Link>
 
           {/* Bottom bar - compact */}
           <div
             className="relative flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 bg-background border-t border-border/40 dark:border-white/5"
             onClick={(e) => e.stopPropagation()}
           >
+            {authorChip}
             {/* Like Button */}
             <motion.button
               onClick={handleLike}
@@ -318,7 +338,6 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
             </div>
           </div>
         </motion.div>
-      </Link>
       <SyntxModal
         isOpen={showSyntxModal}
         onClose={() => setShowSyntxModal(false)}
@@ -348,7 +367,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
         viewport={{ once: true, margin: '-50px' }}
         transition={{ duration: 0.5, ease: [0.25, 0.46, 0.45, 0.94] }}
         whileHover={{ y: -6 }}
-        className="group relative rounded-2xl overflow-hidden bg-card/50 shadow-2xl shadow-black/30"
+        className="group relative rounded-2xl overflow-hidden bg-card/50 shadow-2xl shadow-black/30 card-shadow-light"
       >
         <div className={`absolute inset-0 bg-gradient-to-r ${gradientClass} opacity-0 group-hover:opacity-20 transition-opacity duration-500 pointer-events-none`} />
 
@@ -439,6 +458,7 @@ export function FeedCard({ item, compact = false }: FeedCardProps) {
 
         <div className="relative flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-background/90 backdrop-blur-md border-t border-border/40 dark:border-white/5">
           <div className="flex flex-wrap items-center gap-3 sm:gap-5 text-sm">
+            {authorChip}
             <motion.button
               type="button"
               onClick={handleLike}

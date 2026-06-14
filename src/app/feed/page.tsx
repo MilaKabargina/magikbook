@@ -82,6 +82,19 @@ export default function FeedPage() {
           ? 'text'
           : 'image';
 
+    const authorUser =
+      p.author_username != null
+        ? String(p.author_username)
+        : p.authorUsername != null
+          ? String(p.authorUsername)
+          : undefined;
+    const authorAvatar =
+      p.author_avatar_url != null
+        ? String(p.author_avatar_url)
+        : p.authorAvatarUrl != null
+          ? String(p.authorAvatarUrl)
+          : undefined;
+
     return {
       id: String(p.id),
       title: String(p.title ?? ''),
@@ -98,6 +111,10 @@ export default function FeedPage() {
       isNew: Boolean(p.isNew),
       likes_count: Number(p.likes_count) || 0,
       createdAt: p.createdAt != null ? String(p.createdAt) : undefined,
+      author_id: p.author_id != null ? String(p.author_id) : undefined,
+      author_username: authorUser,
+      author_avatar_url: authorAvatar,
+      elo_rating: p.elo_rating != null ? Number(p.elo_rating) : undefined,
       vkVideoOwnerId: vkOwner != null && !Number.isNaN(vkOwner) ? vkOwner : null,
       vkVideoId: vkVid != null && !Number.isNaN(vkVid) ? vkVid : null,
       vkVideoHash: vkHash ?? null,

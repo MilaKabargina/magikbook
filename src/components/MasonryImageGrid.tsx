@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { FeedMediaPreview } from '@/components/FeedMediaPreview';
-import { getFeedPreviewUrl, isFeedBrainPlaceholder, isVideoFeedPlaceholder } from '@/lib/images';
+import { getFeedPreviewUrl, getImageUrl, isFeedBrainPlaceholder, isVideoFeedPlaceholder } from '@/lib/images';
 import { getCategoryBySlug } from '@/lib/categories';
 import { Heart, Copy, Video as VideoIcon } from 'lucide-react';
 import { useState, useEffect, useMemo } from 'react';
@@ -25,6 +25,8 @@ interface MasonryItem {
   vk_video_owner_id?: number | null;
   vk_video_id?: number | null;
   vk_video_hash?: string | null;
+  author_username?: string | null;
+  author_avatar_url?: string | null;
 }
 
 interface MasonryImageGridProps {
@@ -154,11 +156,35 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
         />
 
         {/* Category badge */}
-        {category && (
+               {category && (
           <div className="absolute top-2 left-2 z-20">
             <span className="px-2 py-1 rounded-full bg-black/60 backdrop-blur-sm text-xs text-white border border-white/20">
               {category.emoji}
             </span>
+          </div>
+        )}
+
+        {item.author_username && (
+          <div
+            className={`absolute z-[21] max-w-[min(85%,220px)] ${
+              item.media_type === 'video' ? 'bottom-12 left-2' : 'bottom-2 left-2'
+            }`}
+          >
+            <Link
+              href={`/u/${item.author_username}`}
+              onClick={(e) => e.stopPropagation()}
+              className="flex items-center gap-1 rounded-full bg-black/55 px-2 py-0.5 text-[10px] text-white/95 backdrop-blur-sm border border-white/15 hover:bg-black/70"
+            >
+              {item.author_avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={getImageUrl(item.author_avatar_url)}
+                  alt={`Аватар ${item.author_username}`}
+                  className="h-4 w-4 shrink-0 rounded-full object-cover"
+                />
+              ) : null}
+              <span className="truncate">{item.author_username}</span>
+            </Link>
           </div>
         )}
 
@@ -198,7 +224,26 @@ function MasonryCard({ item, aspectClass }: { item: MasonryItem; aspectClass: st
           </h3>
 
           {/* Stats */}
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
+            {item.author_username ? (
+              <Link
+                href={`/u/${item.author_username}`}
+                onClick={(e) => e.stopPropagation()}
+                className="flex min-w-0 flex-1 items-center gap-1 text-[10px] text-white/90 hover:text-white"
+              >
+                {item.author_avatar_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={getImageUrl(item.author_avatar_url)}
+                    alt={`Аватар ${item.author_username}`}
+                    className="h-4 w-4 shrink-0 rounded-full object-cover"
+                  />
+                ) : null}
+                <span className="truncate">{item.author_username}</span>
+              </Link>
+            ) : (
+              <span />
+            )}
             <button
               onClick={handleLike}
               className={`flex items-center gap-1 transition-colors ${

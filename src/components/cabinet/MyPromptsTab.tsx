@@ -1,10 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import Image from 'next/image';
-import { MyUpload, CabinetStats } from '@/types';
+import { MyUpload } from '@/types';
 import { getCategoryBySlug } from '@/lib/categories';
 import {
   FileText,
@@ -16,10 +15,18 @@ import {
   Loader2,
   Plus,
   ArrowRight,
+  Share2,
+  Swords,
+  Sparkles,
+  Shuffle,
 } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface MyPromptsTabProps {
-  onStatsUpdate?: (stats: Partial<CabinetStats>) => void;
+  uploads: MyUpload[];
+  loading: boolean;
+  error: string;
+  onRetry: () => void;
 }
 
 const statusConfig = {
@@ -53,6 +60,8 @@ const statusConfig = {
   },
 };
 
+const ELO_BADGE_MIN = 1220;
+
 function formatDate(dateString: string): string {
   const date = new Date(dateString);
   const now = new Date();
@@ -70,66 +79,51 @@ function formatDate(dateString: string): string {
   return `${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
 }
 
-export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
-  const [prompts, setPrompts] = useState<MyUpload[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [filter, setFilter] = useState<'all' | 'pending' | 'approved' | 'rejected' | 'published'>('all');
+function isMediaArt(p: MyUpload): boolean {
+  return p.media_type === 'image' || p.media_type === 'video';
+}
 
-  useEffect(() => {
-    const fetchPrompts = async () => {
-      try {
-        const res = await fetch('/api/prompts/my-uploads', {
-          credentials: 'include',
-        });
-        const data: { prompts?: MyUpload[]; total?: number; detail?: string } =
-          await res.json().catch(() => ({}));
+export function MyPromptsTab({ uploads, loading, error, onRetry }: MyPromptsTabProps) {
+  const prompts = uploads;
+  const [filter, setFilter] = useState<
+    'all' | 'pending' | 'approved' | 'rejected' | 'published' | 'arts'
+  >('all');
 
-        if (!res.ok) {
-          throw new Error(
-            typeof data.detail === 'string' ? data.detail : 'Не удалось загрузить промпты',
-          );
-        }
-        setPrompts(data.prompts || []);
-
-        // Update stats if callback provided
-        if (onStatsUpdate && data.prompts) {
-          const approved = data.prompts.filter((p: MyUpload) => p.moderation_status === 'approved').length;
-          const pending = data.prompts.filter((p: MyUpload) => p.moderation_status === 'pending').length;
-          const rejected = data.prompts.filter((p: MyUpload) => p.moderation_status === 'rejected').length;
-          const published = data.prompts.filter((p: MyUpload) => p.moderation_status === 'published').length;
-          const totalLikes = data.prompts.reduce((sum: number, p: MyUpload) => sum + (p.likes_count || 0), 0);
-          const totalCopies = data.prompts.reduce((sum: number, p: MyUpload) => sum + (p.copies || 0), 0);
-
-          onStatsUpdate({
-            submitted_count: data.prompts.length,
-            approved_count: approved + published,
-            pending_count: pending,
-            rejected_count: rejected,
-            total_likes: totalLikes,
-            total_copies: totalCopies,
-          });
-        }
-      } catch (e) {
-        setError(e instanceof Error ? e.message : 'Ошибка загрузки');
-      } finally {
-        setLoading(false);
-      }
+  const sharePrompt = async (e: React.MouseEvent, prompt: MyUpload) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const shareUrl = `${window.location.origin}/prompt/${prompt.id}`;
+    const shareData = {
+      title: prompt.title,
+      text: `Смотри промпт: ${prompt.title}`,
+      url: shareUrl,
     };
+    try {
+      if (navigator.share && navigator.canShare?.(shareData)) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success('Ссылка на промпт скопирована');
+      }
+    } catch {
+      /* отмена или ошибка шаринга */
+    }
+  };
 
-    fetchPrompts();
-  }, [onStatsUpdate]);
-
-  const filteredPrompts = filter === 'all'
-    ? prompts
-    : prompts.filter(p => p.moderation_status === filter);
+  const filteredPrompts =
+    filter === 'all'
+      ? prompts
+      : filter === 'arts'
+        ? prompts.filter(isMediaArt)
+        : prompts.filter((p) => p.moderation_status === filter);
 
   const filterButtons = [
-    { key: 'all', label: 'Все', count: prompts.length },
-    { key: 'pending', label: 'На модерации', count: prompts.filter(p => p.moderation_status === 'pending').length },
-    { key: 'approved', label: 'Одобрены', count: prompts.filter(p => p.moderation_status === 'approved').length },
-    { key: 'published', label: 'Опубликованы', count: prompts.filter(p => p.moderation_status === 'published').length },
-    { key: 'rejected', label: 'Отклонены', count: prompts.filter(p => p.moderation_status === 'rejected').length },
+    { key: 'all' as const, label: 'Все', count: prompts.length },
+    { key: 'arts' as const, label: 'Арты', count: prompts.filter(isMediaArt).length },
+    { key: 'pending' as const, label: 'На модерации', count: prompts.filter((p) => p.moderation_status === 'pending').length },
+    { key: 'approved' as const, label: 'Одобрены', count: prompts.filter((p) => p.moderation_status === 'approved').length },
+    { key: 'published' as const, label: 'Опубликованы', count: prompts.filter((p) => p.moderation_status === 'published').length },
+    { key: 'rejected' as const, label: 'Отклонены', count: prompts.filter((p) => p.moderation_status === 'rejected').length },
   ];
 
   if (loading) {
@@ -142,8 +136,15 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
 
   if (error) {
     return (
-      <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-6 text-center">
+      <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-6 text-center space-y-4">
         <p className="text-red-400">{error}</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="px-4 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium"
+        >
+          Повторить
+        </button>
       </div>
     );
   }
@@ -179,12 +180,12 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
 
   return (
     <div className="space-y-6">
-      {/* Filter Buttons */}
       <div className="flex flex-wrap gap-2">
         {filterButtons.map((btn) => (
           <button
             key={btn.key}
-            onClick={() => setFilter(btn.key as typeof filter)}
+            type="button"
+            onClick={() => setFilter(btn.key)}
             className={`px-3 py-1.5 rounded-full text-sm font-medium transition-all ${
               filter === btn.key
                 ? 'bg-primary/20 text-primary border border-primary/50'
@@ -197,12 +198,16 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
         ))}
       </div>
 
-      {/* Prompts Grid */}
       <div className="grid md:grid-cols-2 gap-4">
         {filteredPrompts.map((prompt, index) => {
           const status = statusConfig[prompt.moderation_status];
           const StatusIcon = status.icon;
           const category = prompt.category ? getCategoryBySlug(prompt.category) : null;
+          const media = isMediaArt(prompt);
+          const elo = prompt.elo_rating ?? 1200;
+          const wins = prompt.battle_wins ?? 0;
+          const totalVotes = prompt.battle_total_votes ?? 0;
+          const winPct = prompt.win_percentage ?? 0;
 
           return (
             <motion.div
@@ -210,52 +215,86 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.05 }}
+              className="rounded-2xl border border-primary/30 bg-card/60 p-5 hover:border-primary/60 transition-all h-full flex flex-col"
             >
-              <Link href={`/prompt/${prompt.id}`}>
-                <div className="group rounded-2xl border border-primary/30 bg-card/60 p-5 hover:border-primary/60 transition-all h-full">
-                  {/* Header with status */}
-                  <div className="flex items-start justify-between mb-3">
-                    {category && (
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-copper/20 text-copper text-xs">
-                        <span>{category.emoji}</span>
-                        <span className="truncate max-w-[120px]">{category.title}</span>
-                      </div>
-                    )}
-                    <div className={`flex items-center gap-1 px-2 py-1 rounded-full ${status.bgColor} border ${status.borderColor}`}>
-                      <StatusIcon size={12} className={status.color} />
-                      <span className={`text-xs font-medium ${status.color}`}>{status.label}</span>
-                    </div>
+              <div className="flex items-start justify-between mb-3 gap-2">
+                {category && (
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-copper/20 text-copper text-xs">
+                    <span>{category.emoji}</span>
+                    <span className="truncate max-w-[120px]">{category.title}</span>
                   </div>
-
-                  {/* Title */}
-                  <h3 className="text-lg font-bold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                    {prompt.title}
-                  </h3>
-
-                  {/* Date */}
-                  <p className="text-xs text-muted-foreground mb-4">
-                    {formatDate(prompt.created_at)}
-                  </p>
-
-                  {/* Stats */}
-                  <div className="flex items-center gap-4 text-sm">
-                    <span className="flex items-center gap-1 text-red-400">
-                      <Heart size={14} />
-                      {prompt.likes_count || 0}
-                    </span>
-                    <span className="flex items-center gap-1 text-green-400">
-                      <Copy size={14} />
-                      {prompt.copies || 0}
-                    </span>
-                    {prompt.preview_url && (
-                      <span className="flex items-center gap-1 text-blue-400">
-                        <span className="w-2 h-2 rounded-full bg-blue-400" />
-                        Медиа
-                      </span>
-                    )}
-                  </div>
+                )}
+                <div className={`flex items-center gap-1 px-2 py-1 rounded-full shrink-0 ${status.bgColor} border ${status.borderColor}`}>
+                  <StatusIcon size={12} className={status.color} />
+                  <span className={`text-xs font-medium ${status.color}`}>{status.label}</span>
                 </div>
+              </div>
+
+              <Link href={`/prompt/${prompt.id}`} className="group block flex-1">
+                <h3 className="text-lg font-bold text-foreground mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                  {prompt.title}
+                </h3>
+                <p className="text-xs text-muted-foreground mb-4">
+                  {formatDate(prompt.created_at)}
+                </p>
               </Link>
+
+              {media && (
+                <div className="flex flex-wrap gap-2 mb-3">
+                  {elo >= ELO_BADGE_MIN && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 text-xs border border-violet-500/30">
+                      <Sparkles size={12} />
+                      ELO {elo}
+                    </span>
+                  )}
+                  {totalVotes > 0 && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-200 text-xs border border-amber-500/25">
+                      <Swords size={12} />
+                      {wins} / {totalVotes} в битвах
+                    </span>
+                  )}
+                  {winPct > 60 && totalVotes > 0 && (
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs border border-emerald-500/30">
+                      {winPct}% побед
+                    </span>
+                  )}
+                  {(prompt.remixes ?? 0) > 0 && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-pink-500/10 text-pink-300 text-xs border border-pink-500/25">
+                      <Shuffle size={12} />
+                      {prompt.remixes} ремикс
+                    </span>
+                  )}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-3 mt-auto pt-2 border-t border-primary/15">
+                <div className="flex items-center gap-4 text-sm">
+                  <span className="flex items-center gap-1 text-red-400">
+                    <Heart size={14} />
+                    {prompt.likes_count || 0}
+                  </span>
+                  <span className="flex items-center gap-1 text-green-400">
+                    <Copy size={14} />
+                    {prompt.copies || 0}
+                  </span>
+                  {prompt.preview_url && (
+                    <span className="flex items-center gap-1 text-blue-400 text-xs">
+                      <span className="w-2 h-2 rounded-full bg-blue-400" />
+                      Медиа
+                    </span>
+                  )}
+                </div>
+                {media && (
+                  <button
+                    type="button"
+                    onClick={(e) => void sharePrompt(e, prompt)}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/40 text-primary text-xs font-medium hover:bg-primary/10 transition-colors"
+                  >
+                    <Share2 size={14} />
+                    Поделиться
+                  </button>
+                )}
+              </div>
             </motion.div>
           );
         })}
@@ -263,7 +302,7 @@ export function MyPromptsTab({ onStatsUpdate }: MyPromptsTabProps) {
 
       {filteredPrompts.length === 0 && (
         <div className="text-center py-12">
-          <p className="text-foreground/50">Нет промптов с выбранным статусом</p>
+          <p className="text-foreground/50">Нет промптов с выбранным фильтром</p>
         </div>
       )}
     </div>

@@ -105,7 +105,7 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         onClick={() => setExpanded(true)}
-        className="group relative p-5 rounded-2xl bg-gradient-to-br from-card to-secondary/50 border border-primary/30 hover:border-primary/60 cursor-pointer transition-all duration-300 hover:shadow-lg hover:shadow-primary/20"
+        className="group relative p-5 rounded-2xl bg-gradient-to-br from-card to-secondary/50 border border-primary/30 hover:border-primary/60 cursor-pointer transition-all duration-300 hover:shadow-lg hover:shadow-primary/20 card-shadow-light"
       >
         {/* Category badge */}
         {category && (

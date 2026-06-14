@@ -38,6 +38,11 @@ export interface Prompt {
   likes_count: number;
   elo_rating?: number;
   author_id?: string;
+  author_username?: string;
+  author_avatar_url?: string;
+  battle_wins?: number;
+  battle_total_votes?: number;
+  win_percentage?: number;
   // Новые поля для виральности и монетизации
   result_example?: string;
   result_image_url?: string;
@@ -46,6 +51,9 @@ export interface Prompt {
   vkVideoOwnerId?: number | null;
   vkVideoId?: number | null;
   vkVideoHash?: string | null;
+  vk_video_owner_id?: number | null;
+  vk_video_id?: number | null;
+  vk_video_hash?: string | null;
 }
 
 /**
@@ -179,12 +187,24 @@ export interface MyUpload {
   title: string;
   moderation_status: 'pending' | 'approved' | 'rejected' | 'published';
   created_at: string;
+  moderated_at?: string | null;
   likes_count: number;
   copies: number;
   preview_url?: string;
   category?: string;
   media_type?: string;
   ai_model?: string;
+  elo_rating?: number;
+  remixes?: number;
+  battle_wins?: number;
+  battle_total_votes?: number;
+  win_percentage?: number;
+}
+
+/** Публичное портфолио автора (ответ API). */
+export interface PortfolioApiResponse {
+  user: { username: string; avatar_url?: string | null };
+  prompts: Prompt[];
 }
 
 export interface GrimoireItem extends Prompt {

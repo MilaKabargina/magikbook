@@ -1,44 +1,58 @@
-# Участие в разработке (magikbook)
+# Как участвовать в MagikBook
 
-## Ветки и pull request
+Спасибо, что заглянули. MagikBook — живой продукт, и каждый вклад делает библиотеку заклинаний лучше.
 
-1. **Избегайте постоянных прямых пушей в `main` с продакшн-сервера** без PR, если команда договорилась о ревью. Рекомендуемый поток:
-   - ветка от `main`: `feature/...` или `fix/...`;
-   - push и **Pull Request в `main`**;
-   - дождаться **зелёного CI** (TypeScript + build Next.js);
-   - merge после проверки.
+## Короткий путь
 
-2. **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) — на push в `main`/`develop` и на PR в `main`.
+1. Форкните репозиторий.
+2. Создайте ветку: `git checkout -b feature/короткое-название`.
+3. Сделайте изменения. Старайтесь сохранять минимальный diff.
+4. Локально проверьте:
 
-3. **Branch protection на GitHub** для `main`: включите *Require status checks to pass before merging* и выберите job’ы **TypeScript Check** и **Build**.
+   ```bash
+   npm ci
+   npx tsc --noEmit
+   npm run build
+   ```
 
----
+5. Откройте Pull Request в `main` с понятным описанием.
 
-## Git: автор коммитов и сообщения
+## Ветки и CI
 
-Не оставляйте коммиты от `root@hostname` и не засоряйте историю приписками **Made-with: Cursor**.
+- Избегайте прямых пушей в `main` с продакшн-сервера.
+- CI запускается на push в `main`/`develop` и на PR в `main`: [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- На GitHub включите branch protection для `main` с обязательными проверками **TypeScript Check** и **Build**.
 
-```bash
-git config --global user.name "Ваше Имя"
-git config --global user.email "your@email.com"
+## Сообщения коммитов
+
+Используйте conventional commits:
+
+```text
+feat(feed): add video card preview
+fix(auth): handle cookie race on login
+docs(readme): update quick start
 ```
 
-Уберите хвост `Made-with: Cursor` из текста коммита вручную или отключите опцию в **Cursor Settings** (раздел Git / коммиты). При необходимости коммитьте через терминал с осмысленным сообщением.
+Не оставляйте коммиты от `root@hostname` и не добавляйте хвосты вроде `Made-with: Cursor`.
 
----
+## Стиль кода
 
-## Локально до push
+- TypeScript строго. Избегайте `any`.
+- Tailwind для стилей, CSS variables для темы.
+- Компоненты — функциональные. Server Components по умолчанию, `'use client'` только при необходимости.
+- Не размножайте мапперы API → UI без нужды. Если добавляете поле в `Prompt`, обновите `src/types/index.ts` и все связанные mapper'ы.
 
-```bash
-npm ci
-npx tsc --noEmit
-npm run build
-```
+## Согласование с API
 
-Должно совпадать с тем, что выполняет CI.
+Фронтенд зависит от `magikbook-api`. Новые эндпоинты, поля или авторизационные flow сначала обсудите в контексте API-репозитория.
 
----
+## DoD
 
-## Связь с API
+- [ ] `npx tsc --noEmit` проходит без ошибок.
+- [ ] `npm run build` собирается.
+- [ ] Ручной smoke-тест пройден: главная, лента, авторизация, защищённый маршрут.
+- [ ] Документация обновлена, если менялись инструкции или архитектура.
 
-Согласование релизов и env — см. репозиторий **magikbook-api**, файл `CONTRIBUTING.md`.
+## Контакты
+
+Вопросы и идеи — через issues. Для крупных изменений лучше сначала открыть обсуждение.

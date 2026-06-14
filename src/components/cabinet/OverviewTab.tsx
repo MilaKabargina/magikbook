@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CabinetStats, CabinetTopPrompt, UserMe } from '@/types';
+import { CabinetStats, CabinetTopPrompt, MyUpload, UserMe } from '@/types';
 import {
   Sparkles,
   Gift,
@@ -18,6 +18,8 @@ import {
   User,
   Loader2,
   Camera,
+  Swords,
+  ExternalLink,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { getImageUrl } from '@/lib/images';
@@ -26,6 +28,8 @@ interface OverviewTabProps {
   user: UserMe & { avatar_url?: string; can_claim_bonus: boolean };
   stats: CabinetStats;
   topPrompt: CabinetTopPrompt | null;
+  /** Данные my-uploads из родителя (единый запрос на кабинет). */
+  myUploads: MyUpload[];
   onBonusClaimed: (newTokens: number) => void;
   /** После успешной загрузки аватара обновить стейт кабинета и шапки. */
   onAvatarUpdated?: (avatarUrl: string) => void;
@@ -49,6 +53,7 @@ export function OverviewTab({
   user,
   stats,
   topPrompt,
+  myUploads,
   onBonusClaimed,
   onAvatarUpdated,
 }: OverviewTabProps) {
@@ -56,6 +61,36 @@ export function OverviewTab({
   const [bonusMessage, setBonusMessage] = useState('');
   const [avatarUploading, setAvatarUploading] = useState(false);
   const avatarInputRef = useRef<HTMLInputElement>(null);
+
+  const mediaPublicArts = useMemo(
+    () =>
+      myUploads.filter(
+        (p) =>
+          (p.media_type === 'image' || p.media_type === 'video') &&
+          (p.moderation_status === 'approved' || p.moderation_status === 'published'),
+      ),
+    [myUploads],
+  );
+
+  const totalBattleWins = useMemo(
+    () => mediaPublicArts.reduce((s, p) => s + (p.battle_wins ?? 0), 0),
+    [mediaPublicArts],
+  );
+
+  const totalBattleVotes = useMemo(
+    () => mediaPublicArts.reduce((s, p) => s + (p.battle_total_votes ?? 0), 0),
+    [mediaPublicArts],
+  );
+
+  const topGloryArts = useMemo(() => {
+    return [...mediaPublicArts]
+      .sort((a, b) => {
+        const eloDiff = (b.elo_rating ?? 0) - (a.elo_rating ?? 0);
+        if (eloDiff !== 0) return eloDiff;
+        return (b.win_percentage ?? 0) - (a.win_percentage ?? 0);
+      })
+      .slice(0, 3);
+  }, [mediaPublicArts]);
 
   const handleAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -116,6 +151,25 @@ export function OverviewTab({
       toast.error('Ошибка сети');
     } finally {
       setClaimingBonus(false);
+    }
+  };
+
+  const handleShareProfile = async () => {
+    const shareUrl = `${window.location.origin}/u/${user.username}`;
+    const shareData = {
+      title: `Портфолио ${user.username}`,
+      text: `Коллекция визуальных промптов на MagikBook`,
+      url: shareUrl,
+    };
+    try {
+      if (navigator.share && navigator.canShare?.(shareData)) {
+        await navigator.share(shareData);
+      } else {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success('Ссылка на профиль скопирована');
+      }
+    } catch {
+      /* отмена */
     }
   };
 
@@ -194,7 +248,25 @@ export function OverviewTab({
           </button>
 
           <h2 className="text-xl font-bold text-foreground mb-1">{user.username}</h2>
-          <p className="text-sm text-muted-foreground mb-4">{user.email}</p>
+          <p className="text-sm text-muted-foreground mb-3">{user.email}</p>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 mb-4 w-full">
+            <Link
+              href={`/u/${user.username}`}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-primary/40 text-primary text-xs font-medium hover:bg-primary/10 transition-colors"
+            >
+              <ExternalLink size={14} />
+              Публичный профиль
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleShareProfile()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-copper/40 text-copper text-xs font-medium hover:bg-copper/10 transition-colors"
+            >
+              <Share2 size={14} />
+              Поделиться
+            </button>
+          </div>
 
           <div className="w-full rounded-xl bg-background border border-primary/20 p-4">
             <p className="text-xs text-muted-foreground mb-1 uppercase tracking-wide">Магическая энергия</p>
@@ -303,7 +375,8 @@ export function OverviewTab({
               <h3 className="text-lg font-bold text-foreground">Лучший промпт</h3>
             </div>
             <button
-              onClick={handleShareTopPrompt}
+              type="button"
+              onClick={() => void handleShareTopPrompt()}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-green-500/30 text-green-400 text-sm hover:bg-green-500/10 transition-all"
             >
               <Share2 size={14} />
@@ -330,6 +403,62 @@ export function OverviewTab({
           </Link>
         </div>
       )}
+
+      {/* Battle glory — агрегаты из my-uploads */}
+      <div className="rounded-2xl border border-primary/30 bg-card/50 p-6">
+        <div className="flex items-center gap-2 mb-4">
+          <Swords size={22} className="text-amber-400" />
+          <h3 className="text-lg font-bold text-foreground">Битвы и рейтинг</h3>
+        </div>
+        <p className="text-sm text-muted-foreground mb-4">
+          Победы и голоса по вашим опубликованным артам в битвах визуализаций.
+        </p>
+        <div className="grid sm:grid-cols-2 gap-4 mb-6">
+          <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-4">
+            <p className="text-2xl font-bold text-foreground">{totalBattleWins}</p>
+            <p className="text-xs text-muted-foreground">Побед в битвах</p>
+          </div>
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4">
+            <p className="text-2xl font-bold text-foreground">{totalBattleVotes}</p>
+            <p className="text-xs text-muted-foreground">Всего голосов (участий)</p>
+          </div>
+        </div>
+        {topGloryArts.length > 0 ? (
+          <div>
+            <p className="text-sm font-medium text-foreground mb-3">Топ артов по ELO</p>
+            <div className="grid grid-cols-3 gap-3">
+              {topGloryArts.map((p) => (
+                <Link key={p.id} href={`/prompt/${p.id}`} className="group block">
+                  <div className="aspect-square rounded-lg overflow-hidden border border-primary/25 bg-background mb-1">
+                    {p.preview_url ? (
+                      <Image
+                        src={getImageUrl(p.preview_url)}
+                        alt=""
+                        width={120}
+                        height={120}
+                        className="w-full h-full object-cover group-hover:opacity-90 transition-opacity"
+                        unoptimized
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-xs text-muted-foreground p-1 text-center">
+                        {p.title.slice(0, 24)}
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-[10px] text-center text-muted-foreground truncate">
+                    ELO {p.elo_rating ?? '—'}
+                    {p.battle_total_votes ? ` · ${p.win_percentage ?? 0}%` : ''}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <p className="text-sm text-muted-foreground">
+            Когда одобрят ваши изображения или видео, здесь появится статистика битв.
+          </p>
+        )}
+      </div>
 
       {/* Referral Section (preserved from original) */}
       <div className="rounded-2xl border-2 border-copper/50 bg-gradient-to-br from-card to-secondary/50 p-6 md:p-8 relative overflow-hidden">

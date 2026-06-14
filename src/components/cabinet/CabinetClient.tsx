@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { OverviewTab } from './OverviewTab';
 import { MyPromptsTab } from './MyPromptsTab';
 import { SavedTab } from './SavedTab';
-import { CabinetOverview, CabinetStats, UserMe } from '@/types';
+import { cabinetStatsFromMyUploads } from './cabinetUploadsStats';
+import { CabinetOverview, CabinetStats, MyUpload, UserMe } from '@/types';
 import { LayoutDashboard, FileText, BookOpen } from 'lucide-react';
 
 interface CabinetClientProps {
@@ -33,6 +34,45 @@ export function CabinetClient({ initialData }: CabinetClientProps) {
   const [user, setUser] = useState<UserMe & { avatar_url?: string; can_claim_bonus: boolean }>(initialData.user);
   const [stats, setStats] = useState(initialData.stats);
   const [topPrompt, setTopPrompt] = useState(initialData.top_prompt);
+  const [myUploads, setMyUploads] = useState<MyUpload[]>([]);
+  const [myUploadsLoading, setMyUploadsLoading] = useState(true);
+  const [myUploadsError, setMyUploadsError] = useState('');
+
+  const fetchMyUploads = useCallback(async () => {
+    setMyUploadsLoading(true);
+    setMyUploadsError('');
+    try {
+      const res = await fetch('/api/prompts/my-uploads', { credentials: 'include' });
+      const data = (await res.json()) as { prompts?: MyUpload[]; detail?: string };
+      if (!res.ok) {
+        throw new Error(
+          typeof data.detail === 'string' ? data.detail : 'Не удалось загрузить промпты',
+        );
+      }
+      setMyUploads(data.prompts ?? []);
+    } catch (e) {
+      setMyUploadsError(e instanceof Error ? e.message : 'Ошибка загрузки');
+      setMyUploads([]);
+    } finally {
+      setMyUploadsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchMyUploads();
+  }, [fetchMyUploads]);
+
+  useEffect(() => {
+    if (activeTab === 'prompts') {
+      void fetchMyUploads();
+    }
+  }, [activeTab, fetchMyUploads]);
+
+  useEffect(() => {
+    if (!myUploadsLoading && !myUploadsError) {
+      setStats((prev) => ({ ...prev, ...cabinetStatsFromMyUploads(myUploads) }));
+    }
+  }, [myUploads, myUploadsLoading, myUploadsError]);
 
   const handleBonusClaimed = (newTokens: number) => {
     setUser(prev => ({ ...prev, tokens: newTokens, can_claim_bonus: false }));
@@ -103,12 +143,18 @@ export function CabinetClient({ initialData }: CabinetClientProps) {
                 user={user}
                 stats={stats}
                 topPrompt={topPrompt}
+                myUploads={myUploads}
                 onBonusClaimed={handleBonusClaimed}
                 onAvatarUpdated={handleAvatarUpdated}
               />
             )}
             {activeTab === 'prompts' && (
-              <MyPromptsTab onStatsUpdate={handleStatsUpdate} />
+              <MyPromptsTab
+                uploads={myUploads}
+                loading={myUploadsLoading}
+                error={myUploadsError}
+                onRetry={() => void fetchMyUploads()}
+              />
             )}
             {activeTab === 'saved' && (
               <SavedTab onStatsUpdate={handleStatsUpdate} />

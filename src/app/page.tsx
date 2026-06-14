@@ -112,6 +112,8 @@ export default async function HomePage() {
     vkVideoOwnerId: p.vkVideoOwnerId ?? p.vk_video_owner_id ?? null,
     vkVideoId: p.vkVideoId ?? p.vk_video_id ?? null,
     vkVideoHash: p.vkVideoHash ?? p.vk_video_hash ?? null,
+    author_username: p.author_username ?? p.authorUsername,
+    author_avatar_url: p.author_avatar_url ?? p.authorAvatarUrl,
   });
 
   const trendingTextPrompts = (data?.trending_text || []).map(mapToText);

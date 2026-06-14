@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 6, "column": 0}, "map": {"version":3,"sources":[],"names":[],"mappings":"","debugId":null}},
-    {"offset": {"line": 60, "column": 0}, "map": {"version":3,"sources":["file:///home/tutoradmin/magikbook/src/app/api/battle/pair/route.ts"],"sourcesContent":["import { NextResponse } from 'next/server';\n\nexport async function GET() {\n  try {\n    const backendUrl = process.env.BACKEND_URL || 'http://localhost:8000';\n    const response = await fetch(`${backendUrl}/api/battle/pair`, {\n      cache: 'no-store',\n    });\n    const data = await response.json().catch(() => ({}));\n    if (!response.ok) {\n      return NextResponse.json(data, { status: response.status });\n    }\n    return NextResponse.json(data);\n  } catch (error) {\n    return NextResponse.json(\n      { detail: `Internal Server Error: ${String(error)}` },\n      { status: 500 }\n    );\n  }\n}\n"],"names":[],"mappings":";;;AAAA;;AAEO,eAAe;IACpB,IAAI;QACF,MAAM,aAAa,QAAQ,GAAG,CAAC,WAAW,IAAI;QAC9C,MAAM,WAAW,MAAM,MAAM,GAAG,WAAW,gBAAgB,CAAC,EAAE;YAC5D,OAAO;QACT;QACA,MAAM,OAAO,MAAM,SAAS,IAAI,GAAG,KAAK,CAAC,IAAM,CAAC,CAAC,CAAC;QAClD,IAAI,CAAC,SAAS,EAAE,EAAE;YAChB,OAAO,gIAAA,CAAA,eAAY,CAAC,IAAI,CAAC,MAAM;gBAAE,QAAQ,SAAS,MAAM;YAAC;QAC3D;QACA,OAAO,gIAAA,CAAA,eAAY,CAAC,IAAI,CAAC;IAC3B,EAAE,OAAO,OAAO;QACd,OAAO,gIAAA,CAAA,eAAY,CAAC,IAAI,CACtB;YAAE,QAAQ,CAAC,uBAAuB,EAAE,OAAO,QAAQ;QAAC,GACpD;YAAE,QAAQ;QAAI;IAElB;AACF","debugId":null}}]
-}

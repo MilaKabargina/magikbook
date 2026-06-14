@@ -40,6 +40,8 @@ export default function SplashCursor({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    /** Явная ссылка для вложенных функций (TS не сужает замыкание по `canvas`). */
+    const canvasEl: HTMLCanvasElement = canvas;
 
     let isActive = true;
 
@@ -88,7 +90,7 @@ export default function SplashCursor({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const pointers: any[] = [new (pointerPrototype as any)()];
 
-    const { gl, ext } = getWebGLContext(canvas);
+    const { gl, ext } = getWebGLContext(canvasEl);
     if (!ext.supportLinearFiltering) {
       config.DYE_RESOLUTION = 256;
       config.SHADING = false;
@@ -619,11 +621,11 @@ export default function SplashCursor({
     }
 
     function resizeCanvas() {
-      const width = scaleByPixelRatio(canvas.clientWidth);
-      const height = scaleByPixelRatio(canvas.clientHeight);
-      if (canvas.width !== width || canvas.height !== height) {
-        canvas.width = width;
-        canvas.height = height;
+      const width = scaleByPixelRatio(canvasEl.clientWidth);
+      const height = scaleByPixelRatio(canvasEl.clientHeight);
+      if (canvasEl.width !== width || canvasEl.height !== height) {
+        canvasEl.width = width;
+        canvasEl.height = height;
         return true;
       }
       return false;
@@ -721,8 +723,10 @@ export default function SplashCursor({
       const width = target == null ? gl.drawingBufferWidth : target.width;
       const height = target == null ? gl.drawingBufferHeight : target.height;
       displayMaterial.bind();
-      if (config.SHADING) gl.uniform2f(displayMaterial.uniforms.texelSize, 1.0 / width, 1.0 / height);
-      gl.uniform1i(displayMaterial.uniforms.uTexture, dye.read.attach(0));
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const displayUniforms = displayMaterial.uniforms as any;
+      if (config.SHADING) gl.uniform2f(displayUniforms.texelSize, 1.0 / width, 1.0 / height);
+      gl.uniform1i(displayUniforms.uTexture, dye.read.attach(0));
       blit(target);
     }
 
@@ -748,7 +752,7 @@ export default function SplashCursor({
     function splat(x: number, y: number, dx: number, dy: number, color: any) {
       splatProgram.bind();
       gl.uniform1i(splatProgram.uniforms.uTarget, velocity.read.attach(0));
-      gl.uniform1f(splatProgram.uniforms.aspectRatio, canvas.width / canvas.height);
+      gl.uniform1f(splatProgram.uniforms.aspectRatio, canvasEl.width / canvasEl.height);
       gl.uniform2f(splatProgram.uniforms.point, x, y);
       gl.uniform3f(splatProgram.uniforms.color, dx, dy, 0.0);
       gl.uniform1f(splatProgram.uniforms.radius, correctRadius(config.SPLAT_RADIUS / 100.0));
@@ -762,7 +766,7 @@ export default function SplashCursor({
     }
 
     function correctRadius(radius: number) {
-      const aspectRatio = canvas.width / canvas.height;
+      const aspectRatio = canvasEl.width / canvasEl.height;
       if (aspectRatio > 1) return radius * aspectRatio;
       return radius;
     }
@@ -772,8 +776,8 @@ export default function SplashCursor({
       pointer.id = id;
       pointer.down = true;
       pointer.moved = false;
-      pointer.texcoordX = posX / canvas.width;
-      pointer.texcoordY = 1.0 - posY / canvas.height;
+      pointer.texcoordX = posX / canvasEl.width;
+      pointer.texcoordY = 1.0 - posY / canvasEl.height;
       pointer.prevTexcoordX = pointer.texcoordX;
       pointer.prevTexcoordY = pointer.texcoordY;
       pointer.deltaX = 0;
@@ -785,8 +789,8 @@ export default function SplashCursor({
     function updatePointerMoveData(pointer: any, posX: number, posY: number, color: any) {
       pointer.prevTexcoordX = pointer.texcoordX;
       pointer.prevTexcoordY = pointer.texcoordY;
-      pointer.texcoordX = posX / canvas.width;
-      pointer.texcoordY = 1.0 - posY / canvas.height;
+      pointer.texcoordX = posX / canvasEl.width;
+      pointer.texcoordY = 1.0 - posY / canvasEl.height;
       pointer.deltaX = correctDeltaX(pointer.texcoordX - pointer.prevTexcoordX);
       pointer.deltaY = correctDeltaY(pointer.texcoordY - pointer.prevTexcoordY);
       pointer.moved = Math.abs(pointer.deltaX) > 0 || Math.abs(pointer.deltaY) > 0;
@@ -799,13 +803,13 @@ export default function SplashCursor({
     }
 
     function correctDeltaX(delta: number) {
-      const aspectRatio = canvas.width / canvas.height;
+      const aspectRatio = canvasEl.width / canvasEl.height;
       if (aspectRatio < 1) return delta * aspectRatio;
       return delta;
     }
 
     function correctDeltaY(delta: number) {
-      const aspectRatio = canvas.width / canvas.height;
+      const aspectRatio = canvasEl.width / canvasEl.height;
       if (aspectRatio > 1) return delta / aspectRatio;
       return delta;
     }

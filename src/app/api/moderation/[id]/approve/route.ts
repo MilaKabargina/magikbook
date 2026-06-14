@@ -36,31 +36,23 @@ export async function POST(
       },
     );
 
+    const payload = (await backendRes.json().catch(() => ({}))) as Record<string, unknown>;
+
     if (!backendRes.ok) {
-      const errorData = await backendRes.json().catch(() => ({}));
+      const fallback =
+        typeof payload.detail === 'string'
+          ? payload.detail
+          : Array.isArray(payload.detail)
+            ? (payload.detail as unknown[]).map(String).join('; ')
+            : 'Ошибка при одобрении';
       return NextResponse.json(
-        { detail: (errorData as { detail?: string }).detail || 'Ошибка при одобрении' },
+        Object.keys(payload).length ? payload : { detail: fallback },
         { status: backendRes.status },
       );
     }
 
-    const result = (await backendRes.json()) as {
-      prompt?: {
-        vk_post_url?: string | null;
-        telegram_message_url?: string | null;
-        moderation_status?: string;
-      };
-    };
-
-    const p = result.prompt;
-
-    return NextResponse.json({
-      success: true,
-      message: 'Материал обработан',
-      vk_post_url: p?.vk_post_url,
-      telegram_message_url: p?.telegram_message_url,
-      moderation_status: p?.moderation_status,
-    });
+    // Пробрасываем ответ FastAPI целиком (errors, publishing_results, prompt, message).
+    return NextResponse.json(payload);
   } catch (error) {
     console.error('Approve error:', error);
     return NextResponse.json({ detail: 'Внутренняя ошибка сервера' }, { status: 500 });
