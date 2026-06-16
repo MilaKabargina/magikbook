@@ -74,7 +74,6 @@ MagikBook — русскоязычная библиотека и сообщес�
 - **Текущая ветка:** `main`.
 - **Remotes:**
   - `origin` — GitHub (`Shugar86/magikbook`).
-  - `vds` — production server (`vds-root:/root/git/magikbook.git`).
 
 ---
 
