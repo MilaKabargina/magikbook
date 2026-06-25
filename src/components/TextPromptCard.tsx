@@ -7,7 +7,6 @@ import type { TextPrompt } from '@/types';
 import { Copy, Heart, Sparkles, MessageSquare } from 'lucide-react';
 import { getCategoryBySlug } from '@/lib/categories';
 import { getSessionToken } from '@/lib/session';
-import { getToken } from '@/lib/auth';
 import { toast } from 'sonner';
 import Image from 'next/image';
 import { SyntxModal } from '@/components/SyntxModal';
@@ -74,11 +73,9 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
     setLiked(true);
     setLikes((prev) => prev + 1);
     try {
-      const token = getToken();
       await fetch(`/api/prompts/${prompt.id}/like`, {
         method: 'POST',
         headers: {
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
           'X-Session-Token': getSessionToken(),
         },
       });
@@ -254,13 +251,11 @@ export function TextPromptCard({ prompt }: TextPromptCardProps) {
                 onClick={async (e) => {
                   e.stopPropagation();
                   try {
-                    const token = getToken();
                     const res = await fetch('/api/grimoire', {
                       method: 'POST',
                       credentials: 'include',
                       headers: {
                         'Content-Type': 'application/json',
-                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
                         'X-Session-Token': getSessionToken(),
                       },
                       body: JSON.stringify({ prompt_id: prompt.id }),

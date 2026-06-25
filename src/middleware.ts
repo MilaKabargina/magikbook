@@ -30,7 +30,7 @@ export function middleware(request: NextRequest) {
   }
 
   // ─── Protected routes ────────────────────────────────────────────────────
-  const protectedRoutes = ['/submit', '/cabinet', '/grimoire', '/my-prompt', '/admin'];
+  const protectedRoutes = ['/submit', '/cabinet', '/grimoire', '/admin'];
   const isProtected = protectedRoutes.some((route) => pathname.startsWith(route));
 
   if (isProtected) {
@@ -53,7 +53,6 @@ export const config = {
     '/submit/:path*',
     '/cabinet/:path*',
     '/grimoire/:path*',
-    '/my-prompt/:path*',
     '/admin/:path*',
   ],
 };

@@ -7,7 +7,6 @@ import { toast } from 'sonner';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 import { Sparkles, Copy, Loader2, X, Star, Check } from 'lucide-react';
-import { getToken, setToken } from '@/lib/auth';
 import { getSessionToken } from '@/lib/session';
 import { TelegramLoginWidget, type TelegramUser } from '@/components/TelegramLoginWidget';
 import { PromptSyntxCta } from '@/components/PromptSyntxCta';
@@ -112,13 +111,11 @@ function MyPromptPageInner() {
     setGeneratedPrompt('');
 
     try {
-      const token = getToken();
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'X-Session-Token': getSessionToken(),
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
           input: topic,
@@ -181,7 +178,7 @@ function MyPromptPageInner() {
     if (cat?.isB2B) {
       textToCopy += '\n\n---\nСгенерировано в MagikBook. Спонсор дня — Kamorka Studio (Разработка AI-ботов)';
     } else {
-      textToCopy += '\n\n---\nСгенерировано в MagikBook: https://magikbook.app';
+      textToCopy += '\n\n---\nСгенерировано в MagikBook: https://magikbook.ru';
     }
 
     await navigator.clipboard.writeText(textToCopy);

@@ -13,10 +13,11 @@ export async function GET(req: Request) {
 
         const sessionToken = req.headers.get('x-session-token');
         const authHeader = req.headers.get('authorization');
-    const cookieHeader = req.headers.get('cookie');
+        const cookieHeader = req.headers.get('cookie');
 
         if (sessionToken) headers['x-session-token'] = sessionToken;
         if (authHeader) headers['authorization'] = authHeader;
+        if (cookieHeader) headers['cookie'] = cookieHeader;
 
         // Forward the query string as is
         const queryString = searchParams.toString();

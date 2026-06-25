@@ -9,14 +9,15 @@ export type AuthUser = {
   avatar_url?: string | null;
 };
 
-const TOKEN_KEY = 'magikbook_token';
-
-export function getToken(): string | null {
-  return null; // Migrated to HttpOnly cookies
-}
-
-export function setToken(token: string): void {
-  // Migrated to HttpOnly cookies
+function formatApiDetail(detail: unknown, fallback: string): string {
+  if (typeof detail === 'string') return detail;
+  if (Array.isArray(detail) && detail.length > 0) {
+    const first = detail[0];
+    if (first && typeof first === 'object' && 'msg' in first) {
+      return String((first as { msg: string }).msg);
+    }
+  }
+  return fallback;
 }
 
 export async function logout(): Promise<void> {
@@ -29,23 +30,18 @@ export async function logout(): Promise<void> {
   }
 }
 
-export function getUserFromToken(): { sub?: string; exp?: number } | null {
-  return null; // Migrated to HttpOnly cookies
-}
-
 export async function login(email: string, password: string): Promise<{ access_token: string } & AuthUser> {
   const res = await fetch('/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({ email, password }),
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({ detail: 'Login failed' }));
-    throw new Error(error.detail || error.error || 'Login failed');
+    throw new Error(formatApiDetail(error.detail, error.error || 'Login failed'));
   }
-  const data = await res.json();
-  setToken(data.access_token);
-  return data;
+  return res.json();
 }
 
 export async function sendOtpEmail(email: string): Promise<{ status: string; message: string }> {
@@ -57,7 +53,7 @@ export async function sendOtpEmail(email: string): Promise<{ status: string; mes
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({ detail: 'Не удалось отправить код' }));
-    throw new Error(typeof error.detail === 'string' ? error.detail : 'Не удалось отправить код');
+    throw new Error(formatApiDetail(error.detail, 'Не удалось отправить код'));
   }
   return res.json();
 }
@@ -79,24 +75,21 @@ export async function verifyOtp(
     const error = await res.json().catch(() => ({ detail: 'Код неверный или истёк' }));
     throw new Error(typeof error.detail === 'string' ? error.detail : 'Код неверный или истёк');
   }
-  const data = await res.json();
-  setToken(data.access_token);
-  return data;
+  return res.json();
 }
 
 export async function register(email: string, password: string, username: string, referralCode?: string): Promise<{ access_token: string } & AuthUser> {
   const res = await fetch('/api/auth/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({ email, password, username, referral_code: referralCode }),
   });
   if (!res.ok) {
     const error = await res.json().catch(() => ({ detail: 'Register failed' }));
-    throw new Error(error.detail || error.error || 'Register failed');
+    throw new Error(formatApiDetail(error.detail, error.error || 'Register failed'));
   }
-  const data = await res.json();
-  setToken(data.access_token);
-  return data;
+  return res.json();
 }
 
 export async function telegramLogin(telegramData: {
@@ -116,9 +109,7 @@ export async function telegramLogin(telegramData: {
     const error = await res.json().catch(() => ({ detail: 'Telegram login failed' }));
     throw new Error(error.detail || error.error || 'Telegram login failed');
   }
-  const data = await res.json();
-  setToken(data.access_token);
-  return data;
+  return res.json();
 }
 
 async function fetchUserAfterOAuth(): Promise<{ access_token: string } & AuthUser> {
@@ -182,6 +173,3 @@ export async function vkLogin(): Promise<{ access_token: string } & AuthUser> {
   return openOAuthPopup('/api/auth/vk', 'VK Login');
 }
 
-export function removeToken(): void {
-  // Migrated to HttpOnly cookies
-}

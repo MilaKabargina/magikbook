@@ -8,7 +8,7 @@ import { PromptImageViewer } from '@/components/PromptImageViewer';
 import { getVkVideoEmbedFields } from '@/lib/vkVideo';
 
 async function fetchPrompt(id: string) {
-  const apiBase = process.env.BACKEND_URL || 'http://magikbook-api:8000';
+  const apiBase = process.env.BACKEND_URL || 'http://localhost:8000';
 
   try {
     const res = await fetch(`${apiBase}/api/prompts/${id}`, {

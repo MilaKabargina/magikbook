@@ -41,7 +41,7 @@ export const metadata: Metadata = {
 
 // Data fetching helper (Server side)
 async function getHomepageData() {
-  const baseUrl = process.env.BACKEND_URL || 'http://magikbook-api:8000';
+  const baseUrl = process.env.BACKEND_URL || 'http://localhost:8000';
   try {
     const res = await fetch(`${baseUrl}/api/prompts/homepage`, {
       cache: 'no-store',
@@ -55,7 +55,7 @@ async function getHomepageData() {
 }
 
 async function getBattlePair() {
-  const baseUrl = process.env.BACKEND_URL || 'http://magikbook-api:8000';
+  const baseUrl = process.env.BACKEND_URL || 'http://localhost:8000';
   try {
     const res = await fetch(`${baseUrl}/api/battle/pair`, { cache: 'no-store' });
     if (!res.ok) return [];
@@ -67,7 +67,7 @@ async function getBattlePair() {
 }
 
 async function getMoreImagesForGrid(limit: number = 25) {
-  const baseUrl = process.env.BACKEND_URL || 'http://magikbook-api:8000';
+  const baseUrl = process.env.BACKEND_URL || 'http://localhost:8000';
   try {
     const res = await fetch(
       `${baseUrl}/api/prompts/feed?filter=trending&media_type=image&page_size=${limit}`,

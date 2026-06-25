@@ -11,7 +11,6 @@ import { getVkVideoEmbedFields } from '@/lib/vkVideo';
 import { useRouter, usePathname } from 'next/navigation';
 import { toast } from 'sonner';
 import { getSessionToken } from '@/lib/session';
-import { getToken } from '@/lib/auth';
 import { PromptSyntxCta } from '@/components/PromptSyntxCta';
 
 export default function ModalClient({ item }: { item: any }) {
@@ -212,13 +211,11 @@ export default function ModalClient({ item }: { item: any }) {
                                 e.preventDefault();
                                 if (saved) return;
                                 try {
-                                    const token = getToken();
                                     const res = await fetch('/api/grimoire', {
                                         method: 'POST',
                                         credentials: 'include',
                                         headers: {
                                             'Content-Type': 'application/json',
-                                            ...(token ? { Authorization: `Bearer ${token}` } : {}),
                                             'X-Session-Token': getSessionToken(),
                                         },
                                         body: JSON.stringify({ prompt_id: prompt.id }),

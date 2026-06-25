@@ -415,7 +415,7 @@ export default function SubmitPage() {
                       Нажмите или перетащите файл сюда
                     </p>
                     <p className="text-foreground/40 text-xs">
-                      {mediaType === 'image' ? 'PNG, JPG, WebP, GIF (до 10MB)' : 'MP4, WebM (до 10MB)'}
+                      {mediaType === 'image' ? 'PNG, JPG, WebP, GIF (до 50MB)' : 'MP4, WebM (до 50MB)'}
                     </p>
                     <input
                       ref={fileInputRef}

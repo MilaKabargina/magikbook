@@ -5,7 +5,7 @@ import { CabinetOverview } from '@/types';
 
 async function getCabinetOverview(): Promise<CabinetOverview | null> {
   try {
-    const baseUrl = process.env.BACKEND_URL || 'http://magikbook-api:8000';
+    const baseUrl = process.env.BACKEND_URL || 'http://localhost:8000';
     const cookieStore = await cookies();
     const accessToken = cookieStore.get('access_token');
 

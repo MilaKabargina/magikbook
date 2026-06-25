@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
 
-const API_BASE = process.env.BACKEND_URL || 'http://magikbook-api:8000';
+const API_BASE = process.env.BACKEND_URL || 'http://localhost:8000';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://magikbook.ru';

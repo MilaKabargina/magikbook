@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-function errorPage(message: string): NextResponse {
+function errorPage(message: string, targetOrigin: string): NextResponse {
   return new NextResponse(
     `<!DOCTYPE html><html><body>
       <script>
         if (window.opener) {
-          window.opener.postMessage({ type: 'oauth_error', error: ${JSON.stringify(message)} }, '*');
+          window.opener.postMessage({ type: 'oauth_error', error: ${JSON.stringify(message)} }, ${JSON.stringify(targetOrigin)});
         }
         window.close();
       </script>
@@ -22,13 +22,14 @@ function errorPage(message: string): NextResponse {
  */
 export async function GET(req: NextRequest) {
   try {
+    const targetOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN || req.nextUrl.origin;
     const { searchParams } = new URL(req.url);
     const code = searchParams.get('code');
     const state = searchParams.get('state');
     const error = searchParams.get('error');
 
-    if (error) return errorPage(error);
-    if (!code || !state) return errorPage('Missing code or state');
+    if (error) return errorPage(error, targetOrigin);
+    if (!code || !state) return errorPage('Missing code or state', targetOrigin);
 
     const backendUrl = process.env.BACKEND_URL || 'http://localhost:8000';
 
@@ -63,7 +64,7 @@ export async function GET(req: NextRequest) {
         `<!DOCTYPE html><html><body>
           <script>
             if (window.opener) {
-              window.opener.postMessage({ type: 'oauth_success' }, '*');
+              window.opener.postMessage({ type: 'oauth_success' }, ${JSON.stringify(targetOrigin)});
             }
             window.close();
           </script>
@@ -83,9 +84,10 @@ export async function GET(req: NextRequest) {
     }
 
     const errorData = await response.json().catch(() => ({ detail: 'OAuth failed' }));
-    return errorPage(errorData.detail || `Auth error ${response.status}`);
+    return errorPage(errorData.detail || `Auth error ${response.status}`, targetOrigin);
   } catch (err) {
     console.error('Google OAuth callback error:', err);
-    return errorPage('Internal server error');
+    const fallbackOrigin = process.env.NEXT_PUBLIC_APP_ORIGIN || 'http://localhost:3000';
+    return errorPage('Internal server error', fallbackOrigin);
   }
 }

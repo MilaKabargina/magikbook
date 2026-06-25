@@ -6,7 +6,7 @@ import { PortfolioPageClient } from '@/components/portfolio/PortfolioPageClient'
 import type { PortfolioApiResponse } from '@/types';
 
 async function fetchPortfolio(username: string): Promise<PortfolioApiResponse | null> {
-  const baseUrl = process.env.BACKEND_URL || 'http://magikbook-api:8000';
+  const baseUrl = process.env.BACKEND_URL || 'http://localhost:8000';
   try {
     const decodedName = decodeURIComponent(username);
     const res = await fetch(
